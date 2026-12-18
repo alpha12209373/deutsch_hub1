@@ -102,17 +102,30 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget build(BuildContext c) {
     if (!ready) return const Center(child: CircularProgressIndicator());
     return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 24, 18, 110),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 110),
       children: [
-        Center(child: Column(children: [
-          GestureDetector(onTap: busy ? null : pickPhoto, child: Stack(children: [
-            avatar(data, r: 48),
-            const Positioned(bottom: 0, left: 0, child: CircleAvatar(radius: 15, child: Icon(Icons.camera_alt, size: 15))),
-          ])),
-          const SizedBox(height: 10),
-          Text(name.text.isEmpty ? 'حسابي' : name.text, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-          Text(user.text.isEmpty ? 'اختار يوزر حتى يگدرون يلكوك' : '@${user.text}', style: TextStyle(color: Theme.of(c).colorScheme.onSurfaceVariant)),
-        ])),
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
+              colors: [Color(0xFF174B35), Color(0xFF2F8056)]),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(children: [
+            GestureDetector(onTap: busy ? null : pickPhoto, child: Stack(children: [
+              Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white70, width: 2)), child: avatar(data, r: 43)),
+              const Positioned(bottom: 0, left: 0, child: CircleAvatar(radius: 15, backgroundColor: Colors.white, child: Icon(Icons.camera_alt, size: 16, color: Color(0xFF236B45)))),
+            ])),
+            const SizedBox(height: 12),
+            Text(name.text.isEmpty ? 'حسابي' : name.text, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: Colors.white)),
+            const SizedBox(height: 4),
+            Text(user.text.isEmpty ? 'اختار يوزر حتى يگدرون يلكوك' : '@${user.text}', style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 8),
+            const Text('ملفك الشخصي في غربة', style: TextStyle(color: Colors.white60, fontSize: 12)),
+          ]),
+        ),
+        const SizedBox(height: 20),
+        const Padding(padding: EdgeInsets.only(bottom: 12), child: Text('معلومات الحساب', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
         if (busy) const LinearProgressIndicator(),
         if (warning != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(warning!, style: const TextStyle(color: Colors.orange))),
         const SizedBox(height: 24),
@@ -131,7 +144,9 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _field(TextEditingController controller, String label, IconData icon, {bool ltr = false, int max = 1}) =>
     Padding(padding: const EdgeInsets.only(bottom: 13), child: TextField(
       controller: controller, textDirection: ltr ? TextDirection.ltr : TextDirection.rtl, maxLines: max,
-      decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon), filled: true,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none)),
+      decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon), filled: true, fillColor: Colors.white,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE5EAE6))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFF236B45), width: 1.5)),
     ));
 }
