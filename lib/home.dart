@@ -23,21 +23,40 @@ class Home extends StatefulWidget {
 }
 class _HomeState extends State<Home> {
   int tab = 0;
+  final searchController = TextEditingController();
+  bool searching = false;
+
+  @override
+  void dispose() { searchController.dispose(); super.dispose(); }
 
   Future<void> search() async {
-    final t = TextEditingController();
-    final q = await showDialog<String>(context: context, builder: (c) => AlertDialog(
-      title: const Text('ابحث عن شخص باليوزر'),
-      content: TextField(controller: t, autofocus: true, textDirection: TextDirection.ltr,
-        decoration: const InputDecoration(prefixText: '@', hintText: 'username', border: OutlineInputBorder())),
-      actions: [FilledButton(onPressed: () => Navigator.pop(c, t.text.trim().toLowerCase().replaceAll('@', '')), child: const Text('بحث'))],
-    ));
-    if (q == null || q.isEmpty) return;
-    final d = await db.collection('usernames').doc(q).get();
-    if (!mounted) return;
-    if (!d.exists) { ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما لكيت هالمستخدم'))); return; }
-    final uid = d['uid'] as String;
-    if (uid != me) Navigator.push(context, MaterialPageRoute(builder: (_) => ChatPage(other: uid)));
+    final q = searchController.text.trim().toLowerCase().replaceAll('@', '');
+    if (q.isEmpty || searching) return;
+    FocusScope.of(context).unfocus();
+    setState(() => searching = true);
+    try {
+      final d = await db.collection('usernames').doc(q).get().timeout(const Duration(seconds: 12));
+      if (!mounted) return;
+      final uid = d.data()?['uid'] as String?;
+      if (!d.exists || uid == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما لكيت هالمستخدم. تأكد من اليوزر.')));
+        return;
+      }
+      if (uid == me) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('هذا حسابك')));
+        return;
+      }
+      final chatId = ([me, uid]..sort()).join('_');
+      await db.collection('chats').doc(chatId).set({
+        'members': [me, uid], 'last': '', 'lastAt': FieldValue.serverTimestamp()
+      }, SetOptions(merge: true));
+      if (!mounted) return;
+      Navigator.push(context, MaterialPageRoute(builder: (_) => ChatPage(other: uid)));
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر البحث حالياً، حاول مرة ثانية')));
+    } finally {
+      if (mounted) setState(() => searching = false);
+    }
   }
 
   Future<void> createSpace(String type) async {
@@ -92,11 +111,21 @@ class _HomeState extends State<Home> {
         Text('هلا $n 👋', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
         const SizedBox(height: 4), const Text('وين ما تروح، أهلك وياك', style: TextStyle(color: Colors.white70)),
         const SizedBox(height: 16),
-        InkWell(onTap: search, borderRadius: BorderRadius.circular(30), child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
-          child: const Row(children: [Icon(Icons.search, color: Colors.black45), SizedBox(width: 10),
-            Text('ابحث عن شخص بـ @اليوزر', style: TextStyle(color: Colors.black45))]))),
+        TextField(
+          controller: searchController,
+          textDirection: TextDirection.ltr,
+          onSubmitted: (_) => search(),
+          decoration: InputDecoration(
+            hintText: 'ابحث عن شخص باستخدام @username',
+            hintTextDirection: TextDirection.rtl,
+            prefixIcon: const Icon(Icons.search, color: green),
+            suffixIcon: searching
+              ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
+              : IconButton(onPressed: search, icon: const Icon(Icons.arrow_forward, color: green)),
+            filled: true, fillColor: Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide.none),
+          ),
+        ),
       ]),
     );
   }
@@ -104,10 +133,8 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext c) => Scaffold(
     extendBody: true,
-    body: IndexedStack(index: tab, children: [
-      Column(children: [header(), Expanded(child: conversations())]),
-      const SafeArea(child: ProfilePage()),
-    ]),
+    backgroundColor: const Color(0xFFF5F7F5),
+    body: tab == 0 ? Column(children: [header(), Expanded(child: conversations())]) : const SafeArea(child: ProfilePage()),
     floatingActionButton: tab == 0 ? FloatingActionButton(onPressed: showCreateMenu, backgroundColor: green,
       foregroundColor: Colors.white, tooltip: 'إنشاء كروب أو قناة', child: const Icon(Icons.edit)) : null,
     bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
