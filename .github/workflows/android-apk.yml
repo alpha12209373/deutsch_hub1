@@ -71,6 +71,12 @@ jobs:
       - name: Analyze Dart code
         run: flutter analyze lib --no-pub --no-fatal-infos
 
+      - name: Restore stable Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: ghorba-android-debug-keystore-v1
+
       - name: Build release APK
         run: flutter build apk --release
 
