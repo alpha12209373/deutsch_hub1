@@ -104,9 +104,10 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext c) => Scaffold(
     extendBody: true,
-    body: AnimatedSwitcher(duration: const Duration(milliseconds: 300),
-      child: tab == 0 ? Column(key: const ValueKey(0), children: [header(), Expanded(child: conversations())])
-        : SafeArea(key: const ValueKey(1), child: const ProfilePage())),
+    body: IndexedStack(index: tab, children: [
+      Column(children: [header(), Expanded(child: conversations())]),
+      const SafeArea(child: ProfilePage()),
+    ]),
     floatingActionButton: tab == 0 ? FloatingActionButton(onPressed: showCreateMenu, backgroundColor: green,
       foregroundColor: Colors.white, tooltip: 'إنشاء كروب أو قناة', child: const Icon(Icons.edit)) : null,
     bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
@@ -121,7 +122,7 @@ class _HomeState extends State<Home> {
     StreamBuilder<QuerySnapshot>(stream: db.collection('chats').where('members', arrayContains: me).snapshots(),
       builder: (c, s) {
         if (s.hasError) return Padding(padding: const EdgeInsets.all(12), child: Text('تعذر تحميل المحادثات: ' + s.error.toString()));
-        if (!s.hasData) return const Padding(padding: EdgeInsets.all(14), child: Center(child: CircularProgressIndicator()));
+        if (!s.hasData) return const SizedBox.shrink();
         final docs = s.data!.docs;
         if (docs.isEmpty) return const Padding(padding: EdgeInsets.all(12), child: Text('ابحث عن صديقك بيوزره حتى تبدي محادثة'));
         return Column(children: docs.map((d) {
