@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Ghorba APK
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -24,7 +24,7 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate Android project with the existing Firebase package
+      - name: Generate Android project
         run: flutter create --platforms=android --project-name app --org com.deutschakademie .
 
       - name: Configure Firebase and Google services
@@ -34,72 +34,41 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          settings_candidates = [
-              Path("android/settings.gradle.kts"),
-              Path("android/settings.gradle"),
-          ]
+          settings_candidates = [Path("android/settings.gradle.kts"), Path("android/settings.gradle")]
           settings = next((p for p in settings_candidates if p.exists()), None)
           if settings is None:
               raise SystemExit("Could not find Android settings.gradle file")
-
           settings_text = settings.read_text()
           if "com.google.gms.google-services" not in settings_text:
-              if settings.suffix == ".kts":
-                  line = '    id("com.google.gms.google-services") version "4.5.0" apply false'
-              else:
-                  line = '    id "com.google.gms.google-services" version "4.5.0" apply false'
-              if "plugins {" not in settings_text:
-                  raise SystemExit("Android settings.gradle has no plugins block")
+              line = ('    id("com.google.gms.google-services") version "4.5.0" apply false'
+                      if settings.suffix == ".kts"
+                      else '    id "com.google.gms.google-services" version "4.5.0" apply false')
               settings_text = settings_text.replace("plugins {", "plugins {" + chr(10) + line, 1)
               settings.write_text(settings_text)
 
-          app_candidates = [
-              Path("android/app/build.gradle.kts"),
-              Path("android/app/build.gradle"),
-          ]
+          app_candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
           app_gradle = next((p for p in app_candidates if p.exists()), None)
           if app_gradle is None:
               raise SystemExit("Could not find app/build.gradle file")
-
           app_text = app_gradle.read_text()
           if "com.google.gms.google-services" not in app_text:
-              if app_gradle.suffix == ".kts":
-                  marker = '    id("com.android.application")'
-                  plugin_line = '    id("com.google.gms.google-services")'
-              else:
-                  marker = '    id "com.android.application"'
-                  plugin_line = '    id "com.google.gms.google-services"'
-              if marker not in app_text:
-                  raise SystemExit("Could not locate Android application plugin")
-              app_text = app_text.replace(marker, marker + chr(10) + plugin_line, 1)
-
+              marker = ('    id("com.android.application")' if app_gradle.suffix == ".kts"
+                        else '    id "com.android.application"')
+              plugin = ('    id("com.google.gms.google-services")' if app_gradle.suffix == ".kts"
+                        else '    id "com.google.gms.google-services"')
+              app_text = app_text.replace(marker, marker + chr(10) + plugin, 1)
           if "com.deutschakademie.app" not in app_text:
-              raise SystemExit("Generated Android app did not use package com.deutschakademie.app")
+              raise SystemExit("Android package must match Firebase: com.deutschakademie.app")
           app_gradle.write_text(app_text)
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
-          manifest_text = manifest.read_text()
-          manifest_text = manifest_text.replace('android:label="app"', 'android:label="DeutschWeg"')
-          manifest_text = manifest_text.replace('android:label="com.dardasha.chat"', 'android:label="DeutschWeg"')
-          manifest_text = manifest_text.replace('android:icon="@mipmap/ic_launcher"', 'android:icon="@drawable/ic_deutschweg_icon"')
-          manifest.write_text(manifest_text)
-
-          icon = Path("android/app/src/main/res/drawable/ic_deutschweg_icon.xml")
-          icon.parent.mkdir(parents=True, exist_ok=True)
-          icon.write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
-              android:width="108dp" android:height="108dp"
-              android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#172D3B" android:pathData="M0,0h108v108h-108z"/>
-              <path android:fillColor="#171717" android:pathData="M14,23h80v20h-80z"/>
-              <path android:fillColor="#DD3434" android:pathData="M14,43h80v21h-80z"/>
-              <path android:fillColor="#F2C94C" android:pathData="M14,64h80v21h-80z"/>
-          </vector>''')
+          manifest.write_text(manifest.read_text().replace('android:label="app"', 'android:label="غربة"'))
           PY
 
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Verify Dart code
+      - name: Analyze Dart code
         run: flutter analyze lib --no-pub --no-fatal-infos
 
       - name: Build release APK
@@ -110,10 +79,7 @@ jobs:
           APK="build/app/outputs/flutter-apk/app-release.apk"
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner" verify --print-certs "$APK"
 
-      - name: Publish APK as GitHub Release
-        uses: softprops/action-gh-release@v2
+      - uses: actions/upload-artifact@v4
         with:
-          tag_name: deutschweg-${{ github.run_number }}
-          name: DeutschWeg redesigned APK ${{ github.run_number }}
-          files: build/app/outputs/flutter-apk/app-release.apk
-          generate_release_notes: true
+          name: ghorba-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
