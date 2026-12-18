@@ -38,7 +38,7 @@ class _HomeState extends State<Home> {
     if (q == null || q.isEmpty) return;
     final d = await db.collection('usernames').doc(q).get();
     if (!mounted) return;
-    if (!d.exists) return ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما لكيت هالمستخدم')));
+    if (!d.exists) {\n      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما لكيت هالمستخدم')));\n      return;\n    }
     final uid = d['uid'] as String;
     if (uid == me) return;
     Navigator.push(context, PageRouteBuilder(pageBuilder: (_, a, __) => FadeTransition(opacity: a, child: ChatPage(other: uid))));
