@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1094083482631",
+    "project_id": "learnigerman",
+    "storage_bucket": "learnigerman.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1094083482631:android:ea815d8b0497aadb9106a2",
+        "android_client_info": {
+          "package_name": "com.deutschakademie.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1094083482631-6vidngqus9rgvqhli47gdf270jv3alev.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.deutschakademie.app",
+            "certificate_hash": "01ea1bf17a4594814a48ae3c1e8259c4656a609f"
+          }
+        },
+        {
+          "client_id": "1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDun8E3GQrhVNFVXISvZ3vJxHqdNoQgrgY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
