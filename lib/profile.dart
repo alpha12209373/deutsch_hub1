@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
@@ -13,21 +14,21 @@ class ProfilePage extends StatefulWidget {
 }
 class _ProfilePageState extends State<ProfilePage> {
   final name = TextEditingController(), user = TextEditingController(), bio = TextEditingController(), country = TextEditingController();
-  Map data = {};
+  Map<String, dynamic> data = <String, dynamic>{};
   bool loaded = false, busy = false;
   String? loadError;
 
   @override
   void initState() { super.initState(); loadProfile(); }
   Future<void> loadProfile() async {
-    setState(() { loaded = false; loadError = null; });
+    if (mounted) setState(() { loaded = false; loadError = null; });
     try {
       final current = FirebaseAuth.instance.currentUser!;
       final ref = db.collection('users').doc(me);
       final d = await ref.get().timeout(const Duration(seconds: 15));
-      data = d.data() ?? {};
+      data = d.data() ?? <String, dynamic>{};
       if (!d.exists) {
-        data = {'name': current.displayName ?? '', 'username': '', 'photo': current.photoURL ?? '', 'bio': '', 'country': ''};
+        data = <String, dynamic>{'name': current.displayName ?? '', 'username': '', 'photo': current.photoURL ?? '', 'bio': '', 'country': ''};
         await ref.set(data, SetOptions(merge: true));
       }
       name.text = data['name'] ?? ''; user.text = data['username'] ?? '';
