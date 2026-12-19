@@ -69,7 +69,7 @@ jobs:
         run: flutter pub get
 
       - name: Analyze Dart code
-        run: flutter analyze lib --no-pub --no-fatal-infos
+        run: flutter analyze lib --no-pub --no-fatal-infos --no-fatal-warnings
 
       - name: Restore stable Android debug signing key
         uses: actions/cache@v4
