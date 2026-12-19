@@ -164,7 +164,7 @@ class CreateSpaceChooserPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    appBar: AppBar(title: const Text('إنشاء جديد'), centerTitle: true, backgroundColor: const Color(0xFFF5F7F5)),
+    appBar: AppBar(title: const Text('إنشاء جديد'), centerTitle: true, backgroundColor: Theme.of(context).scaffoldBackgroundColor),
     body: ListView(padding: const EdgeInsets.all(20), children: [
       const SizedBox(height: 12),
       const Text('شنو تحب تنشئ؟', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
