@@ -161,7 +161,11 @@ class _HomeState extends State<Home> {
           final m = d.data() as Map<String,dynamic>;
           final channel = m['type'] == 'channel';
           return Card(elevation: 0, child: ListTile(
-            leading: CircleAvatar(backgroundColor: green.withOpacity(.12), child: Icon(channel ? Icons.campaign_outlined : Icons.groups_2_outlined, color: green)),
+            leading: CircleAvatar(
+              backgroundColor: green.withOpacity(.12),
+              backgroundImage: (m['photo'] ?? '').toString().isNotEmpty ? NetworkImage(m['photo']) : null,
+              child: (m['photo'] ?? '').toString().isEmpty ? Icon(channel ? Icons.campaign_outlined : Icons.groups_2_outlined, color: green) : null,
+            ),
             title: Text(m['name'] ?? ''), subtitle: Text('@${m['username'] ?? ''}  •  ${m['last'] ?? (channel ? 'قناة' : 'كروب')}', maxLines: 1),
             onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => GroupChatPage(groupId: d.id)))));
         }).toList());
