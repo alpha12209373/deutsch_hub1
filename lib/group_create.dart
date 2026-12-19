@@ -156,3 +156,45 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     );
   }
 }
+
+
+class CreateSpaceChooserPage extends StatelessWidget {
+  const CreateSpaceChooserPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: const Color(0xFFF5F7F5),
+    appBar: AppBar(title: const Text('إنشاء جديد'), centerTitle: true, backgroundColor: const Color(0xFFF5F7F5)),
+    body: ListView(padding: const EdgeInsets.all(20), children: [
+      const SizedBox(height: 12),
+      const Text('شنو تحب تنشئ؟', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      const Text('اختار كروب تجمع بيه أصدقاءك أو قناة تنشر بيها للمتابعين.', textAlign: TextAlign.center, style: TextStyle(color: Colors.black54, height: 1.5)),
+      const SizedBox(height: 28),
+      _choice(context, type: 'group', title: 'كروب جديد', subtitle: 'محادثة جماعية إلك ولأصدقائك', icon: Icons.groups_rounded),
+      const SizedBox(height: 16),
+      _choice(context, type: 'channel', title: 'قناة جديدة', subtitle: 'انشر الأخبار والتحديثات للمتابعين', icon: Icons.campaign_rounded),
+    ]),
+  );
+
+  Widget _choice(BuildContext context, {required String type, required String title, required String subtitle, required IconData icon}) =>
+    Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: Color(0xFFE3EAE4))),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(22),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CreateGroupPage(type: type))),
+        child: Padding(padding: const EdgeInsets.all(22), child: Row(children: [
+          CircleAvatar(radius: 29, backgroundColor: const Color(0x1A2E7D32), child: Icon(icon, color: const Color(0xFF2E7D32), size: 30)),
+          const SizedBox(width: 16),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 5),
+            Text(subtitle, style: const TextStyle(color: Colors.black54)),
+          ])),
+          const Icon(Icons.arrow_forward_ios_rounded, size: 17, color: Color(0xFF2E7D32)),
+        ])),
+      ),
+    );
+}
