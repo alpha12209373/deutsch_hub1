@@ -86,10 +86,7 @@ class _HomeState extends State<Home> {
     await Navigator.push(context, MaterialPageRoute(builder: (_) => CreateGroupPage(type: type)));
   }
 
-  void showCreateMenu() => showModalBottomSheet(context: context, showDragHandle: true, builder: (c) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-    ListTile(leading: const Icon(Icons.group_add), title: const Text('إنشاء كروب'), onTap: () { Navigator.pop(c); createSpace('group'); }),
-    ListTile(leading: const Icon(Icons.campaign_outlined), title: const Text('إنشاء قناة'), onTap: () { Navigator.pop(c); createSpace('channel'); }),
-  ])));
+  void showCreateMenu() => Navigator.push(context, MaterialPageRoute(builder: (_) => const CreateSpaceChooserPage()));
 
   Widget header() {
     final n = (FirebaseAuth.instance.currentUser?.displayName ?? '').split(' ').first;
