@@ -5,6 +5,7 @@ import 'chat.dart';
 import 'group.dart';
 import 'group_create.dart';
 import 'profile.dart';
+import 'settings.dart';
 
 final db = FirebaseFirestore.instance;
 String get me => FirebaseAuth.instance.currentUser!.uid;
@@ -31,52 +32,61 @@ class _HomeState extends State<Home> {
   void dispose() { searchController.dispose(); super.dispose(); }
 
   Future<void> search() async {
-    final q = searchController.text.trim().toLowerCase().replaceAll('@', '');
+    final q = searchController.text.trim();
     if (q.isEmpty || searching) return;
     FocusScope.of(context).unfocus();
     setState(() => searching = true);
     try {
-      final d = await db.collection('usernames').doc(q).get().timeout(const Duration(seconds: 12));
+      final users = await db.collection('users').orderBy('name').startAt([q]).endAt(['$q\uf8ff']).limit(20).get();
+      final groups = await db.collection('groups').orderBy('name').startAt([q]).endAt(['$q\uf8ff']).limit(20).get();
       if (!mounted) return;
-      final uid = d.data()?['uid'] as String?;
-      if (!d.exists || uid == null) {
-        final gd = await db.collection('groupUsernames').doc(q).get().timeout(const Duration(seconds: 12));
-        if (!gd.exists) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما لكيت شخص أو كروب بهذا اليوزر.')));
-          return;
-        }
-        final groupId = gd.data()?['groupId'] as String?;
-        if (groupId == null) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('رابط الكروب غير صالح.')));
-          return;
-        }
-        final groupRef = db.collection('groups').doc(groupId);
-        final groupDoc = await groupRef.get();
-        if (!groupDoc.exists) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('هذا الكروب غير متاح.')));
-          return;
-        }
-        final members = List<String>.from(groupDoc.data()?['members'] ?? []);
-        if (!members.contains(me)) {
-          members.add(me);
-          await groupRef.update({'members': members});
-        }
-        if (!mounted) return;
-        Navigator.push(context, MaterialPageRoute(builder: (_) => GroupChatPage(groupId: groupId)));
-        return;
-      }
-      if (uid == me) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('هذا حسابك')));
-        return;
-      }
-      final chatId = ([me, uid]..sort()).join('_');
-      await db.collection('chats').doc(chatId).set({
-        'members': [me, uid], 'last': '', 'lastAt': FieldValue.serverTimestamp()
-      }, SetOptions(merge: true));
-      if (!mounted) return;
-      Navigator.push(context, MaterialPageRoute(builder: (_) => ChatPage(other: uid)));
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر البحث حالياً، حاول مرة ثانية')));
+      await showModalBottomSheet<void>(
+        context: context, isScrollControlled: true, showDragHandle: true,
+        builder: (sheet) => SafeArea(
+          child: SizedBox(height: MediaQuery.of(sheet).size.height * .72,
+            child: ListView(padding: const EdgeInsets.all(16), children: [
+              const Text('نتائج البحث', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+              if (users.docs.isEmpty && groups.docs.isEmpty)
+                const Padding(padding: EdgeInsets.all(28), child: Center(child: Text('ماكو نتائج مطابقة'))),
+              if (users.docs.isNotEmpty) ...[
+                const Padding(padding: EdgeInsets.only(top: 16, bottom: 8), child: Text('الأشخاص', style: TextStyle(fontWeight: FontWeight.bold))),
+                for (final d in users.docs.where((x) => x.id != me))
+                  ListTile(
+                    leading: avatar(d.data()),
+                    title: Text(d.data()['name'] ?? 'مستخدم'),
+                    subtitle: Text((d.data()['username'] ?? '').toString().isEmpty ? 'حساب غربة' : '@${d.data()['username']}'),
+                    onTap: () async {
+                      final uid = d.id;
+                      final chatId = ([me, uid]..sort()).join('_');
+                      await db.collection('chats').doc(chatId).set({'members': [me, uid], 'last': '', 'lastAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
+                      if (!mounted) return;
+                      Navigator.pop(sheet);
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => ChatPage(other: uid)));
+                    },
+                  ),
+              ],
+              if (groups.docs.isNotEmpty) ...[
+                const Padding(padding: EdgeInsets.only(top: 16, bottom: 8), child: Text('الكروبات والقنوات', style: TextStyle(fontWeight: FontWeight.bold))),
+                for (final d in groups.docs)
+                  ListTile(
+                    leading: CircleAvatar(backgroundImage: (d.data()['photo'] ?? '').toString().isNotEmpty ? NetworkImage(d.data()['photo']) : null, child: (d.data()['photo'] ?? '').toString().isEmpty ? const Icon(Icons.groups_outlined) : null),
+                    title: Text(d.data()['name'] ?? ''),
+                    subtitle: Text(d.data()['type'] == 'channel' ? 'قناة' : 'كروب'),
+                    onTap: () async {
+                      final members = List<String>.from(d.data()['members'] ?? []);
+                      if (!members.contains(me)) await db.collection('groups').doc(d.id).update({'members': FieldValue.arrayUnion([me])});
+                      if (!mounted) return;
+                      Navigator.pop(sheet);
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => GroupChatPage(groupId: d.id)));
+                    },
+                  ),
+              ],
+            ]),
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر البحث: $e')));
     } finally {
       if (mounted) setState(() => searching = false);
     }
@@ -103,8 +113,7 @@ class _HomeState extends State<Home> {
           textDirection: TextDirection.ltr,
           onSubmitted: (_) => search(),
           decoration: InputDecoration(
-            hintText: 'ابحث عن شخص باستخدام @username',
-            hintTextDirection: TextDirection.rtl,
+            hintText: 'بحث',
             prefixIcon: const Icon(Icons.search, color: green),
             suffixIcon: searching
               ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
@@ -121,13 +130,14 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext c) => Scaffold(
     extendBody: true,
     backgroundColor: const Color(0xFFF5F7F5),
-    body: tab == 0 ? Column(children: [header(), Expanded(child: conversations())]) : const SafeArea(child: ProfilePage()),
+    body: tab == 0 ? Column(children: [header(), Expanded(child: conversations())]) : tab == 1 ? const SafeArea(child: ProfilePage()) : const SafeArea(child: SettingsPage()),
     floatingActionButton: tab == 0 ? FloatingActionButton(onPressed: showCreateMenu, backgroundColor: green,
       foregroundColor: Colors.white, tooltip: 'إنشاء كروب أو قناة', child: const Icon(Icons.edit)) : null,
     bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
       destinations: const [
         NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'الدردشات'),
         NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'حسابي'),
+        NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'الإعدادات'),
       ]),
   );
 
