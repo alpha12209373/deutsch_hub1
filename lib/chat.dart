@@ -33,7 +33,16 @@ class _ChatPageState extends State<ChatPage> {
             },
           ),
         ),
-        body: Column(children: [
+        body: StreamBuilder<DocumentSnapshot>(
+          stream: db.collection('users').doc(me).snapshots(),
+          builder: (context, prefs) {
+            final bg = ((prefs.data?.data() as Map?)?['chatBackground'] ?? '').toString();
+            return Container(
+              decoration: bg.isEmpty ? null : BoxDecoration(
+                image: DecorationImage(image: NetworkImage(bg), fit: BoxFit.cover,
+                  colorFilter: ColorFilter.mode(Colors.black.withOpacity(.12), BlendMode.darken)),
+              ),
+              child: Column(children: [
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
               stream: db.collection('chats').doc(id).collection('messages').orderBy('at', descending: true).snapshots(),
@@ -64,5 +73,8 @@ class _ChatPageState extends State<ChatPage> {
             ),
           ),
         ]),
+            );
+          },
+        ),
       );
 }
