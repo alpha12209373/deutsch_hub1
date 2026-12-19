@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'firebase_options.dart';
@@ -9,6 +10,13 @@ import 'theme_store.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final user = FirebaseAuth.instance.currentUser;
+  if (user != null) {
+    try {
+      final prefs = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      appThemeMode.value = prefs.data()?['darkMode'] == true ? ThemeMode.dark : ThemeMode.light;
+    } catch (_) {}
+  }
   runApp(const App());
 }
 
