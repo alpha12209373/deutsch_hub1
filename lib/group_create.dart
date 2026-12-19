@@ -88,11 +88,11 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
   Widget build(BuildContext context) {
     final accent = const Color(0xFF2E7D32);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7F5),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(channel ? 'إنشاء قناة جديدة' : 'إنشاء كروب جديد', style: const TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
-        backgroundColor: const Color(0xFFF5F7F5),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       ),
       body: SafeArea(
         child: ListView(
@@ -112,7 +112,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                     ),
                     child: picked == null ? Icon(channel ? Icons.campaign_outlined : Icons.groups_2_outlined, size: 52, color: accent) : null,
                   ),
-                  const Positioned(bottom: 0, right: 0, child: CircleAvatar(radius: 19, backgroundColor: Color(0xFF2E7D32), child: Icon(Icons.camera_alt, color: Colors.white, size: 19))),
+                  const Positioned(bottom: 0, right: 0, child: CircleAvatar(radius: 19, backgroundColor: Color(0xFF2E7D32), child: Icon(Icons.camera_alt, color: Theme.of(context).colorScheme.surface, size: 19))),
                 ]),
               ),
             ),
@@ -147,7 +147,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
         prefixText: prefix,
         prefixIcon: Icon(icon, color: const Color(0xFF2E7D32)),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: Theme.of(context).colorScheme.surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: Color(0xFFE1E8E2))),
@@ -163,7 +163,7 @@ class CreateSpaceChooserPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF5F7F5),
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     appBar: AppBar(title: const Text('إنشاء جديد'), centerTitle: true, backgroundColor: const Color(0xFFF5F7F5)),
     body: ListView(padding: const EdgeInsets.all(20), children: [
       const SizedBox(height: 12),
@@ -180,7 +180,7 @@ class CreateSpaceChooserPage extends StatelessWidget {
   Widget _choice(BuildContext context, {required String type, required String title, required String subtitle, required IconData icon}) =>
     Card(
       elevation: 0,
-      color: Colors.white,
+      color: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: const BorderSide(color: Color(0xFFE3EAE4))),
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
