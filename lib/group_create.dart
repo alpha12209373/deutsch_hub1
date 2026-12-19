@@ -122,7 +122,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
             _field(name, 'اسم ${channel ? 'القناة' : 'الكروب'}', Icons.edit_outlined),
             const SizedBox(height: 14),
             _field(username, 'اسم المستخدم', Icons.alternate_email, ltr: true, prefix: '@'),
-            const Padding(padding: EdgeInsets.only(top: 7, bottom: 18), child: Text('يوزر فريد حتى يگدرون يلكون ${channel ? 'القناة' : 'الكروب'} بالبحث.', textDirection: TextDirection.rtl, style: TextStyle(color: Colors.black54, fontSize: 12))),
+            Padding(padding: const EdgeInsets.only(top: 7, bottom: 18), child: Text('يوزر فريد حتى يگدرون يلكون ${channel ? 'القناة' : 'الكروب'} بالبحث.', textDirection: TextDirection.rtl, style: const TextStyle(color: Colors.black54, fontSize: 12))),
             _field(about, 'الوصف (اختياري)', Icons.info_outline, max: 3),
             const SizedBox(height: 28),
             SizedBox(height: 54, child: FilledButton.icon(
