@@ -39,7 +39,29 @@ class _HomeState extends State<Home> {
       if (!mounted) return;
       final uid = d.data()?['uid'] as String?;
       if (!d.exists || uid == null) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما لكيت هالمستخدم. تأكد من اليوزر.')));
+        final gd = await db.collection('groupUsernames').doc(q).get().timeout(const Duration(seconds: 12));
+        if (!gd.exists) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما لكيت شخص أو كروب بهذا اليوزر.')));
+          return;
+        }
+        final groupId = gd.data()?['groupId'] as String?;
+        if (groupId == null) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('رابط الكروب غير صالح.')));
+          return;
+        }
+        final groupRef = db.collection('groups').doc(groupId);
+        final groupDoc = await groupRef.get();
+        if (!groupDoc.exists) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('هذا الكروب غير متاح.')));
+          return;
+        }
+        final members = List<String>.from(groupDoc.data()?['members'] ?? []);
+        if (!members.contains(me)) {
+          members.add(me);
+          await groupRef.update({'members': members});
+        }
+        if (!mounted) return;
+        Navigator.push(context, MaterialPageRoute(builder: (_) => GroupChatPage(groupId: groupId)));
         return;
       }
       if (uid == me) {
