@@ -246,7 +246,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     final isOwner = owner == me;
     final isChannel = type == 'channel';
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7F5),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('معلومات المجموعة')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         Center(child: GestureDetector(
@@ -255,7 +255,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
             CircleAvatar(radius: 58, backgroundColor: green.withOpacity(.12),
               backgroundImage: picked != null ? FileImage(File(picked!.path)) : (photo.isNotEmpty ? NetworkImage(photo) : null) as ImageProvider?,
               child: picked == null && photo.isEmpty ? Icon(isChannel ? Icons.campaign_outlined : Icons.groups_2_outlined, color: green, size: 48) : null),
-            if (isOwner) const Positioned(bottom: 0, right: 0, child: CircleAvatar(radius: 18, backgroundColor: green, child: Icon(Icons.camera_alt, color: Colors.white, size: 18))),
+            if (isOwner) const Positioned(bottom: 0, right: 0, child: CircleAvatar(radius: 18, backgroundColor: green, child: Icon(Icons.camera_alt, color: Theme.of(context).colorScheme.surface, size: 18))),
           ]),
         )),
         const SizedBox(height: 10),
