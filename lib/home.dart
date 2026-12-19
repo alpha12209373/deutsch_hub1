@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'chat.dart';
 import 'group.dart';
+import 'group_create.dart';
 import 'profile.dart';
 
 final db = FirebaseFirestore.instance;
@@ -82,54 +83,7 @@ class _HomeState extends State<Home> {
   }
 
   Future<void> createSpace(String type) async {
-    final name = TextEditingController(), about = TextEditingController(), membersText = TextEditingController(), groupUser = TextEditingController();
-    final values = await showDialog<List<String>>(context: context, builder: (c) => AlertDialog(
-      title: Text(type == 'channel' ? 'إنشاء قناة' : 'إنشاء كروب'),
-      content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم', border: OutlineInputBorder())),
-        const SizedBox(height: 10),
-        TextField(controller: groupUser, textDirection: TextDirection.ltr,
-          decoration: const InputDecoration(labelText: 'يوزر الكروب / القناة (يظهر للكل)', prefixText: '@', hintText: 'my_group', border: OutlineInputBorder())),
-        const SizedBox(height: 10),
-        TextField(controller: about, maxLines: 2, decoration: const InputDecoration(labelText: 'الوصف (اختياري)', border: OutlineInputBorder())),
-        const SizedBox(height: 10),
-        TextField(controller: membersText, textDirection: TextDirection.ltr,
-          decoration: const InputDecoration(labelText: 'يوزرات الأعضاء (اختياري)', hintText: 'user1, user2', border: OutlineInputBorder())),
-      ])),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(c), child: const Text('إلغاء')),
-        FilledButton(onPressed: () { if (name.text.trim().isNotEmpty) Navigator.pop(c, [name.text.trim(), about.text.trim(), membersText.text.trim(), groupUser.text.trim().toLowerCase().replaceAll('@', '')]); }, child: const Text('إنشاء')),
-      ],
-    ));
-    if (values == null || !mounted) return;
-    try {
-      final publicUser = values[3];
-      if (!RegExp(r'^[a-z][a-z0-9_]{3,29}$').hasMatch(publicUser)) {
-        throw Exception('يوزر الكروب لازم يبدي بحرف إنكليزي ويكون 4-30 حرف أو رقم أو _');
-      }
-      final members = <String>{me};
-      for (final raw in values[2].split(',')) {
-        final u = raw.trim().toLowerCase().replaceAll('@', '');
-        if (u.isEmpty) continue;
-        final found = await db.collection('usernames').doc(u).get();
-        if (found.exists) members.add(found['uid'] as String);
-      }
-      final groupUserRef = db.collection('groupUsernames').doc(publicUser);
-      await db.runTransaction((t) async {
-        final existing = await t.get(groupUserRef);
-        if (existing.exists) throw Exception('يوزر الكروب مستخدم، اختار واحد ثاني');
-        final groupRef = db.collection('groups').doc();
-        t.set(groupRef, {
-        'name': values[0], 'username': publicUser, 'about': values[1], 'type': type, 'owner': me, 'members': members.toList(),
-        'createdAt': FieldValue.serverTimestamp(), 'last': type == 'channel' ? 'تم إنشاء القناة' : 'تم إنشاء الكروب',
-        'lastAt': FieldValue.serverTimestamp(),
-        });
-        t.set(groupUserRef, {'groupId': groupRef.id, 'owner': me, 'type': type});
-      });
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(type == 'channel' ? 'تم إنشاء القناة' : 'تم إنشاء الكروب')));
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر الإنشاء: ' + e.toString())));
-    }
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => CreateGroupPage(type: type)));
   }
 
   void showCreateMenu() => showModalBottomSheet(context: context, showDragHandle: true, builder: (c) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
