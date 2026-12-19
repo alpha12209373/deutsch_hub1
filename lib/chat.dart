@@ -90,12 +90,26 @@ class _ChatPageState extends State<ChatPage> {
                           final data = d.data() as Map<String, dynamic>;
                           final mine = data['from'] == me;
                           final read = data['read'] == true;
-                          return Align(
+                          return TweenAnimationBuilder<double>(
+                            key: ValueKey(d.id),
+                            tween: Tween(begin: 0, end: 1),
+                            duration: const Duration(milliseconds: 360),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, value, child) => Opacity(
+                              opacity: value,
+                              child: Transform.translate(
+                                offset: Offset(0, 18 * (1 - value)),
+                                child: Transform.scale(scale: .96 + (.04 * value), child: child),
+                              ),
+                            ),
+                            child: Align(
                             alignment: mine ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
-                            child: Container(
+                            child: IntrinsicWidth(
+                              child: ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: MediaQuery.of(c).size.width * .78, minWidth: 54),
+                              child: Container(
                               margin: const EdgeInsets.symmetric(vertical: 4),
                               padding: const EdgeInsets.fromLTRB(13, 9, 11, 7),
-                              constraints: BoxConstraints(maxWidth: MediaQuery.of(c).size.width * .78),
                               decoration: BoxDecoration(
                                 color: mine ? const Color(0xFFDDF5D5) : Theme.of(c).colorScheme.surfaceContainerHighest,
                                 borderRadius: BorderRadius.only(
@@ -104,7 +118,7 @@ class _ChatPageState extends State<ChatPage> {
                                 ),
                                 boxShadow: [BoxShadow(color: Colors.black.withOpacity(.07), blurRadius: 5, offset: const Offset(0, 2))],
                               ),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
                                 Align(alignment: AlignmentDirectional.centerStart,
                                   child: Text((data['text'] ?? '').toString(),
                                     style: TextStyle(fontSize: 15, height: 1.35,
@@ -119,6 +133,8 @@ class _ChatPageState extends State<ChatPage> {
                                   ],
                                 ]),
                               ]),
+                              ),
+                              ),
                             ),
                           );
                         }),
