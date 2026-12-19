@@ -57,7 +57,52 @@ class _GroupChatPageState extends State<GroupChatPage> {
           ])),
         ]),
       ),
-      actions: [IconButton(tooltip: 'معلومات وتعديل', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => GroupInfoPage(groupId: widget.groupId))), icon: const Icon(Icons.info_outline))],
+      actions: [
+        IconButton(tooltip: 'معلومات وتعديل', onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => GroupInfoPage(groupId: widget.groupId))), icon: const Icon(Icons.info_outline)),
+        PopupMenuButton<String>(
+          icon: const Icon(Icons.more_vert),
+          onSelected: (v) async {
+            if (v == 'mute') {
+              final ref = db.collection('users').doc(me);
+              final snap = await ref.get();
+              final muted = List<String>.from(snap.data()?['mutedGroups'] ?? []);
+              if (muted.contains(widget.groupId)) { muted.remove(widget.groupId); } else { muted.add(widget.groupId); }
+              await ref.set({'mutedGroups': muted}, SetOptions(merge: true));
+              if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(muted.contains(widget.groupId) ? 'تم كتم المجموعة' : 'تم إلغاء الكتم')));
+            } else if (v == 'leave') {
+              final yes = await showDialog<bool>(context: context, builder: (x) => AlertDialog(
+                title: const Text('مغادرة المجموعة؟'), content: const Text('راح تختفي المجموعة من قائمة محادثاتك.'),
+                actions: [TextButton(onPressed: () => Navigator.pop(x, false), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(x, true), child: const Text('مغادرة'))]));
+              if (yes == true) {
+                await db.collection('groups').doc(widget.groupId).update({'members': FieldValue.arrayRemove([me])});
+                if (mounted) Navigator.pop(context);
+              }
+            } else if (v == 'report') {
+              final reason = await showDialog<String>(context: context, builder: (x) {
+                String selected = 'محتوى مزعج أو مخالف';
+                return StatefulBuilder(builder: (x, set) => AlertDialog(
+                  title: const Text('الإبلاغ عن المجموعة'),
+                  content: DropdownButtonFormField<String>(value: selected, items: const [
+                    DropdownMenuItem(value: 'محتوى مزعج أو مخالف', child: Text('محتوى مزعج أو مخالف')),
+                    DropdownMenuItem(value: 'احتيال أو انتحال', child: Text('احتيال أو انتحال')),
+                    DropdownMenuItem(value: 'محتوى غير مناسب', child: Text('محتوى غير مناسب')),
+                    DropdownMenuItem(value: 'سبب آخر', child: Text('سبب آخر')),
+                  ], onChanged: (v) => set(() => selected = v ?? selected)),
+                  actions: [TextButton(onPressed: () => Navigator.pop(x), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(x, selected), child: const Text('إرسال'))]));
+              });
+              if (reason != null) {
+                await db.collection('groupReports').add({'groupId': widget.groupId, 'reporter': me, 'reason': reason, 'createdAt': FieldValue.serverTimestamp()});
+                if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم إرسال البلاغ، شكراً لمساعدتنا')));
+              }
+            }
+          },
+          itemBuilder: (x) => const [
+            PopupMenuItem(value: 'mute', child: ListTile(dense: true, leading: Icon(Icons.notifications_off_outlined), title: Text('كتم / إلغاء الكتم'))),
+            PopupMenuItem(value: 'leave', child: ListTile(dense: true, leading: Icon(Icons.logout), title: Text('مغادرة الكروب أو القناة'))),
+            PopupMenuItem(value: 'report', child: ListTile(dense: true, leading: Icon(Icons.flag_outlined), title: Text('إبلاغ'))),
+          ],
+        ),
+      ],
       ), body: Column(children: [
         Expanded(child: StreamBuilder<QuerySnapshot>(
           stream: db.collection('groups').doc(widget.groupId).collection('messages').orderBy('at', descending: true).snapshots(),
