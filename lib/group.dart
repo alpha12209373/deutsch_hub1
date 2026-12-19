@@ -190,7 +190,7 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     final isChannel = type == 'channel';
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7F5),
-      appBar: AppBar(title: const Text('معلومات ${'الكروب'}')),
+      appBar: AppBar(title: const Text('معلومات المجموعة')),
       body: ListView(padding: const EdgeInsets.all(20), children: [
         Center(child: GestureDetector(
           onTap: isOwner && !saving ? choosePhoto : null,
