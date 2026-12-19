@@ -30,55 +30,79 @@ class _WelcomeState extends State<Welcome> {
   static const photos = ['assets/login/migration.jpg', 'assets/login/mountains.jpg', 'assets/login/forest.jpg'];
   bool loading = false;
 
+  Widget photoCard(String path, double angle) => Transform.rotate(
+    angle: angle,
+    child: Container(
+      width: 104, height: 148,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white, width: 2.5),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(.35), blurRadius: 18, offset: const Offset(0, 9))],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(15),
+        child: Image.asset(path, fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF34574A),
+            child: Icon(Icons.image_not_supported_outlined, color: Colors.white70, size: 30)),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext c) => Scaffold(
     backgroundColor: const Color(0xFF10251F),
-    body: SafeArea(child: LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white24)),
-            child: const Row(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.forum_rounded, color: Colors.white, size: 20), SizedBox(width: 8),
-              Text('غربة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-            ])),
-          const SizedBox(height: 28),
-          const Text('الهجرة 2030', textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.w900, height: 1.15)),
-          const SizedBox(height: 10),
-          const Text('فرصة لن يكررها الزمن 🇩🇪', textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white70, fontSize: 16)),
-          const SizedBox(height: 26),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (var i = 0; i < photos.length; i++) ...[
-              if (i > 0) const SizedBox(width: 9),
-              ClipRRect(borderRadius: BorderRadius.circular(13), child: Container(
-                width: 82, height: 96,
-                decoration: BoxDecoration(border: Border.all(color: Colors.white54, width: 1.2), borderRadius: BorderRadius.circular(13)),
-                child: Image.asset(photos[i], fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF34574A), child: Icon(Icons.image_not_supported_outlined, color: Colors.white70))),
-              )),
-            ],
+    body: Stack(children: [
+      Positioned.fill(child: Image.asset('assets/login/forest.jpg', fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF10251F)))),
+      Positioned.fill(child: ColoredBox(color: const Color(0xFF071B14).withOpacity(.72))),
+      SafeArea(child: LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(color: Colors.white.withOpacity(.14), borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: Colors.white38)),
+              child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.forum_rounded, color: Colors.white, size: 20), SizedBox(width: 8),
+                Text('غربة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17)),
+              ])),
+            const SizedBox(height: 22),
+            const Text('الهجرة 2030', textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, fontSize: 42, fontWeight: FontWeight.w900, height: 1.1,
+                shadows: [Shadow(color: Colors.black54, blurRadius: 15, offset: Offset(0, 3))])),
+            const SizedBox(height: 10),
+            const Text('فرصة لن يكررها الزمن 🇩🇪', textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500)),
+            const SizedBox(height: 28),
+            SizedBox(height: 190, width: double.infinity, child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly, crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Transform.translate(offset: const Offset(0, -18), child: photoCard(photos[0], -.07)),
+                Transform.translate(offset: const Offset(0, 18), child: photoCard(photos[1], .045)),
+                Transform.translate(offset: const Offset(0, -18), child: photoCard(photos[2], .07)),
+              ],
+            )),
+            const SizedBox(height: 24),
+            SizedBox(width: double.infinity, height: 58, child: FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF173B2C),
+                shape: const StadiumBorder(), elevation: 5),
+              onPressed: loading ? null : () async {
+                setState(() => loading = true);
+                final ok = await signInGoogle(c);
+                if (!ok && mounted) setState(() => loading = false);
+              },
+              child: loading ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
+                : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Image.network('https://developers.google.com/identity/images/g-logo.png', width: 23, height: 23,
+                    errorBuilder: (_, __, ___) => const Text('G', style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Color(0xFF4285F4)))),
+                  const SizedBox(width: 10), const Text('الدخول بحساب Google', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                ]),
+            )),
           ]),
-          const SizedBox(height: 32),
-          SizedBox(width: double.infinity, height: 56, child: FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black87, shape: const StadiumBorder()),
-            onPressed: loading ? null : () async {
-              setState(() => loading = true);
-              final ok = await signInGoogle(c);
-              if (!ok && mounted) setState(() => loading = false);
-            },
-            child: loading ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
-              : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Image.network('https://developers.google.com/identity/images/g-logo.png', width: 23, height: 23,
-                  errorBuilder: (_, __, ___) => const Text('G', style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Color(0xFF4285F4)))),
-                const SizedBox(width: 10), const Text('الدخول بحساب Google', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-              ]),
-          )),
-        ]),
-      ),
-    ))),
+        ),
+      ))),
+    ]),
   );
 }
