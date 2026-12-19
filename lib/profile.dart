@@ -121,7 +121,7 @@ class _ProfilePageState extends State<ProfilePage> {
           child: Column(children: [
             GestureDetector(onTap: busy ? null : pickPhoto, child: Stack(children: [
               Container(padding: const EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white70, width: 2)), child: avatar(data, r: 43)),
-              const Positioned(bottom: 0, left: 0, child: CircleAvatar(radius: 15, backgroundColor: Theme.of(context).colorScheme.surface, child: Icon(Icons.camera_alt, size: 16, color: Color(0xFF236B45)))),
+              Positioned(bottom: 0, left: 0, child: CircleAvatar(radius: 15, backgroundColor: Theme.of(context).colorScheme.surface, child: Icon(Icons.camera_alt, size: 16, color: Color(0xFF236B45)))),
             ])),
             const SizedBox(height: 12),
             Text(name.text.isEmpty ? 'حسابي' : name.text, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.bold, color: Colors.white)),
