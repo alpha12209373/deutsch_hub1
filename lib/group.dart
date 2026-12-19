@@ -53,7 +53,7 @@ class _GroupChatPageState extends State<GroupChatPage> {
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(info['name'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text('@${info['username'] ?? ''}  •  ${channel ? 'قناة' : 'كروب'}', style: const TextStyle(fontSize: 11, color: Colors.black54)),
+            Text('@${info['username'] ?? ''}  •  ${channel ? "قناة" : "كروب"}', style: const TextStyle(fontSize: 11, color: Colors.black54)),
           ])),
         ]),
       ),
