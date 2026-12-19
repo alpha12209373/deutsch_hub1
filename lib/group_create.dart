@@ -112,7 +112,7 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
                     ),
                     child: picked == null ? Icon(channel ? Icons.campaign_outlined : Icons.groups_2_outlined, size: 52, color: accent) : null,
                   ),
-                  const Positioned(bottom: 0, right: 0, child: CircleAvatar(radius: 19, backgroundColor: Color(0xFF2E7D32), child: Icon(Icons.camera_alt, color: Theme.of(context).colorScheme.surface, size: 19))),
+                  const Positioned(bottom: 0, right: 0, child: CircleAvatar(radius: 19, backgroundColor: Color(0xFF2E7D32), child: Icon(Icons.camera_alt, color: Colors.white, size: 19))),
                 ]),
               ),
             ),
