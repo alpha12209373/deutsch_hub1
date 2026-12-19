@@ -50,6 +50,10 @@ class _HomeState extends State<Home> {
         final gid = (gr.data()?['groupId'] ?? '').toString();
         if (gid.isNotEmpty) { final d = await db.collection('groups').doc(gid).get(); if (d.exists) groupDocs[d.id] = d.data()!; }
       }
+      final exactUsers = await db.collection('users').where('username', isEqualTo: q).limit(10).get();
+      for (final d in exactUsers.docs) { userDocs[d.id] = d.data(); }
+      final exactGroups = await db.collection('groups').where('username', isEqualTo: q).limit(10).get();
+      for (final d in exactGroups.docs) { groupDocs[d.id] = d.data(); }
       final us = await db.collection('users').orderBy('name').startAt([raw]).endAt(['$raw\uf8ff']).limit(20).get();
       for (final d in us.docs) { userDocs[d.id] = d.data(); }
       final gs = await db.collection('groups').orderBy('name').startAt([raw]).endAt(['$raw\uf8ff']).limit(20).get();
