@@ -103,7 +103,16 @@ class _GroupChatPageState extends State<GroupChatPage> {
           ],
         ),
       ],
-      ), body: Column(children: [
+      ), body: StreamBuilder<DocumentSnapshot>(
+        stream: db.collection('users').doc(me).snapshots(),
+        builder: (context, prefs) {
+          final bg = ((prefs.data?.data() as Map?)?['chatBackground'] ?? '').toString();
+          return Container(
+            decoration: bg.isEmpty ? null : BoxDecoration(
+              image: DecorationImage(image: NetworkImage(bg), fit: BoxFit.cover,
+                colorFilter: ColorFilter.mode(Colors.black.withOpacity(.12), BlendMode.darken)),
+            ),
+            child: Column(children: [
         Expanded(child: StreamBuilder<QuerySnapshot>(
           stream: db.collection('groups').doc(widget.groupId).collection('messages').orderBy('at', descending: true).snapshots(),
           builder: (context, s) {
@@ -124,7 +133,10 @@ class _GroupChatPageState extends State<GroupChatPage> {
             onSubmitted: (_) => send(g))),
           IconButton.filled(onPressed: sending ? null : () => send(g), icon: const Icon(Icons.send)),
         ]))) else const Padding(padding: EdgeInsets.all(12), child: Text('النشر في هذه القناة متاح للمالك فقط')),
-      ]));
+      ]),
+          );
+        },
+      ));
     });
 }
 
