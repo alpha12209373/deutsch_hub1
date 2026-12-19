@@ -29,9 +29,9 @@ class Welcome extends StatefulWidget {
 }
 class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
   static const slides = [
-    ('assets/login/mountains.jpg', 'الهجرة بداية جديدة', 'فرصة لن يكررها الزمن. لا تمشيها لحالك، كلنا ويا بعض.'),
-    ('assets/login/forest.jpg', 'غابات أوروبا', 'طبيعة وهدوء وبداية جديدة ببلد جديد.'),
-    ('assets/login/migration.jpg', 'مجتمعك وين ما تروح', 'تواصل ويا مهاجرين مثلك، وشارك التجربة والمعلومات.'),
+    ('assets/login/migration.jpg', 'الهجرة 2015', 'فرصة لن يكررها الزمن 🇩🇪'),
+    ('assets/login/mountains.jpg', 'بداية جديدة بين الجبال', 'طبيعة أوروبا وجمالها بانتظارك.'),
+    ('assets/login/forest.jpg', 'غابات أوروبا', 'هدوء وطبيعة وطريق جديد.'),
   ];
   final pc = PageController();
   late final pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
@@ -82,8 +82,8 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                 if (!ok && mounted) setState(() => loading = false);
               },
               child: loading ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
-                : const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Icon(Icons.account_circle, color: Color(0xFF2E7D32)), SizedBox(width: 10),
+                : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Transform.translate(offset: const Offset(0, -3), child: Image.network('https://developers.google.com/identity/images/g-logo.png', width: 23, height: 23, errorBuilder: (_, __, ___) => const Text('G', style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Color(0xFF4285F4))))), const SizedBox(width: 10),
                     Text('الدخول بحساب Google', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   ]),
             ))),
