@@ -29,7 +29,7 @@ class Welcome extends StatefulWidget {
 }
 class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
   static const slides = [
-    ('assets/login/migration.jpg', 'الهجرة 2015', 'فرصة لن يكررها الزمن 🇩🇪'),
+    ('assets/login/migration.jpg', 'الهجرة 2030', 'فرصة لن يكررها الزمن 🇩🇪'),
     ('assets/login/mountains.jpg', 'بداية جديدة بين الجبال', 'طبيعة أوروبا وجمالها بانتظارك.'),
     ('assets/login/forest.jpg', 'غابات أوروبا', 'هدوء وطبيعة وطريق جديد.'),
   ];
