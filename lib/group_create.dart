@@ -50,19 +50,13 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
     try {
       final groupRef = db.collection('groups').doc();
       final usernameRef = db.collection('groupUsernames').doc(u);
-      String photo = '';
-      if (picked != null) {
-        final storageRef = FirebaseStorage.instance.ref('group-images/${groupRef.id}.jpg');
-        await storageRef.putFile(File(picked!.path));
-        photo = await storageRef.getDownloadURL();
-      }
       await db.runTransaction((t) async {
         final existing = await t.get(usernameRef);
         if (existing.exists) throw Exception('هذا اليوزر مستخدم، اختار يوزر ثاني');
         t.set(groupRef, {
           'name': n,
           'username': u,
-          'photo': photo,
+          'photo': '',
           'about': about.text.trim(),
           'type': widget.type,
           'owner': me,
@@ -73,6 +67,12 @@ class _CreateGroupPageState extends State<CreateGroupPage> {
         });
         t.set(usernameRef, {'groupId': groupRef.id, 'owner': me, 'type': widget.type});
       });
+      if (picked != null) {
+        final storageRef = FirebaseStorage.instance.ref('group-images/${groupRef.id}.jpg');
+        await storageRef.putFile(File(picked!.path));
+        final photo = await storageRef.getDownloadURL();
+        await groupRef.update({'photo': photo});
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(channel ? 'تم إنشاء القناة بنجاح' : 'تم إنشاء الكروب بنجاح')));
       Navigator.pop(context);
