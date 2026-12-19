@@ -90,11 +90,18 @@ class _ProfilePageState extends State<ProfilePage> {
       }, SetOptions(merge: true));
       if (!mounted) return;
       setState(() => saving = false);
+      data['name'] = name.text.trim();
+      data['username'] = data['username'] ?? old;
       msg('تم حفظ الحساب');
     } catch (e) {
       if (!mounted) return;
       setState(() => saving = false);
-      msg(e.toString().replaceFirst('Exception: ', ''));
+      final error = e.toString();
+      if (error.contains('permission-denied')) {
+        msg('Firebase رافض الحفظ بسبب صلاحيات Firestore. لازم تنشر قواعد Firestore الجديدة بالمشروع حتى يشتغل تعديل الحساب.');
+      } else {
+        msg(error.replaceFirst('Exception: ', ''));
+      }
     }
   }
 
@@ -144,6 +151,7 @@ class _ProfilePageState extends State<ProfilePage> {
   Widget _field(TextEditingController controller, String label, IconData icon, {bool ltr = false, int max = 1}) =>
     Padding(padding: const EdgeInsets.only(bottom: 13), child: TextField(
       controller: controller, textDirection: ltr ? TextDirection.ltr : TextDirection.rtl, maxLines: max,
+      onChanged: (_) { if (mounted) setState(() {}); },
       decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon), filled: true, fillColor: Colors.white,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE5EAE6))),
