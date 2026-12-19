@@ -53,11 +53,11 @@ class _WelcomeState extends State<Welcome> {
   Widget build(BuildContext c) => Scaffold(
     backgroundColor: const Color(0xFF10251F),
     body: Stack(children: [
-      Positioned.fill(child: Image.asset('assets/login/forest.jpg', fit: BoxFit.cover,
+      Positioned.fill(child: Image.asset('assets/login/forest.jpg', fit: BoxFit.cover, alignment: Alignment.center,
         errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF10251F)))),
-      Positioned.fill(child: ColoredBox(color: const Color(0xFF071B14).withOpacity(.72))),
+      Positioned.fill(child: ColoredBox(color: const Color(0xFF071B14).withOpacity(.58))),
       SafeArea(child: LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
