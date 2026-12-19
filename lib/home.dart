@@ -32,64 +32,62 @@ class _HomeState extends State<Home> {
   void dispose() { searchController.dispose(); super.dispose(); }
 
   Future<void> search() async {
-    final q = searchController.text.trim();
+    final raw = searchController.text.trim();
+    final q = raw.replaceFirst(RegExp(r'^@'), '').toLowerCase();
     if (q.isEmpty || searching) return;
     FocusScope.of(context).unfocus();
     setState(() => searching = true);
     try {
-      final users = await db.collection('users').orderBy('name').startAt([q]).endAt(['$q\uf8ff']).limit(20).get();
-      final groups = await db.collection('groups').orderBy('name').startAt([q]).endAt(['$q\uf8ff']).limit(20).get();
+      final userDocs = <String, Map<String,dynamic>>{};
+      final groupDocs = <String, Map<String,dynamic>>{};
+      final ur = await db.collection('usernames').doc(q).get();
+      if (ur.exists) {
+        final uid = (ur.data()?['uid'] ?? '').toString();
+        if (uid.isNotEmpty) { final d = await db.collection('users').doc(uid).get(); if (d.exists) userDocs[d.id] = d.data()!; }
+      }
+      final gr = await db.collection('groupUsernames').doc(q).get();
+      if (gr.exists) {
+        final gid = (gr.data()?['groupId'] ?? '').toString();
+        if (gid.isNotEmpty) { final d = await db.collection('groups').doc(gid).get(); if (d.exists) groupDocs[d.id] = d.data()!; }
+      }
+      final us = await db.collection('users').orderBy('name').startAt([raw]).endAt(['$raw\uf8ff']).limit(20).get();
+      for (final d in us.docs) { userDocs[d.id] = d.data(); }
+      final gs = await db.collection('groups').orderBy('name').startAt([raw]).endAt(['$raw\uf8ff']).limit(20).get();
+      for (final d in gs.docs) { groupDocs[d.id] = d.data(); }
       if (!mounted) return;
-      await showModalBottomSheet<void>(
-        context: context, isScrollControlled: true, showDragHandle: true,
-        builder: (sheet) => SafeArea(
-          child: SizedBox(height: MediaQuery.of(sheet).size.height * .72,
-            child: ListView(padding: const EdgeInsets.all(16), children: [
-              const Text('نتائج البحث', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-              if (users.docs.isEmpty && groups.docs.isEmpty)
-                const Padding(padding: EdgeInsets.all(28), child: Center(child: Text('ماكو نتائج مطابقة'))),
-              if (users.docs.isNotEmpty) ...[
-                const Padding(padding: EdgeInsets.only(top: 16, bottom: 8), child: Text('الأشخاص', style: TextStyle(fontWeight: FontWeight.bold))),
-                for (final d in users.docs.where((x) => x.id != me))
-                  ListTile(
-                    leading: avatar(d.data()),
-                    title: Text(d.data()['name'] ?? 'مستخدم'),
-                    subtitle: Text((d.data()['username'] ?? '').toString().isEmpty ? 'حساب غربة' : '@${d.data()['username']}'),
-                    onTap: () async {
-                      final uid = d.id;
-                      final chatId = ([me, uid]..sort()).join('_');
-                      await db.collection('chats').doc(chatId).set({'members': [me, uid], 'last': '', 'lastAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
-                      if (!mounted) return;
-                      Navigator.pop(sheet);
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => ChatPage(other: uid)));
-                    },
-                  ),
-              ],
-              if (groups.docs.isNotEmpty) ...[
-                const Padding(padding: EdgeInsets.only(top: 16, bottom: 8), child: Text('الكروبات والقنوات', style: TextStyle(fontWeight: FontWeight.bold))),
-                for (final d in groups.docs)
-                  ListTile(
-                    leading: CircleAvatar(backgroundImage: (d.data()['photo'] ?? '').toString().isNotEmpty ? NetworkImage(d.data()['photo']) : null, child: (d.data()['photo'] ?? '').toString().isEmpty ? const Icon(Icons.groups_outlined) : null),
-                    title: Text(d.data()['name'] ?? ''),
-                    subtitle: Text(d.data()['type'] == 'channel' ? 'قناة' : 'كروب'),
-                    onTap: () async {
-                      final members = List<String>.from(d.data()['members'] ?? []);
-                      if (!members.contains(me)) await db.collection('groups').doc(d.id).update({'members': FieldValue.arrayUnion([me])});
-                      if (!mounted) return;
-                      Navigator.pop(sheet);
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => GroupChatPage(groupId: d.id)));
-                    },
-                  ),
-              ],
-            ]),
-          ),
-        ),
-      );
+      await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true,
+        builder: (sheet) => SafeArea(child: SizedBox(height: MediaQuery.of(sheet).size.height * .72,
+          child: ListView(padding: const EdgeInsets.all(16), children: [
+            const Text('نتائج البحث', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            if (userDocs.isEmpty && groupDocs.isEmpty) const Padding(padding: EdgeInsets.all(28), child: Center(child: Text('ماكو نتائج مطابقة'))),
+            if (userDocs.isNotEmpty) ...[
+              const Padding(padding: EdgeInsets.only(top: 16, bottom: 8), child: Text('الأشخاص', style: TextStyle(fontWeight: FontWeight.bold))),
+              for (final e in userDocs.entries.where((e) => e.key != me))
+                ListTile(leading: avatar(e.value), title: Text((e.value['name'] ?? 'مستخدم').toString()),
+                  subtitle: Text((e.value['username'] ?? '').toString().isEmpty ? 'حساب غربة' : '@${e.value['username']}'),
+                  onTap: () async {
+                    final uid = e.key; final chatId = ([me, uid]..sort()).join('_');
+                    await db.collection('chats').doc(chatId).set({'members':[me,uid], 'last':'', 'lastAt':FieldValue.serverTimestamp()}, SetOptions(merge:true));
+                    if (!mounted) return; Navigator.pop(sheet);
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => ChatPage(other: uid)));
+                  }),
+            ],
+            if (groupDocs.isNotEmpty) ...[
+              const Padding(padding: EdgeInsets.only(top: 16, bottom: 8), child: Text('الكروبات والقنوات', style: TextStyle(fontWeight: FontWeight.bold))),
+              for (final e in groupDocs.entries)
+                ListTile(leading: CircleAvatar(child: const Icon(Icons.groups_outlined)),
+                  title: Text((e.value['name'] ?? '').toString()), subtitle: Text(e.value['type'] == 'channel' ? 'قناة' : 'كروب'),
+                  onTap: () async {
+                    final members = List<String>.from(e.value['members'] ?? []);
+                    if (!members.contains(me)) await db.collection('groups').doc(e.key).update({'members':FieldValue.arrayUnion([me])});
+                    if (!mounted) return; Navigator.pop(sheet);
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => GroupChatPage(groupId: e.key)));
+                  }),
+            ],
+          ]))));
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر البحث: $e')));
-    } finally {
-      if (mounted) setState(() => searching = false);
-    }
+    } finally { if (mounted) setState(() => searching = false); }
   }
 
   Future<void> createSpace(String type) async {
@@ -118,7 +116,7 @@ class _HomeState extends State<Home> {
             suffixIcon: searching
               ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
               : IconButton(onPressed: search, icon: const Icon(Icons.arrow_forward, color: green)),
-            filled: true, fillColor: Colors.white,
+            filled: true, fillColor: Theme.of(context).colorScheme.surface,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide.none),
           ),
         ),
@@ -129,7 +127,7 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext c) => Scaffold(
     extendBody: true,
-    backgroundColor: const Color(0xFFF5F7F5),
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     body: tab == 0 ? Column(children: [header(), Expanded(child: conversations())]) : tab == 1 ? const SafeArea(child: ProfilePage()) : const SafeArea(child: SettingsPage()),
     floatingActionButton: tab == 0 ? FloatingActionButton(onPressed: showCreateMenu, backgroundColor: green,
       foregroundColor: Colors.white, tooltip: 'إنشاء كروب أو قناة', child: const Icon(Icons.edit)) : null,
