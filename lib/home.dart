@@ -82,7 +82,10 @@ class _HomeState extends State<Home> {
     if (values == null || !mounted) return;
     try {
       final publicUser = values[3];
-      if (!RegExp(r'^[a-z][a-z0-9_]{3,29}
+      if (!RegExp(r'^[a-z][a-z0-9_]{3,29}$').hasMatch(publicUser)) {
+        throw Exception('يوزر الكروب لازم يبدي بحرف إنكليزي ويكون 4-30 حرف أو رقم أو _');
+      }
+      final members = <String>{me};
       for (final raw in values[2].split(',')) {
         final u = raw.trim().toLowerCase().replaceAll('@', '');
         if (u.isEmpty) continue;
