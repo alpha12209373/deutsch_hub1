@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'home.dart';
 import 'welcome.dart';
+import 'theme_store.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,17 +15,22 @@ void main() async {
 class App extends StatelessWidget {
   const App({super.key});
   @override
-  Widget build(BuildContext c) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'غربة',
-        theme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D32), useMaterial3: true),
-        builder: (c, w) => Directionality(textDirection: TextDirection.rtl, child: w!),
-        home: AnimatedSwitcher(duration: const Duration(milliseconds: 700), child: StreamBuilder<User?>(
-          key: const ValueKey('gate'),
-          stream: FirebaseAuth.instance.authStateChanges(),
-          builder: (c, s) => s.connectionState == ConnectionState.waiting
-              ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-              : s.data == null ? const Welcome() : const Home(),
-        )),
+  Widget build(BuildContext c) => ValueListenableBuilder<ThemeMode>(
+        valueListenable: appThemeMode,
+        builder: (context, mode, _) => MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'غربة',
+          themeMode: mode,
+          theme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D32), useMaterial3: true),
+          darkTheme: ThemeData(colorSchemeSeed: const Color(0xFF43A047), brightness: Brightness.dark, useMaterial3: true),
+          builder: (c, w) => Directionality(textDirection: TextDirection.rtl, child: w!),
+          home: AnimatedSwitcher(duration: const Duration(milliseconds: 700), child: StreamBuilder<User?>(
+            key: const ValueKey('gate'),
+            stream: FirebaseAuth.instance.authStateChanges(),
+            builder: (c, s) => s.connectionState == ConnectionState.waiting
+                ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+                : s.data == null ? const Welcome() : const Home(),
+          )),
+        ),
       );
 }
