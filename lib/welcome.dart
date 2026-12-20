@@ -61,10 +61,10 @@ class _WelcomeState extends State<Welcome> with WidgetsBindingObserver {
     super.dispose();
   }
 
-  Widget photoCard(String path, double angle) => Transform.rotate(
+  Widget photoCard(String path, double angle, double width) => Transform.rotate(
     angle: angle,
     child: Container(
-      width: 104, height: 148,
+      width: width, height: width * 1.48,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: Colors.white, width: 2.5),
@@ -88,10 +88,13 @@ class _WelcomeState extends State<Welcome> with WidgetsBindingObserver {
       body: Stack(children: [
         const Positioned.fill(child: ColoredBox(color: Color(0xFF10251F))),
         LayoutBuilder(builder: (context, constraints) => SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight - 24),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            child: Builder(builder: (context) {
+              final cardWidth = constraints.maxWidth / 3;
+              final cardHeight = cardWidth * 1.48;
+              return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                 decoration: BoxDecoration(color: Colors.white.withOpacity(.14), borderRadius: BorderRadius.circular(30),
                   border: Border.all(color: Colors.white38)),
@@ -107,12 +110,12 @@ class _WelcomeState extends State<Welcome> with WidgetsBindingObserver {
               const Text('فرصة لن يكررها الزمن 🇩🇪', textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500)),
               const SizedBox(height: 28),
-              SizedBox(height: 190, width: double.infinity, child: Row(
+              SizedBox(height: cardHeight + 42, width: double.infinity, child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly, crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Transform.translate(offset: const Offset(0, -18), child: photoCard(photos[0], -.07)),
-                  Transform.translate(offset: const Offset(0, 18), child: photoCard(photos[1], .045)),
-                  Transform.translate(offset: const Offset(0, -18), child: photoCard(photos[2], .07)),
+                  Transform.translate(offset: const Offset(0, -18), child: photoCard(photos[0], -.07, cardWidth)),
+                  Transform.translate(offset: const Offset(0, 18), child: photoCard(photos[1], .045, cardWidth)),
+                  Transform.translate(offset: const Offset(0, -18), child: photoCard(photos[2], .07, cardWidth)),
                 ],
               )),
               const SizedBox(height: 24),
@@ -131,7 +134,8 @@ class _WelcomeState extends State<Welcome> with WidgetsBindingObserver {
                     const SizedBox(width: 10), const Text('الدخول بحساب Google', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                   ]),
               )),
-            ]),
+            ]);
+            }),
           ),
         )),
       ]),
