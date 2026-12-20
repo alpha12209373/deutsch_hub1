@@ -20,7 +20,16 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
   final phoneController = TextEditingController();
   late final AnimationController _motion;
   String countryCode = '+964';
-  static const countryCodes = ['+964', '+49', '+90', '+962', '+971', '+966', '+1', '+44'];
+  static const countryOptions = <({String code, String flag, String name})>[
+    (code: '+964', flag: '🇮🇶', name: 'العراق'),
+    (code: '+49', flag: '🇩🇪', name: 'ألمانيا'),
+    (code: '+90', flag: '🇹🇷', name: 'تركيا'),
+    (code: '+962', flag: '🇯🇴', name: 'الأردن'),
+    (code: '+971', flag: '🇦🇪', name: 'الإمارات'),
+    (code: '+966', flag: '🇸🇦', name: 'السعودية'),
+    (code: '+1', flag: '🇺🇸', name: 'أمريكا'),
+    (code: '+44', flag: '🇬🇧', name: 'بريطانيا'),
+  ];
   final codeController = TextEditingController();
   String? verificationId;
   int? resendToken;
@@ -178,7 +187,36 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
       backgroundColor: const Color(0xFF10251F),
       body: Stack(
         children: [
-          const Positioned.fill(child: ColoredBox(color: Color(0xFF10251F))),
+          Positioned.fill(
+            child: AnimatedBuilder(
+              animation: _motion,
+              builder: (context, child) => Transform.scale(
+                scale: 1.035 + math.sin(_motion.value * 2 * math.pi) * .008,
+                child: child,
+              ),
+              child: Image.asset(
+                'assets/login/forest.jpg',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    const ColoredBox(color: Color(0xFF10251F)),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    const Color(0xFF0B1C16).withOpacity(.64),
+                    const Color(0xFF10251F).withOpacity(.53),
+                    const Color(0xFF07140F).withOpacity(.78),
+                  ],
+                ),
+              ),
+            ),
+          ),
           Positioned(
             top: -95,
             right: -85,
@@ -302,63 +340,119 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                         ),
                         const SizedBox(height: 22),
                         if (!codeSent) ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(.12),
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: const Color(0xFF5D9469), width: 1.5),
-                              boxShadow: [
-                                BoxShadow(color: const Color(0xFF69B879).withOpacity(.12), blurRadius: 18, spreadRadius: 1),
-                              ],
-                            ),
-                            child: Row(
-                              textDirection: TextDirection.ltr,
-                              children: [
-                                Container(
-                                  height: 48,
-                                  padding: const EdgeInsets.symmetric(horizontal: 7),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(.10),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: Colors.white24),
+                          Row(
+                            textDirection: TextDirection.ltr,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              // Country calling code is its own compact field.
+                              Container(
+                                width: 116,
+                                height: 64,
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF18362B).withOpacity(.88),
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(
+                                    color: const Color(0xFF8DBD8B),
+                                    width: 1.6,
                                   ),
-                                  child: DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
-                                      value: countryCode,
-                                      dropdownColor: const Color(0xFF203C32),
-                                      iconEnabledColor: Colors.white,
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-                                      items: countryCodes.map((code) => DropdownMenuItem<String>(
-                                        value: code,
-                                        child: Text(code, textDirection: TextDirection.ltr),
-                                      )).toList(),
-                                      onChanged: loading ? null : (value) {
-                                        if (value != null) setState(() => countryCode = value);
-                                      },
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF8DBD8B).withOpacity(.16),
+                                      blurRadius: 15,
+                                      spreadRadius: 1,
                                     ),
+                                  ],
+                                ),
+                                child: DropdownButtonHideUnderline(
+                                  child: DropdownButton<String>(
+                                    value: countryCode,
+                                    isExpanded: true,
+                                    dropdownColor: const Color(0xFF18362B),
+                                    icon: const Icon(Icons.expand_more_rounded,
+                                        color: Colors.white70),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 15,
+                                    ),
+                                    selectedItemBuilder: (context) =>
+                                        countryOptions.map((country) => Center(
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: Text(
+                                              '${country.flag} ${country.code}',
+                                              textDirection: TextDirection.ltr,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ),
+                                        )).toList(),
+                                    items: countryOptions.map((country) =>
+                                      DropdownMenuItem<String>(
+                                        value: country.code,
+                                        child: Text(
+                                          '${country.flag}  ${country.name}  ${country.code}',
+                                          textDirection: TextDirection.rtl,
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ).toList(),
+                                    onChanged: loading
+                                        ? null
+                                        : (value) {
+                                            if (value != null) {
+                                              setState(() => countryCode = value);
+                                            }
+                                          },
                                   ),
                                 ),
-                                const SizedBox(width: 10),
-                                Expanded(
+                              ),
+                              const SizedBox(width: 9),
+                              // The phone number has a separate, larger field.
+                              Expanded(
+                                child: Container(
+                                  height: 64,
+                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF18362B).withOpacity(.88),
+                                    borderRadius: BorderRadius.circular(15),
+                                    border: Border.all(
+                                      color: const Color(0xFF8DBD8B),
+                                      width: 1.6,
+                                    ),
+                                  ),
                                   child: TextField(
                                     controller: phoneController,
                                     keyboardType: TextInputType.phone,
                                     textDirection: TextDirection.ltr,
-                                    style: const TextStyle(color: Colors.white, fontSize: 17, letterSpacing: 1),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                      letterSpacing: 1.2,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                     decoration: const InputDecoration(
                                       hintText: '7XXXXXXXXX',
                                       hintStyle: TextStyle(color: Colors.white54),
                                       labelText: 'رقم الهاتف',
                                       labelStyle: TextStyle(color: Colors.white70),
-                                      prefixIcon: Icon(Icons.phone_iphone_rounded, color: Colors.white),
+                                      prefixIcon: Icon(
+                                        Icons.phone_iphone_rounded,
+                                        color: Colors.white,
+                                      ),
                                       border: InputBorder.none,
-                                      contentPadding: EdgeInsets.symmetric(vertical: 10),
+                                      contentPadding: EdgeInsets.symmetric(vertical: 12),
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ] else ...[
                           TextField(
