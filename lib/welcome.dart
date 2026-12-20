@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Welcome extends StatefulWidget {
@@ -75,77 +76,29 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
     }
   }
 
-  Future<void> sendCode() async {
-    var localPhone = phoneController.text.trim().replaceAll(RegExp(r'[^0-9]'), '');
-    if (localPhone.startsWith('0')) localPhone = localPhone.substring(1);
-    final phone = '$countryCode$localPhone';
-    if (localPhone.length < 7 || localPhone.length > 13) {
-      showMessage('اكتب رقم الهاتف بشكل صحيح');
-      return;
-    }
-
+  Future<void> signInGoogle() async {
+    if (loading) return;
     setState(() => loading = true);
     try {
-      await FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: phone,
-        timeout: const Duration(seconds: 60),
-        forceResendingToken: resendToken,
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          try {
-            final result = await FirebaseAuth.instance.signInWithCredential(credential);
-            if (result.user != null) await saveUser(result.user!);
-          } catch (e) {
-            showMessage('تعذر إكمال تسجيل الدخول: $e');
-          } finally {
-            if (mounted) setState(() => loading = false);
-          }
-        },
-        verificationFailed: (FirebaseAuthException e) {
-          if (mounted) setState(() => loading = false);
-          showMessage(e.message ?? 'تعذر إرسال رمز التحقق');
-        },
-        codeSent: (String id, int? token) {
-          if (!mounted) return;
-          setState(() {
-            verificationId = id;
-            resendToken = token;
-            codeSent = true;
-            loading = false;
-          });
-          showMessage('تم إرسال رمز التحقق إلى رقمك');
-        },
-        codeAutoRetrievalTimeout: (String id) {
-          verificationId = id;
-          if (mounted) setState(() => loading = false);
-        },
-      );
-    } catch (e) {
-      if (mounted) setState(() => loading = false);
-      showMessage('صار خطأ أثناء إرسال الرمز: $e');
-    }
-  }
-
-  Future<void> confirmCode() async {
-    final id = verificationId;
-    final code = codeController.text.trim();
-    if (id == null || code.length < 6) {
-      showMessage('أدخل رمز التحقق المكوّن من 6 أرقام');
-      return;
-    }
-
-    setState(() => loading = true);
-    try {
-      final credential = PhoneAuthProvider.credential(
-        verificationId: id,
-        smsCode: code,
+      final googleUser = await GoogleSignIn().signIn();
+      if (googleUser == null) {
+        showMessage('تم إلغاء تسجيل الدخول');
+        return;
+      }
+      final googleAuth = await googleUser.authentication;
+      final credential = GoogleAuthProvider.credential(
+        accessToken: googleAuth.accessToken,
+        idToken: googleAuth.idToken,
       );
       final result = await FirebaseAuth.instance.signInWithCredential(credential);
-      if (result.user != null) await saveUser(result.user!);
+      if (result.user != null) {
+        await saveUser(result.user!);
+      }
     } on FirebaseAuthException catch (e) {
-      showMessage(e.message ?? 'رمز التحقق غير صحيح');
-      if (mounted) setState(() => loading = false);
+      showMessage(e.message ?? 'تعذر تسجيل الدخول بحساب Google');
     } catch (e) {
-      showMessage('تعذر تسجيل الدخول: $e');
+      showMessage('حدث خطأ أثناء تسجيل الدخول: $e');
+    } finally {
       if (mounted) setState(() => loading = false);
     }
   }
@@ -422,128 +375,36 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                           ),
                         ),
                         const SizedBox(height: 22),
-                        if (!codeSent) ...[
-                          Row(
-                            textDirection: TextDirection.ltr,
-                            children: [
-                              Container(
-                                width: 116,
-                                height: 64,
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(15),
-                                  border: Border.all(color: const Color(0xFFC9E3D2), width: 1.4),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: countryCode,
-                                    isExpanded: true,
-                                    dropdownColor: Colors.white,
-                                    icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF47795B)),
-                                    selectedItemBuilder: (context) => countryOptions.map((country) => Center(
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text('${country.flag} ${country.code}', textDirection: TextDirection.ltr,
-                                          style: const TextStyle(color: Color(0xFF245B3C), fontWeight: FontWeight.w800)),
-                                      ),
-                                    )).toList(),
-                                    items: countryOptions.map((country) => DropdownMenuItem<String>(
-                                      value: country.code,
-                                      child: Text('${country.flag}  ${country.name}  ${country.code}',
-                                        textDirection: TextDirection.rtl,
-                                        style: const TextStyle(color: Color(0xFF245B3C), fontSize: 14)),
-                                    )).toList(),
-                                    onChanged: loading ? null : (value) {
-                                      if (value != null) setState(() => countryCode = value);
-                                    },
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 9),
-                              Expanded(
-                                child: Container(
-                                  height: 64,
-                                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF18362B).withOpacity(.88),
-                                    borderRadius: BorderRadius.circular(15),
-                                    border: Border.all(color: const Color(0xFF8DBD8B), width: 1.6),
-                                  ),
-                                  child: TextField(
-                                    controller: phoneController,
-                                    keyboardType: TextInputType.phone,
-                                    textDirection: TextDirection.ltr,
-                                    style: const TextStyle(color: Colors.white, fontSize: 18, letterSpacing: 1.2, fontWeight: FontWeight.w600),
-                                    decoration: const InputDecoration(
-                                      hintText: '7XXXXXXXXX',
-                                      hintStyle: TextStyle(color: Color(0xFFB8CBBE)),
-                                      labelText: 'رقم الهاتف',
-                                      labelStyle: TextStyle(color: Color(0xFFD0E2D5)),
-                                      prefixIcon: Icon(Icons.phone_iphone_rounded, color: Color(0xFFB4E0C2)),
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.symmetric(vertical: 12),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ] else ...[
-                          TextField(
-                            controller: codeController,
-                            keyboardType: TextInputType.number,
-                            textDirection: TextDirection.ltr,
-                            maxLength: 6,
-                            style: const TextStyle(color: Color(0xFF183F2B), letterSpacing: 8, fontSize: 22),
-                            decoration: InputDecoration(
-                              counterStyle: const TextStyle(color: Color(0xFF8A9D90)),
-                              hintText: '------',
-                              hintStyle: const TextStyle(color: Color(0xFF8A9D90)),
-                              labelText: 'رمز التحقق',
-                              labelStyle: const TextStyle(color: Color(0xFF668273)),
-                              prefixIcon: const Icon(Icons.lock_outline, color: Color(0xFF43865C)),
-                              filled: true,
-                              fillColor: const Color(0xFFF3F9F5),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide: const BorderSide(color: Color(0xFFC9E3D2)),
-                              ),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: loading ? null : () => setState(() {
-                              codeSent = false;
-                              verificationId = null;
-                              codeController.clear();
-                            }),
-                            child: const Text('تغيير رقم الهاتف', style: TextStyle(color: Color(0xFF287447))),
-                          ),
-                        ],
-                        const SizedBox(height: 14),
                         SizedBox(
                           width: double.infinity,
                           height: 58,
-                          child: FilledButton(
+                          child: FilledButton.icon(
                             style: FilledButton.styleFrom(
-                              backgroundColor: const Color(0xFF247A4D),
-                              foregroundColor: Colors.white,
+                              backgroundColor: Colors.white,
+                              foregroundColor: const Color(0xFF183F2B),
                               shape: const StadiumBorder(),
-                              elevation: 8,
+                              side: const BorderSide(color: Color(0xFFD5E5DA)),
+                              elevation: 5,
                             ),
-                            onPressed: loading ? null : (codeSent ? confirmCode : sendCode),
-                            child: loading
-                                ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5))
-                                : Text(codeSent ? 'تأكيد الرمز والدخول' : 'إرسال رمز التحقق',
-                                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                            onPressed: loading ? null : signInGoogle,
+                            icon: loading
+                                ? const SizedBox(
+                                    width: 21,
+                                    height: 21,
+                                    child: CircularProgressIndicator(strokeWidth: 2.2),
+                                  )
+                                : const Icon(Icons.account_circle_rounded, size: 23),
+                            label: Text(
+                              loading ? 'جارٍ تسجيل الدخول...' : 'المتابعة باستخدام Google',
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
                         const Text(
-                          'سيتم تسجيل الدخول باستخدام رقم الهاتف فقط',
+                          'سجّل دخولك باستخدام حساب Google',
                           textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: const Color(0xFF82978A), fontSize: 12),
+                          style: TextStyle(color: Color(0xFF668273), fontSize: 13),
                         ),
                       ],
                     );
