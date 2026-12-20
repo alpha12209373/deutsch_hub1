@@ -115,16 +115,10 @@ jobs:
           else:
               if "coreLibraryDesugaringEnabled true" not in app_text:
                   app_text = app_text.replace("compileOptions {", "compileOptions {" + chr(10) + "        coreLibraryDesugaringEnabled true", 1)
-          if "desugar_jdk_libs" not in app_text:
-              dep = ('    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
-                     if app_gradle.suffix == ".kts"
-                     else "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'")
-              dep_block = app_text.rfind("dependencies {")
-              if dep_block >= 0:
-                  insert_at = dep_block + len("dependencies {")
-                  app_text = app_text[:insert_at] + chr(10) + dep + app_text[insert_at:]
-              else:
-                  app_text += chr(10) + "dependencies {" + chr(10) + dep + chr(10) + "}"
+          dep = ('    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+                 if app_gradle.suffix == ".kts"
+                 else "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'")
+          app_text += chr(10) + "dependencies {" + chr(10) + dep + chr(10) + "}" + chr(10)
           app_gradle.write_text(app_text)
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
