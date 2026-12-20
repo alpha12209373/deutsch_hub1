@@ -31,8 +31,8 @@ class App extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           title: 'الهجرة',
           themeMode: mode,
-          theme: ThemeData(colorSchemeSeed: const Color(0xFF2E7D32), useMaterial3: true),
-          darkTheme: ThemeData(colorSchemeSeed: const Color(0xFF43A047), brightness: Brightness.dark, useMaterial3: true),
+          theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF55BFEF), brightness: Brightness.light), scaffoldBackgroundColor: const Color(0xFFEAF5FF), useMaterial3: true),
+          darkTheme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF72CFFF), brightness: Brightness.dark), scaffoldBackgroundColor: const Color(0xFF0D1430), useMaterial3: true),
           builder: (c, w) => Directionality(textDirection: TextDirection.rtl, child: w!),
           home: AnimatedSwitcher(duration: const Duration(milliseconds: 700), child: StreamBuilder<User?>(
             key: const ValueKey('gate'),
