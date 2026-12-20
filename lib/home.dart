@@ -165,144 +165,103 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext c) => Scaffold(
-    extendBody: true, backgroundColor: const Color(0xFF090F25),
-    body: tab == 0 || tab == 1 ? Column(children: [header(), Expanded(child: conversations(recentOnly: tab == 1))])
-      : tab == 2 ? const SafeArea(child: ContactsView()) : const SafeArea(child: SettingsPage()),
-    floatingActionButton: tab <= 1 ? FloatingActionButton(onPressed: showCreateMenu, backgroundColor: const Color(0xFF48BFFF), foregroundColor: Colors.white, tooltip: 'إنشاء كروب أو قناة', child: const Icon(Icons.add_comment_rounded)) : null,
-    bottomNavigationBar: SafeArea(top: false, child: Padding(padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-      child: ClipRRect(borderRadius: BorderRadius.circular(30), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
-        child: Container(height: 76, decoration: BoxDecoration(color: const Color(0xD91A2852), borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: const Color(0x99B8E9FF), width: 1.25),
-          boxShadow: [BoxShadow(color: const Color(0xFF42BFFF).withOpacity(.16), blurRadius: 26, offset: const Offset(0, 7))]),
-          child: Row(children: [
-            _glassNavItem(Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'الرسائل', 0),
-            _glassNavItem(Icons.history_rounded, Icons.history_rounded, 'الأخيرة', 1),
-            _glassNavItem(Icons.people_outline_rounded, Icons.people_rounded, 'الأشخاص', 2),
-            _glassNavItem(Icons.settings_outlined, Icons.settings_rounded, 'الإعدادات', 3),
-          ])))))),
+    extendBody: true,
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    body: tab == 0 ? Column(children: [header(), Expanded(child: conversations())]) : tab == 1 ? const SafeArea(child: ProfilePage()) : const SafeArea(child: SettingsPage()),
+    floatingActionButton: tab == 0 ? FloatingActionButton(onPressed: showCreateMenu, backgroundColor: skyBlue,
+      foregroundColor: Colors.white, tooltip: 'إنشاء كروب أو قناة', child: const Icon(Icons.edit)) : null,
+    bottomNavigationBar: SafeArea(top: false, child: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
+      child: ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: Container(height: 70, decoration: BoxDecoration(
+          color: Theme.of(context).brightness == Brightness.dark ? const Color(0xCC18244B) : const Color(0xBFDCEEFF),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: Colors.white.withOpacity(.68), width: 1.2),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(.12), blurRadius: 24, offset: const Offset(0, 8))],
+        ), child: Row(children: [
+          _glassNavItem(Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'الدردشات', 0),
+          _glassNavItem(Icons.person_outline_rounded, Icons.person_rounded, 'حسابي', 1),
+          _glassNavItem(Icons.settings_outlined, Icons.settings_rounded, 'الإعدادات', 2),
+        ])),
+      )),
+    )),
   );
 
   Widget _glassNavItem(IconData icon, IconData activeIcon, String label, int index) {
     final selected = tab == index;
-    final color = selected ? const Color(0xFF8BE0FF) : const Color(0xFFB9C9E8);
-    return Expanded(child: InkWell(borderRadius: BorderRadius.circular(24), onTap: () => setState(() => tab = index),
-      child: AnimatedContainer(duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic,
-        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
-        decoration: BoxDecoration(color: selected ? const Color(0x5543BFFF) : Colors.white.withOpacity(.025),
-          borderRadius: BorderRadius.circular(23), border: Border.all(color: selected ? const Color(0x8879D9FF) : Colors.transparent),
-          boxShadow: selected ? [BoxShadow(color: const Color(0xFF43BFFF).withOpacity(.18), blurRadius: 16)] : []),
+    final color = selected ? const Color(0xFF8BE0FF) : const Color(0xFFB5C9E8);
+    return Expanded(child: InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: () => setState(() => tab = index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 240),
+        margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+        decoration: BoxDecoration(color: selected ? const Color(0x3372CFFF) : Colors.white.withOpacity(.045), borderRadius: BorderRadius.circular(20)),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(selected ? activeIcon : icon, color: color, size: 23), const SizedBox(height: 3),
-          Text(label, maxLines: 1, style: TextStyle(color: color, fontSize: 10.5, fontWeight: selected ? FontWeight.w900 : FontWeight.w500)),
-        ]))));
+          Icon(selected ? activeIcon : icon, color: color, size: 23),
+          const SizedBox(height: 3),
+          Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: selected ? FontWeight.w800 : FontWeight.w500)),
+        ]),
+      ),
+    ));
   }
 
-  Widget _glassTile(Widget child) => Padding(padding: const EdgeInsets.symmetric(vertical: 5),
-    child: ClipRRect(borderRadius: BorderRadius.circular(23), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-      child: Container(decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0x332E70B9), Color(0x1AFFFFFF), Color(0x221A2C59)]),
-        borderRadius: BorderRadius.circular(23), border: Border.all(color: const Color(0x447FD7FF))), child: child))));
+  Widget _glassTile(Widget child) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: ClipRRect(borderRadius: BorderRadius.circular(22), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white.withOpacity(.13), Colors.white.withOpacity(.045)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: skyBlue.withOpacity(.22))), child: child))));
 
-  Widget conversations({bool recentOnly = false}) => StreamBuilder<QuerySnapshot>(
-    stream: db.collection('chats').where('members', arrayContains: me).snapshots(),
-    builder: (context, chatSnap) => StreamBuilder<QuerySnapshot>(
-      stream: db.collection('groups').where('members', arrayContains: me).snapshots(),
-      builder: (context, groupSnap) {
-        if (chatSnap.hasError || groupSnap.hasError) return const Center(child: Text('تعذر تحميل المحادثات', style: TextStyle(color: Colors.white70)));
-        if (!chatSnap.hasData || !groupSnap.hasData) return const Center(child: CircularProgressIndicator(color: skyBlue));
-        final items = <Map<String, dynamic>>[];
-        for (final d in chatSnap.data!.docs) {
-          final m = d.data() as Map<String, dynamic>;
-          final members = List<String>.from(m['members'] ?? []);
-          final other = members.firstWhere((e) => e != me, orElse: () => '');
-          if (other.isNotEmpty) items.add({'kind':'person','id':d.id,'other':other,'data':m,'at':m['lastAt']});
-        }
-        for (final d in groupSnap.data!.docs) {
-          final m = d.data() as Map<String, dynamic>;
-          items.add({'kind':m['type'] == 'channel' ? 'channel' : 'group','id':d.id,'data':m,'at':m['lastAt']});
-        }
-        items.sort((a,b) {
-          final aa = a['at']; final bb = b['at'];
-          final ad = aa is Timestamp ? aa : Timestamp(0,0);
-          final bd = bb is Timestamp ? bb : Timestamp(0,0);
-          return bd.compareTo(ad);
-        });
-        if (recentOnly) {
-          final cutoff = DateTime.now().subtract(const Duration(days: 7));
-          items.removeWhere((x) => x['at'] is! Timestamp || (x['at'] as Timestamp).toDate().isBefore(cutoff));
-        }
-        return ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 112), children: [
-          Padding(padding: const EdgeInsets.fromLTRB(8, 2, 8, 12), child: Row(children: [
-            Text(recentOnly ? 'آخر النشاطات' : 'كل محادثاتك', style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
-            const Spacer(), Text('\${items.length}', style: const TextStyle(color: Color(0xFF8BD9FF), fontWeight: FontWeight.bold)),
-          ])),
-          if (items.isEmpty) Padding(padding: const EdgeInsets.only(top: 55), child: Column(children: [
-            const Icon(Icons.forum_rounded, size: 52, color: Color(0xFF6CBCEB)), const SizedBox(height: 12),
-            Text(recentOnly ? 'ماكو نشاط حديث' : 'محادثاتك وأشخاصك وكروباتك وقنواتك راح تظهر هنا سوه',
-              textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 14)),
-          ])),
-          for (final item in items) _conversationItem(item),
-        ]);
-      },
-    ),
-  );
-
-  Widget _conversationItem(Map<String, dynamic> item) {
-    final kind = item['kind'] as String;
-    final m = item['data'] as Map<String, dynamic>;
-    if (kind == 'person') {
-      final other = item['other'] as String;
-      return FutureBuilder<DocumentSnapshot>(future: db.collection('users').doc(other).get(), builder: (context, userSnap) {
-        final u = userSnap.data?.data() as Map?;
-        return _glassTile(ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-          leading: avatar(u, r: 26),
-          title: Text((u?['name'] ?? 'مستخدم').toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-          subtitle: Text((m['last'] ?? 'ابدأ المحادثة').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFB9C9E8))),
-          trailing: const Icon(Icons.chevron_left_rounded, color: Color(0xFF8BD9FF)),
-          onTap: () => Navigator.push(context, glassZoomRoute(ChatPage(other: other)))));
-      });
-    }
-    final channel = kind == 'channel';
-    final photo = (m['photo'] ?? '').toString();
-    return _glassTile(ListTile(contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-      leading: CircleAvatar(radius: 26, backgroundColor: const Color(0x3348BFFF), backgroundImage: photo.isNotEmpty ? NetworkImage(photo) : null,
-        child: photo.isEmpty ? Icon(channel ? Icons.campaign_rounded : Icons.groups_rounded, color: const Color(0xFF8BD9FF)) : null),
-      title: Text((m['name'] ?? (channel ? 'قناة' : 'كروب')).toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-      subtitle: Text((m['last'] ?? (channel ? 'قناة' : 'كروب')).toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFB9C9E8))),
-      trailing: Icon(channel ? Icons.campaign_outlined : Icons.groups_outlined, color: const Color(0xFF8BD9FF)),
-      onTap: () => Navigator.push(context, glassZoomRoute(GroupChatPage(groupId: item['id'] as String)))));
-  }
-}
-
-class ContactsView extends StatelessWidget {
-  const ContactsView({super.key});
-  @override
-  Widget build(BuildContext context) => StreamBuilder<QuerySnapshot>(
-    stream: FirebaseFirestore.instance.collection('users').orderBy('name').snapshots(),
-    builder: (context, snap) {
-      if (!snap.hasData) return const Center(child: CircularProgressIndicator(color: skyBlue));
-      final people = snap.data!.docs.where((d) => d.id != FirebaseAuth.instance.currentUser?.uid).toList();
-      return ListView(padding: const EdgeInsets.fromLTRB(14, 24, 14, 110), children: [
-        const Padding(padding: EdgeInsets.only(bottom: 16), child: Text('الأشخاص', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900))),
-        for (final d in people) _contactTile(context, d),
-      ]);
-    },
-  );
-  Widget _contactTile(BuildContext context, QueryDocumentSnapshot d) {
-    final u = d.data() as Map<String, dynamic>;
-    return Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: ClipRRect(borderRadius: BorderRadius.circular(22),
-      child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(decoration: BoxDecoration(color: const Color(0x222F70B9), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0x337FD7FF))),
-          child: ListTile(leading: avatar(u, r: 25),
-            title: Text((u['name'] ?? 'مستخدم').toString(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-            subtitle: Text('@\${u['username'] ?? ''}', style: const TextStyle(color: Color(0xFFB9C9E8))),
-            trailing: const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF8BD9FF)),
-            onTap: () async {
-              final current = FirebaseAuth.instance.currentUser!.uid;
-              final id = ([current, d.id]..sort()).join('_');
-              await FirebaseFirestore.instance.collection('chats').doc(id).set({'members':[current,d.id], 'last':'', 'lastAt':FieldValue.serverTimestamp()}, SetOptions(merge:true));
-              if (!context.mounted) return;
-              Navigator.push(context, glassZoomRoute(ChatPage(other: d.id)));
-            }))))));
-  }
+  Widget conversations() => ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 100), children: [
+    const Padding(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Text('المحادثات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
+    StreamBuilder<QuerySnapshot>(stream: db.collection('chats').where('members', arrayContains: me).snapshots(),
+      builder: (c, s) {
+        if (s.hasError) return Padding(padding: const EdgeInsets.all(12), child: Text('تعذر تحميل المحادثات: ' + s.error.toString()));
+        if (!s.hasData) return const SizedBox.shrink();
+        final docs = s.data!.docs;
+        if (docs.isEmpty) return const Padding(padding: EdgeInsets.all(12), child: Text('ابحث عن صديقك بيوزره حتى تبدي محادثة'));
+        return Column(children: docs.map((d) {
+          final m = d.data() as Map<String,dynamic>;
+          final other = (m['members'] as List).firstWhere((e) => e != me) as String;
+          return FutureBuilder<DocumentSnapshot>(future: db.collection('users').doc(other).get(), builder: (c,u) {
+            final data = u.data?.data() as Map?;
+            return _glassTile(ListTile(leading: avatar(data), title: Text(data?['name'] ?? '...'),
+              subtitle: Row(children: [
+                Expanded(child: Text(m['last'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                StreamBuilder<QuerySnapshot>(
+                  stream: db.collection('chats').doc(d.id).collection('messages').where('to', isEqualTo: me).snapshots(),
+                  builder: (context, unread) {
+                    final count = unread.data?.docs.where((msg) => (msg.data() as Map<String, dynamic>)['read'] != true).length ?? 0;
+                    return _unreadBadge(count);
+                  },
+                ),
+              ]),
+              onTap: () => Navigator.push(c, glassZoomRoute(ChatPage(other: other)))));
+          });
+        }).toList());
+      }),
+    const Padding(padding: EdgeInsets.fromLTRB(8, 18, 8, 4), child: Text('الكروبات والقنوات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
+    StreamBuilder<QuerySnapshot>(stream: db.collection('groups').where('members', arrayContains: me).snapshots(),
+      builder: (c,s) {
+        if (s.hasError) return Padding(padding: const EdgeInsets.all(12), child: Text('تعذر تحميل الكروبات: ' + s.error.toString()));
+        if (!s.hasData) return const Padding(padding: EdgeInsets.all(14), child: Center(child: CircularProgressIndicator()));
+        final docs = s.data!.docs;
+        if (docs.isEmpty) return const Padding(padding: EdgeInsets.all(12), child: Text('ما عندك كروبات أو قنوات بعد'));
+        return Column(children: docs.map((d) {
+          final m = d.data() as Map<String,dynamic>;
+          final channel = m['type'] == 'channel';
+          return _glassTile(ListTile(
+            leading: CircleAvatar(
+              backgroundColor: skyBlue.withOpacity(.12),
+              backgroundImage: (m['photo'] ?? '').toString().isNotEmpty ? NetworkImage(m['photo']) : null,
+              child: (m['photo'] ?? '').toString().isEmpty ? Icon(channel ? Icons.campaign_outlined : Icons.groups_2_outlined, color: green) : null,
+            ),
+            title: Text(m['name'] ?? ''), subtitle: Row(children: [
+              Expanded(child: Text('@${m['username'] ?? ''}  •  ${m['last'] ?? (channel ? 'قناة' : 'كروب')}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+              StreamBuilder<QuerySnapshot>(
+                stream: db.collection('groups').doc(d.id).collection('messages').where('unreadBy', arrayContains: me).snapshots(),
+                builder: (context, unread) => _unreadBadge(unread.data?.docs.length ?? 0),
+              ),
+            ]),
+            onTap: () => Navigator.push(c, glassZoomRoute(GroupChatPage(groupId: d.id)))));
+        }).toList());
+      }),
+  ]);
 }
