@@ -190,14 +190,14 @@ class _HomeState extends State<Home> {
 
   Widget _glassNavItem(IconData icon, IconData activeIcon, String label, int index) {
     final selected = tab == index;
-    final color = selected ? const Color(0xFF247A4D) : Theme.of(context).colorScheme.onSurfaceVariant;
+    final color = selected ? const Color(0xFF8BE0FF) : const Color(0xFFB5C9E8);
     return Expanded(child: InkWell(
       borderRadius: BorderRadius.circular(22),
       onTap: () => setState(() => tab = index),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 240),
         margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
-        decoration: BoxDecoration(color: selected ? const Color(0x3372CFFF) : Colors.white.withOpacity(.035), borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: selected ? const Color(0x3372CFFF) : Colors.white.withOpacity(.045), borderRadius: BorderRadius.circular(20)),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(selected ? activeIcon : icon, color: color, size: 23),
           const SizedBox(height: 3),
@@ -206,6 +206,8 @@ class _HomeState extends State<Home> {
       ),
     ));
   }
+
+  Widget _glassTile(Widget child) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: ClipRRect(borderRadius: BorderRadius.circular(22), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white.withOpacity(.13), Colors.white.withOpacity(.045)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: skyBlue.withOpacity(.22))), child: child))));
 
   Widget conversations() => ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 100), children: [
     const Padding(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Text('المحادثات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
@@ -220,7 +222,7 @@ class _HomeState extends State<Home> {
           final other = (m['members'] as List).firstWhere((e) => e != me) as String;
           return FutureBuilder<DocumentSnapshot>(future: db.collection('users').doc(other).get(), builder: (c,u) {
             final data = u.data?.data() as Map?;
-            return Card(elevation: 0, color: Colors.white.withOpacity(.075), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: skyBlue.withOpacity(.18))), child: ListTile(leading: avatar(data), title: Text(data?['name'] ?? '...'),
+            return _glassTile(ListTile(leading: avatar(data), title: Text(data?['name'] ?? '...'),
               subtitle: Row(children: [
                 Expanded(child: Text(m['last'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 StreamBuilder<QuerySnapshot>(
@@ -245,7 +247,7 @@ class _HomeState extends State<Home> {
         return Column(children: docs.map((d) {
           final m = d.data() as Map<String,dynamic>;
           final channel = m['type'] == 'channel';
-          return Card(elevation: 0, child: ListTile(
+          return _glassTile(ListTile(
             leading: CircleAvatar(
               backgroundColor: skyBlue.withOpacity(.12),
               backgroundImage: (m['photo'] ?? '').toString().isNotEmpty ? NetworkImage(m['photo']) : null,
