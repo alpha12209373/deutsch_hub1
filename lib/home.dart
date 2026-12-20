@@ -179,9 +179,9 @@ class _HomeState extends State<Home> {
               subtitle: Row(children: [
                 Expanded(child: Text(m['last'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 StreamBuilder<QuerySnapshot>(
-                  stream: db.collection('chats').doc(d.id).collection('messages').where('read', isEqualTo: false).snapshots(),
+                  stream: db.collection('chats').doc(d.id).collection('messages').where('to', isEqualTo: me).snapshots(),
                   builder: (context, unread) {
-                    final count = unread.data?.docs.where((msg) => (msg.data() as Map<String, dynamic>)['from'] != me).length ?? 0;
+                    final count = unread.data?.docs.where((msg) => (msg.data() as Map<String, dynamic>)['read'] != true).length ?? 0;
                     return _unreadBadge(count);
                   },
                 ),
