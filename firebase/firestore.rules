@@ -65,6 +65,8 @@ service cloud.firestore {
           && request.resource.data.members.size() == resource.data.members.size() - 1
           && resource.data.members.hasAll(request.resource.data.members)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']))
+        || (request.auth.uid in resource.data.members
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last', 'lastAt']))
       );
       allow delete: if signedIn() && request.auth.uid == resource.data.owner;
       match /messages/{messageId} {
