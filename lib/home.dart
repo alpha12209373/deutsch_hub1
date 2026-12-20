@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import 'chat.dart';
 import 'group.dart';
 import 'group_create.dart';
@@ -154,13 +155,42 @@ class _HomeState extends State<Home> {
     body: tab == 0 ? Column(children: [header(), Expanded(child: conversations())]) : tab == 1 ? const SafeArea(child: ProfilePage()) : const SafeArea(child: SettingsPage()),
     floatingActionButton: tab == 0 ? FloatingActionButton(onPressed: showCreateMenu, backgroundColor: green,
       foregroundColor: Colors.white, tooltip: 'إنشاء كروب أو قناة', child: const Icon(Icons.edit)) : null,
-    bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v),
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.chat_bubble_outline), selectedIcon: Icon(Icons.chat_bubble), label: 'الدردشات'),
-        NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'حسابي'),
-        NavigationDestination(icon: Icon(Icons.settings_outlined), selectedIcon: Icon(Icons.settings), label: 'الإعدادات'),
-      ]),
+    bottomNavigationBar: SafeArea(top: false, child: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
+      child: ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: Container(height: 70, decoration: BoxDecoration(
+          color: Theme.of(context).brightness == Brightness.dark ? const Color(0xCC17251D) : const Color(0xBFFFFFFF),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: Colors.white.withOpacity(.68), width: 1.2),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(.12), blurRadius: 24, offset: const Offset(0, 8))],
+        ), child: Row(children: [
+          _glassNavItem(Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'الدردشات', 0),
+          _glassNavItem(Icons.person_outline_rounded, Icons.person_rounded, 'حسابي', 1),
+          _glassNavItem(Icons.settings_outlined, Icons.settings_rounded, 'الإعدادات', 2),
+        ])),
+      )),
+    )),
   );
+
+  Widget _glassNavItem(IconData icon, IconData activeIcon, String label, int index) {
+    final selected = tab == index;
+    final color = selected ? const Color(0xFF247A4D) : Theme.of(context).colorScheme.onSurfaceVariant;
+    return Expanded(child: InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: () => setState(() => tab = index),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 240),
+        margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
+        decoration: BoxDecoration(color: selected ? const Color(0x22247A4D) : Colors.transparent, borderRadius: BorderRadius.circular(20)),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(selected ? activeIcon : icon, color: color, size: 23),
+          const SizedBox(height: 3),
+          Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: selected ? FontWeight.w800 : FontWeight.w500)),
+        ]),
+      ),
+    ));
+  }
 
   Widget conversations() => ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 100), children: [
     const Padding(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Text('المحادثات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
