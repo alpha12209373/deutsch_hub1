@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -9,7 +10,7 @@ class Welcome extends StatefulWidget {
   State<Welcome> createState() => _WelcomeState();
 }
 
-class _WelcomeState extends State<Welcome> {
+class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
   static const photos = [
     'assets/login/migration.jpg',
     'assets/login/mountains.jpg',
@@ -17,6 +18,9 @@ class _WelcomeState extends State<Welcome> {
   ];
 
   final phoneController = TextEditingController();
+  late final AnimationController _motion;
+  String countryCode = '+964';
+  static const countryCodes = ['+964', '+49', '+90', '+962', '+971', '+966', '+1', '+44'];
   final codeController = TextEditingController();
   String? verificationId;
   int? resendToken;
@@ -24,7 +28,17 @@ class _WelcomeState extends State<Welcome> {
   bool codeSent = false;
 
   @override
+  void initState() {
+    super.initState();
+    _motion = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3600),
+    )..repeat();
+  }
+
+  @override
   void dispose() {
+    _motion.dispose();
     phoneController.dispose();
     codeController.dispose();
     super.dispose();
@@ -53,9 +67,11 @@ class _WelcomeState extends State<Welcome> {
   }
 
   Future<void> sendCode() async {
-    final phone = phoneController.text.trim().replaceAll(' ', '');
-    if (!phone.startsWith('+') || phone.length < 8) {
-      showMessage('اكتب رقم الهاتف مع مفتاح الدولة، مثال: +9647XXXXXXXXX');
+    var localPhone = phoneController.text.trim().replaceAll(RegExp(r'[^0-9]'), '');
+    if (localPhone.startsWith('0')) localPhone = localPhone.substring(1);
+    final phone = '$countryCode$localPhone';
+    if (localPhone.length < 7 || localPhone.length > 13) {
+      showMessage('اكتب رقم الهاتف بشكل صحيح');
       return;
     }
 
@@ -163,6 +179,40 @@ class _WelcomeState extends State<Welcome> {
       body: Stack(
         children: [
           const Positioned.fill(child: ColoredBox(color: Color(0xFF10251F))),
+          Positioned(
+            top: -95,
+            right: -85,
+            child: AnimatedBuilder(
+              animation: _motion,
+              builder: (_, __) => Transform.translate(
+                offset: Offset(math.sin(_motion.value * 2 * math.pi) * 18, math.cos(_motion.value * 2 * math.pi) * 12),
+                child: Container(
+                  width: 250, height: 250,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(colors: [const Color(0xFF4C9668).withOpacity(.25), Colors.transparent]),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 90,
+            left: -110,
+            child: AnimatedBuilder(
+              animation: _motion,
+              builder: (_, __) => Transform.translate(
+                offset: Offset(math.cos(_motion.value * 2 * math.pi) * 14, math.sin(_motion.value * 2 * math.pi) * 16),
+                child: Container(
+                  width: 280, height: 280,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(colors: [const Color(0xFFB9D7A0).withOpacity(.10), Colors.transparent]),
+                  ),
+                ),
+              ),
+            ),
+          ),
           LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
@@ -198,7 +248,13 @@ class _WelcomeState extends State<Welcome> {
                           ),
                         ),
                         const SizedBox(height: 22),
-                        const Text(
+                        AnimatedBuilder(
+                          animation: _motion,
+                          builder: (_, child) => Transform.scale(
+                            scale: 1 + math.sin(_motion.value * 2 * math.pi) * .012,
+                            child: child,
+                          ),
+                          child: const Text(
                           'الهجرة 2030',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -213,6 +269,7 @@ class _WelcomeState extends State<Welcome> {
                                   offset: Offset(0, 3))
                             ],
                           ),
+                        ),
                         ),
                         const SizedBox(height: 10),
                         const Text(
@@ -245,32 +302,62 @@ class _WelcomeState extends State<Welcome> {
                         ),
                         const SizedBox(height: 22),
                         if (!codeSent) ...[
-                          TextField(
-                            controller: phoneController,
-                            keyboardType: TextInputType.phone,
-                            textDirection: TextDirection.ltr,
-                            style: const TextStyle(color: Colors.white),
-                            decoration: InputDecoration(
-                              hintText: '+9647XXXXXXXXX',
-                              hintStyle:
-                                  const TextStyle(color: Colors.white60),
-                              labelText: 'رقم الهاتف مع مفتاح الدولة',
-                              labelStyle:
-                                  const TextStyle(color: Colors.white),
-                              prefixIcon: const Icon(Icons.phone,
-                                  color: Colors.white),
-                              filled: true,
-                              fillColor: Colors.white.withOpacity(.12),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide:
-                                    const BorderSide(color: Colors.white38),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(16),
-                                borderSide:
-                                    const BorderSide(color: Colors.white38),
-                              ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(.12),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: const Color(0xFF5D9469), width: 1.5),
+                              boxShadow: [
+                                BoxShadow(color: const Color(0xFF69B879).withOpacity(.12), blurRadius: 18, spreadRadius: 1),
+                              ],
+                            ),
+                            child: Row(
+                              textDirection: TextDirection.ltr,
+                              children: [
+                                Container(
+                                  height: 48,
+                                  padding: const EdgeInsets.symmetric(horizontal: 7),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(.10),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.white24),
+                                  ),
+                                  child: DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      value: countryCode,
+                                      dropdownColor: const Color(0xFF203C32),
+                                      iconEnabledColor: Colors.white,
+                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                                      items: countryCodes.map((code) => DropdownMenuItem<String>(
+                                        value: code,
+                                        child: Text(code, textDirection: TextDirection.ltr),
+                                      )).toList(),
+                                      onChanged: loading ? null : (value) {
+                                        if (value != null) setState(() => countryCode = value);
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: TextField(
+                                    controller: phoneController,
+                                    keyboardType: TextInputType.phone,
+                                    textDirection: TextDirection.ltr,
+                                    style: const TextStyle(color: Colors.white, fontSize: 17, letterSpacing: 1),
+                                    decoration: const InputDecoration(
+                                      hintText: '7XXXXXXXXX',
+                                      hintStyle: TextStyle(color: Colors.white54),
+                                      labelText: 'رقم الهاتف',
+                                      labelStyle: TextStyle(color: Colors.white70),
+                                      prefixIcon: Icon(Icons.phone_iphone_rounded, color: Colors.white),
+                                      border: InputBorder.none,
+                                      contentPadding: EdgeInsets.symmetric(vertical: 10),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ] else ...[
