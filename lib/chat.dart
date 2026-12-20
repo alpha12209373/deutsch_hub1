@@ -20,7 +20,7 @@ class _ChatPageState extends State<ChatPage> {
     final ref = db.collection('chats').doc(id);
     await ref.set({'members': [me, widget.other], 'last': x, 'lastAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
     await ref.collection('messages').add({
-      'text': x, 'from': me, 'at': FieldValue.serverTimestamp(), 'read': false,
+      'text': x, 'from': me, 'to': widget.other, 'at': FieldValue.serverTimestamp(), 'read': false,
     });
   }
 
