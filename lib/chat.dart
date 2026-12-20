@@ -111,12 +111,12 @@ class _ChatPageState extends State<ChatPage> {
                               margin: const EdgeInsets.symmetric(vertical: 4),
                               padding: const EdgeInsets.fromLTRB(13, 9, 11, 7),
                               decoration: BoxDecoration(
-                                color: mine ? const Color(0xFFB8E8FF) : const Color(0xFF28365F),
+                                color: mine ? const Color(0xCC4DAFEA) : const Color(0xAA253A69),
                                 borderRadius: BorderRadius.only(
                                   topLeft: const Radius.circular(17), topRight: const Radius.circular(17),
                                   bottomLeft: Radius.circular(mine ? 5 : 17), bottomRight: Radius.circular(mine ? 17 : 5),
                                 ),
-                                boxShadow: [BoxShadow(color: Colors.black.withOpacity(.07), blurRadius: 5, offset: const Offset(0, 2))],
+                                border: Border.all(color: Colors.white.withOpacity(.22), width: 1),\n                                boxShadow: [BoxShadow(color: const Color(0xFF52BFFF).withOpacity(.10), blurRadius: 14, offset: const Offset(0, 4))],
                               ),
                               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
                                 Align(alignment: AlignmentDirectional.centerStart,
@@ -153,9 +153,9 @@ class _ChatPageState extends State<ChatPage> {
                     controller: t, minLines: 1, maxLines: 5,
                     decoration: InputDecoration(
                       hintText: 'اكتب رسالة...', filled: true,
-                      fillColor: const Color(0xCC24345D),
+                      fillColor: const Color(0xAA263A68),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(25), borderSide: BorderSide(color: const Color(0xFF8ADFFF).withOpacity(.28))),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(25), borderSide: BorderSide(color: Colors.white.withOpacity(.24))),\n                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(25), borderSide: BorderSide(color: const Color(0xFF8ADFFF).withOpacity(.32))),\n                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(25), borderSide: const BorderSide(color: Color(0xFF8ADFFF), width: 1.5)),
                     ),
                     onSubmitted: (_) => send(),
                   )),
