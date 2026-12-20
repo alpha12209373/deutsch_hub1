@@ -29,7 +29,7 @@ class App extends StatelessWidget {
         valueListenable: appThemeMode,
         builder: (context, mode, _) => MaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'الهجرة',
+          title: 'دردشة',
           themeMode: mode,
           theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF55BFEF), brightness: Brightness.light), scaffoldBackgroundColor: const Color(0xFFEAF5FF), useMaterial3: true),
           darkTheme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF72CFFF), brightness: Brightness.dark), scaffoldBackgroundColor: const Color(0xFF0D1430), useMaterial3: true),
