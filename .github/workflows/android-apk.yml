@@ -114,7 +114,7 @@ jobs:
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           manifest_text = manifest.read_text().replace('android:label="app"', 'android:label="غربة"')
           if "android.permission.POST_NOTIFICATIONS" not in manifest_text:
-              manifest_text = manifest_text.replace("<application", '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\\n    <application', 1)
+              manifest_text = manifest_text.replace("<application", '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application', 1)
           manifest.write_text(manifest_text)
           PY
 
