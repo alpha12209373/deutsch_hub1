@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -27,39 +26,9 @@ class Welcome extends StatefulWidget {
   @override
   State<Welcome> createState() => _WelcomeState();
 }
-class _WelcomeState extends State<Welcome> with WidgetsBindingObserver {
+class _WelcomeState extends State<Welcome> {
   static const photos = ['assets/login/migration.jpg', 'assets/login/mountains.jpg', 'assets/login/forest.jpg'];
   bool loading = false;
-
-  void _hideSystemBars() {
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky, overlays: []);
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      systemNavigationBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light,
-      systemNavigationBarIconBrightness: Brightness.light,
-      systemNavigationBarContrastEnforced: false,
-      systemStatusBarContrastEnforced: false,
-    ));
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _hideSystemBars();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) _hideSystemBars();
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
 
   Widget photoCard(String path, double angle, double width) => Transform.rotate(
     angle: angle,
@@ -82,7 +51,6 @@ class _WelcomeState extends State<Welcome> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext c) {
-    _hideSystemBars();
     return Scaffold(
       backgroundColor: const Color(0xFF10251F),
       body: Stack(children: [
