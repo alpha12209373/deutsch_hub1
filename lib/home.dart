@@ -6,6 +6,7 @@ import 'group.dart';
 import 'group_create.dart';
 import 'profile.dart';
 import 'settings.dart';
+import 'notification_service.dart';
 
 final db = FirebaseFirestore.instance;
 String get me => FirebaseAuth.instance.currentUser!.uid;
@@ -39,6 +40,12 @@ class _HomeState extends State<Home> {
   int tab = 0;
   final searchController = TextEditingController();
   bool searching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    NotificationService.registerDevice();
+  }
 
   @override
   void dispose() { searchController.dispose(); super.dispose(); }
