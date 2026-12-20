@@ -92,7 +92,7 @@ class _WelcomeState extends State<Welcome> with WidgetsBindingObserver {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight - 24),
             child: Builder(builder: (context) {
-              final cardWidth = constraints.maxWidth / 3;
+              final cardWidth = (constraints.maxWidth - 24) / 3;
               final cardHeight = cardWidth * 1.48;
               return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
