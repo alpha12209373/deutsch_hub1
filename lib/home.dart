@@ -11,9 +11,9 @@ import 'notification_service.dart';
 
 final db = FirebaseFirestore.instance;
 String get me => FirebaseAuth.instance.currentUser!.uid;
-const green = Color(0xFF8DDCFF);
-const deepIndigo = Color(0xFF111735);
-const skyBlue = Color(0xFF72CFFF);
+const green = Color(0xFF2878F0);
+const deepIndigo = Color(0xFF17243B);
+const skyBlue = Color(0xFF2878F0);
 
 Route<T> glassZoomRoute<T>(Widget page) => PageRouteBuilder<T>(
   transitionDuration: const Duration(milliseconds: 420),
@@ -140,7 +140,7 @@ class _HomeState extends State<Home> {
     return Container(
       padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 22),
       decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
-        colors: [Color(0xFF111735), Color(0xFF273B78), Color(0xFF287DB8)]), borderRadius: BorderRadius.vertical(bottom: Radius.circular(32))),
+        colors: [Color(0xFF2878F0), Color(0xFF3989F4), Color(0xFF62A7FA)]), borderRadius: BorderRadius.vertical(bottom: Radius.circular(32))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('محادثاتك', style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900)),
         const SizedBox(height: 4), const Text('تواصل مع أصدقائك بكل سهولة', style: TextStyle(color: Color(0xFFD8EFFF))),
@@ -175,7 +175,7 @@ class _HomeState extends State<Home> {
       child: ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
         child: Container(height: 70, decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark ? const Color(0xCC18244B) : const Color(0xBFDCEEFF),
+          color: Theme.of(context).brightness == Brightness.dark ? const Color(0xE61B2940) : const Color(0xEFFFFFFF),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: Colors.white.withOpacity(.68), width: 1.2),
           boxShadow: [BoxShadow(color: Colors.black.withOpacity(.12), blurRadius: 24, offset: const Offset(0, 8))],
@@ -207,7 +207,7 @@ class _HomeState extends State<Home> {
     ));
   }
 
-  Widget _glassTile(Widget child) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: ClipRRect(borderRadius: BorderRadius.circular(22), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white.withOpacity(.13), Colors.white.withOpacity(.045)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: skyBlue.withOpacity(.22))), child: child))));
+  Widget _glassTile(Widget child) => Padding(padding: const EdgeInsets.symmetric(vertical: 5), child: ClipRRect(borderRadius: BorderRadius.circular(22), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: Container(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white.withOpacity(.13), Colors.white.withOpacity(.045)]), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFFE5EDF7))), child: child))));
 
   Widget conversations() => ListView(padding: const EdgeInsets.fromLTRB(12, 14, 12, 100), children: [
     const Padding(padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4), child: Text('المحادثات', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17))),
