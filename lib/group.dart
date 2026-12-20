@@ -28,7 +28,8 @@ class _GroupChatPageState extends State<GroupChatPage> {
     setState(() => sending = true); text.clear();
     try {
       final ref = db.collection('groups').doc(widget.groupId);
-      await ref.collection('messages').add({'text': value, 'from': me, 'at': FieldValue.serverTimestamp()});
+      final members = List<String>.from(data['members'] ?? []);
+      await ref.collection('messages').add({'text': value, 'from': me, 'at': FieldValue.serverTimestamp(), 'unreadBy': members.where((uid) => uid != me).toList()});
       await ref.update({'last': value, 'lastAt': FieldValue.serverTimestamp()});
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر إرسال الرسالة: ' + e.toString())));
@@ -119,6 +120,13 @@ class _GroupChatPageState extends State<GroupChatPage> {
             if (s.hasError) return Center(child: Text('تعذر تحميل الرسائل: ' + s.error.toString()));
             if (!s.hasData) return const Center(child: CircularProgressIndicator());
             if (s.data!.docs.isEmpty) return const Center(child: Text('ابدأ أول رسالة هنا'));
+            for (final d in s.data!.docs) {
+              final message = d.data() as Map<String,dynamic>;
+              final unreadBy = List<String>.from(message['unreadBy'] ?? []);
+              if (message['from'] != me && unreadBy.contains(me)) {
+                d.reference.update({'unreadBy': FieldValue.arrayRemove([me])}).catchError((_) {});
+              }
+            }
             return ListView(reverse: true, padding: const EdgeInsets.all(10), children: s.data!.docs.map((d) {
               final m = d.data() as Map<String,dynamic>; final mine = m['from'] == me;
               return Align(alignment: mine ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
@@ -265,6 +273,8 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
         const SizedBox(height: 14),
         _infoField(username, 'اليوزر', Icons.alternate_email, enabled: isOwner, ltr: true, prefix: '@'),
         const SizedBox(height: 14),
+        _membersSection(),
+        const SizedBox(height: 14),
         _infoField(about, 'الوصف', Icons.info_outline, enabled: isOwner, max: 3),
         if (isOwner) ...[
           const SizedBox(height: 24),
@@ -280,6 +290,38 @@ class _GroupInfoPageState extends State<GroupInfoPage> {
     );
   }
 
+  Widget _membersSection() => StreamBuilder<DocumentSnapshot>(
+    stream: db.collection('groups').doc(widget.groupId).snapshots(),
+    builder: (context, snapshot) {
+      if (!snapshot.hasData || !snapshot.data!.exists) return const SizedBox.shrink();
+      final group = snapshot.data!.data() as Map<String, dynamic>;
+      final members = List<String>.from(group['members'] ?? []);
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.groups_2_outlined, color: green),
+          const SizedBox(width: 8),
+          Text('الأعضاء (${members.length})', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        ]),
+        const SizedBox(height: 8),
+        if (members.isEmpty) const Text('ماكو أعضاء حالياً'),
+        for (final uid in members)
+          FutureBuilder<DocumentSnapshot>(
+            future: db.collection('users').doc(uid).get(),
+            builder: (context, userSnapshot) {
+              final user = userSnapshot.data?.data() as Map?;
+              final username = (user?['username'] ?? '').toString();
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: avatar(user, r: 21),
+                title: Text((user?['name'] ?? 'مستخدم').toString()),
+                subtitle: Text(username.isEmpty ? 'عضو في غربة' : '@$username'),
+                trailing: uid == group['owner'] ? const Chip(label: Text('المالك'), visualDensity: VisualDensity.compact) : null,
+              );
+            },
+          ),
+      ]);
+    },
+  );
   Widget _infoField(TextEditingController controller, String label, IconData icon, {bool enabled = true, bool ltr = false, String? prefix, int max = 1}) =>
     TextField(controller: controller, enabled: enabled, textDirection: ltr ? TextDirection.ltr : TextDirection.rtl, maxLines: max,
       decoration: InputDecoration(labelText: label, prefixText: prefix, prefixIcon: Icon(icon, color: green), filled: true,
