@@ -73,7 +73,7 @@ class _ChatPageState extends State<ChatPage> {
           decoration: bg.isNotEmpty
             ? BoxDecoration(image: DecorationImage(image: NetworkImage(bg), fit: BoxFit.cover,
                 colorFilter: ColorFilter.mode(Colors.black.withOpacity(.18), BlendMode.darken)))
-            : BoxDecoration(color: Theme.of(context).colorScheme.surface),
+            : BoxDecoration(gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF111735), Color(0xFF172B50)])),
           child: Column(children: [
             Expanded(
               child: StreamBuilder<QuerySnapshot>(
@@ -111,7 +111,7 @@ class _ChatPageState extends State<ChatPage> {
                               margin: const EdgeInsets.symmetric(vertical: 4),
                               padding: const EdgeInsets.fromLTRB(13, 9, 11, 7),
                               decoration: BoxDecoration(
-                                color: mine ? const Color(0xFFDDF5D5) : Theme.of(c).colorScheme.surfaceContainerHighest,
+                                color: mine ? const Color(0xFFB8E8FF) : const Color(0xFF28365F),
                                 borderRadius: BorderRadius.only(
                                   topLeft: const Radius.circular(17), topRight: const Radius.circular(17),
                                   bottomLeft: Radius.circular(mine ? 5 : 17), bottomRight: Radius.circular(mine ? 17 : 5),
@@ -122,14 +122,14 @@ class _ChatPageState extends State<ChatPage> {
                                 Align(alignment: AlignmentDirectional.centerStart,
                                   child: Text((data['text'] ?? '').toString(),
                                     style: TextStyle(fontSize: 15, height: 1.35,
-                                      color: mine ? const Color(0xFF18351D) : Theme.of(c).colorScheme.onSurface))),
+                                      color: mine ? const Color(0xFF102344) : Colors.white))),
                                 const SizedBox(height: 3),
                                 Row(mainAxisSize: MainAxisSize.min, children: [
                                   Text(timeLabel(data['at']), style: TextStyle(fontSize: 10, color: mine ? Colors.black54 : Theme.of(c).colorScheme.onSurfaceVariant)),
                                   if (mine) ...[
                                     const SizedBox(width: 4),
                                     Icon(read ? Icons.done_all_rounded : Icons.check_rounded,
-                                      size: 16, color: read ? const Color(0xFF1687D9) : Colors.black54),
+                                      size: 16, color: read ? const Color(0xFF1687D9) : const Color(0xFF52627D)),
                                   ],
                                 ]),
                               ]),
@@ -153,15 +153,15 @@ class _ChatPageState extends State<ChatPage> {
                     controller: t, minLines: 1, maxLines: 5,
                     decoration: InputDecoration(
                       hintText: 'اكتب رسالة...', filled: true,
-                      fillColor: Theme.of(context).colorScheme.surface,
+                      fillColor: const Color(0xCC24345D),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(25), borderSide: BorderSide.none),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(25), borderSide: BorderSide(color: const Color(0xFF8ADFFF).withOpacity(.28))),
                     ),
                     onSubmitted: (_) => send(),
                   )),
                   const SizedBox(width: 8),
-                  Material(color: Theme.of(context).colorScheme.primary, shape: const CircleBorder(),
-                    child: IconButton(onPressed: send, color: Theme.of(context).colorScheme.onPrimary,
+                  Material(color: const Color(0xFF72CFFF), shape: const CircleBorder(),
+                    child: IconButton(onPressed: send, color: const Color(0xFF102044),
                       icon: const Icon(Icons.send_rounded))),
                 ]),
               ),
