@@ -18,6 +18,18 @@ Widget avatar(Map? u, {double r = 24}) {
     child: p.isEmpty ? Text(n.isEmpty ? '?' : n[0], style: TextStyle(color: green, fontWeight: FontWeight.bold, fontSize: r * .8)) : null);
 }
 
+Widget _unreadBadge(int count) {
+  if (count <= 0) return const SizedBox.shrink();
+  final label = count > 99 ? '99+' : count.toString();
+  return Container(
+    constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+    decoration: const BoxDecoration(color: Color(0xFF2E7D32), shape: BoxShape.circle),
+    alignment: Alignment.center,
+    child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+  );
+}
+
 class Home extends StatefulWidget {
   const Home({super.key});
   @override
@@ -157,7 +169,16 @@ class _HomeState extends State<Home> {
           return FutureBuilder<DocumentSnapshot>(future: db.collection('users').doc(other).get(), builder: (c,u) {
             final data = u.data?.data() as Map?;
             return Card(elevation: 0, child: ListTile(leading: avatar(data), title: Text(data?['name'] ?? '...'),
-              subtitle: Text(m['last'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis),
+              subtitle: Row(children: [
+                Expanded(child: Text(m['last'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                StreamBuilder<QuerySnapshot>(
+                  stream: db.collection('chats').doc(d.id).collection('messages').where('read', isEqualTo: false).snapshots(),
+                  builder: (context, unread) {
+                    final count = unread.data?.docs.where((msg) => (msg.data() as Map<String, dynamic>)['from'] != me).length ?? 0;
+                    return _unreadBadge(count);
+                  },
+                ),
+              ]),
               onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => ChatPage(other: other)))));
           });
         }).toList());
@@ -178,7 +199,13 @@ class _HomeState extends State<Home> {
               backgroundImage: (m['photo'] ?? '').toString().isNotEmpty ? NetworkImage(m['photo']) : null,
               child: (m['photo'] ?? '').toString().isEmpty ? Icon(channel ? Icons.campaign_outlined : Icons.groups_2_outlined, color: green) : null,
             ),
-            title: Text(m['name'] ?? ''), subtitle: Text('@${m['username'] ?? ''}  •  ${m['last'] ?? (channel ? 'قناة' : 'كروب')}', maxLines: 1),
+            title: Text(m['name'] ?? ''), subtitle: Row(children: [
+              Expanded(child: Text('@${m['username'] ?? ''}  •  ${m['last'] ?? (channel ? 'قناة' : 'كروب')}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+              StreamBuilder<QuerySnapshot>(
+                stream: db.collection('groups').doc(d.id).collection('messages').where('unreadBy', arrayContains: me).snapshots(),
+                builder: (context, unread) => _unreadBadge(unread.data?.docs.length ?? 0),
+              ),
+            ]),
             onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => GroupChatPage(groupId: d.id)))));
         }).toList());
       }),
