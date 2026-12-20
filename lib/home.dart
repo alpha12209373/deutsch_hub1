@@ -11,13 +11,28 @@ import 'notification_service.dart';
 
 final db = FirebaseFirestore.instance;
 String get me => FirebaseAuth.instance.currentUser!.uid;
-const green = Color(0xFF2E7D32);
+const green = Color(0xFF8DDCFF);
+const deepIndigo = Color(0xFF111735);
+const skyBlue = Color(0xFF72CFFF);
+
+Route<T> glassZoomRoute<T>(Widget page) => PageRouteBuilder<T>(
+  transitionDuration: const Duration(milliseconds: 420),
+  reverseTransitionDuration: const Duration(milliseconds: 320),
+  pageBuilder: (_, __, ___) => page,
+  transitionsBuilder: (_, animation, secondary, child) => FadeTransition(
+    opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+    child: ScaleTransition(
+      scale: Tween<double>(begin: .86, end: 1).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+      child: child,
+    ),
+  ),
+);
 
 Widget avatar(Map? u, {double r = 24}) {
   final p = (u?['photo'] ?? '') as String;
   final n = (u?['name'] ?? '?') as String;
-  return CircleAvatar(radius: r, backgroundColor: green.withOpacity(.15), backgroundImage: p.isNotEmpty ? NetworkImage(p) : null,
-    child: p.isEmpty ? Text(n.isEmpty ? '?' : n[0], style: TextStyle(color: green, fontWeight: FontWeight.bold, fontSize: r * .8)) : null);
+  return CircleAvatar(radius: r, backgroundColor: skyBlue.withOpacity(.18), backgroundImage: p.isNotEmpty ? NetworkImage(p) : null,
+    child: p.isEmpty ? Text(n.isEmpty ? '?' : n[0], style: TextStyle(color: skyBlue, fontWeight: FontWeight.bold, fontSize: r * .8)) : null);
 }
 
 Widget _unreadBadge(int count) {
@@ -93,7 +108,7 @@ class _HomeState extends State<Home> {
                     final uid = e.key; final chatId = ([me, uid]..sort()).join('_');
                     await db.collection('chats').doc(chatId).set({'members':[me,uid], 'last':'', 'lastAt':FieldValue.serverTimestamp()}, SetOptions(merge:true));
                     if (!mounted) return; Navigator.pop(sheet);
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => ChatPage(other: uid)));
+                    Navigator.push(context, glassZoomRoute(ChatPage(other: uid)));
                   }),
             ],
             if (groupDocs.isNotEmpty) ...[
@@ -125,10 +140,10 @@ class _HomeState extends State<Home> {
     return Container(
       padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 22),
       decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
-        colors: [Color(0xFF1B5E20), Color(0xFF43A047)]), borderRadius: BorderRadius.vertical(bottom: Radius.circular(32))),
+        colors: [Color(0xFF111735), Color(0xFF273B78), Color(0xFF287DB8)]), borderRadius: BorderRadius.vertical(bottom: Radius.circular(32))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('هلا $n 👋', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 4), const Text('وين ما تروح، أهلك وياك', style: TextStyle(color: Colors.white70)),
+        Text('محادثاتك', style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 4), const Text('تواصل مع أصدقائك بكل سهولة', style: TextStyle(color: Color(0xFFD8EFFF))),
         const SizedBox(height: 16),
         TextField(
           controller: searchController,
@@ -140,8 +155,8 @@ class _HomeState extends State<Home> {
             suffixIcon: searching
               ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)))
               : IconButton(onPressed: search, icon: const Icon(Icons.arrow_forward, color: green)),
-            filled: true, fillColor: Theme.of(context).colorScheme.surface,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide.none),
+            filled: true, fillColor: Colors.white.withOpacity(.16),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: BorderSide(color: Colors.white.withOpacity(.28))),
           ),
         ),
       ]),
@@ -153,14 +168,14 @@ class _HomeState extends State<Home> {
     extendBody: true,
     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     body: tab == 0 ? Column(children: [header(), Expanded(child: conversations())]) : tab == 1 ? const SafeArea(child: ProfilePage()) : const SafeArea(child: SettingsPage()),
-    floatingActionButton: tab == 0 ? FloatingActionButton(onPressed: showCreateMenu, backgroundColor: green,
+    floatingActionButton: tab == 0 ? FloatingActionButton(onPressed: showCreateMenu, backgroundColor: skyBlue,
       foregroundColor: Colors.white, tooltip: 'إنشاء كروب أو قناة', child: const Icon(Icons.edit)) : null,
     bottomNavigationBar: SafeArea(top: false, child: Padding(
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 9),
       child: ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
         child: Container(height: 70, decoration: BoxDecoration(
-          color: Theme.of(context).brightness == Brightness.dark ? const Color(0xCC17251D) : const Color(0xBFFFFFFF),
+          color: Theme.of(context).brightness == Brightness.dark ? const Color(0xCC18244B) : const Color(0xBFDCEEFF),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: Colors.white.withOpacity(.68), width: 1.2),
           boxShadow: [BoxShadow(color: Colors.black.withOpacity(.12), blurRadius: 24, offset: const Offset(0, 8))],
@@ -182,7 +197,7 @@ class _HomeState extends State<Home> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 240),
         margin: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
-        decoration: BoxDecoration(color: selected ? const Color(0x22247A4D) : Colors.transparent, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: selected ? const Color(0x3372CFFF) : Colors.white.withOpacity(.035), borderRadius: BorderRadius.circular(20)),
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(selected ? activeIcon : icon, color: color, size: 23),
           const SizedBox(height: 3),
@@ -205,7 +220,7 @@ class _HomeState extends State<Home> {
           final other = (m['members'] as List).firstWhere((e) => e != me) as String;
           return FutureBuilder<DocumentSnapshot>(future: db.collection('users').doc(other).get(), builder: (c,u) {
             final data = u.data?.data() as Map?;
-            return Card(elevation: 0, child: ListTile(leading: avatar(data), title: Text(data?['name'] ?? '...'),
+            return Card(elevation: 0, color: Colors.white.withOpacity(.075), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22), side: BorderSide(color: skyBlue.withOpacity(.18))), child: ListTile(leading: avatar(data), title: Text(data?['name'] ?? '...'),
               subtitle: Row(children: [
                 Expanded(child: Text(m['last'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis)),
                 StreamBuilder<QuerySnapshot>(
@@ -216,7 +231,7 @@ class _HomeState extends State<Home> {
                   },
                 ),
               ]),
-              onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => ChatPage(other: other)))));
+              onTap: () => Navigator.push(c, glassZoomRoute(ChatPage(other: other)))));
           });
         }).toList());
       }),
@@ -232,7 +247,7 @@ class _HomeState extends State<Home> {
           final channel = m['type'] == 'channel';
           return Card(elevation: 0, child: ListTile(
             leading: CircleAvatar(
-              backgroundColor: green.withOpacity(.12),
+              backgroundColor: skyBlue.withOpacity(.12),
               backgroundImage: (m['photo'] ?? '').toString().isNotEmpty ? NetworkImage(m['photo']) : null,
               child: (m['photo'] ?? '').toString().isEmpty ? Icon(channel ? Icons.campaign_outlined : Icons.groups_2_outlined, color: green) : null,
             ),
@@ -243,7 +258,7 @@ class _HomeState extends State<Home> {
                 builder: (context, unread) => _unreadBadge(unread.data?.docs.length ?? 0),
               ),
             ]),
-            onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => GroupChatPage(groupId: d.id)))));
+            onTap: () => Navigator.push(c, glassZoomRoute(GroupChatPage(groupId: d.id)))));
         }).toList());
       }),
   ]);
