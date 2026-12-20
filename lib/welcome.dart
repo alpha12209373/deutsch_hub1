@@ -576,7 +576,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                                       codeController.clear();
                                     }),
                             child: const Text('تغيير رقم الهاتف',
-                                style: TextStyle(color: Color(0xFF287447)),
+                                style: TextStyle(color: Color(0xFF287447))),
                           ),
                         ],
                         const SizedBox(height: 14),
