@@ -102,6 +102,54 @@ jobs:
           path: ~/.android/debug.keystore
           key: ghorba-android-debug-keystore-v1
 
+      - name: Pin release APK to Firebase-registered signing key
+        run: |
+          test -f ~/.android/debug.keystore
+          cp ~/.android/debug.keystore android/app/debug.keystore
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle.kts")
+          if p.exists():
+              p.write_text(p.read_text() + """
+          android {
+              signingConfigs {
+                  create("firebaseStable") {
+                      storeFile = file("debug.keystore")
+                      storePassword = "android"
+                      keyAlias = "androiddebugkey"
+                      keyPassword = "android"
+                  }
+              }
+              buildTypes {
+                  getByName("release") {
+                      signingConfig = signingConfigs.getByName("firebaseStable")
+                  }
+              }
+          }
+          """)
+          else:
+              p = Path("android/app/build.gradle")
+              if not p.exists():
+                  raise SystemExit("Android app Gradle file not found")
+              p.write_text(p.read_text() + """
+          android {
+              signingConfigs {
+                  firebaseStable {
+                      storeFile file("debug.keystore")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.firebaseStable
+                  }
+              }
+          }
+          """)
+          PY
+
       - name: Build release APK
         run: flutter build apk --release
 
