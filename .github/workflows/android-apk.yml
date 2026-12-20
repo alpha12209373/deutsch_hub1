@@ -102,13 +102,6 @@ jobs:
           path: ~/.android/debug.keystore
           key: ghorba-android-debug-keystore-v1
 
-      - name: Use the Firebase-registered Android signing key
-        run: |
-          test -f ~/.android/debug.keystore
-          mkdir -p android/app
-          cp ~/.android/debug.keystore android/app/debug.keystore
-          keytool -list -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey | grep -E 'SHA1:|SHA256:'
-
       - name: Build release APK
         run: flutter build apk --release
 
