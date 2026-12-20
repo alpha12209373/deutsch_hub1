@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "1094083482631-j517lptcdojvb0gcku9542gi9srshpoq.apps.googleusercontent.com",
+          "client_id": "1094083482631-fr425qu3h6c0iqda09n03t8cvpd692hh.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.deutschakademie.app",
-            "certificate_hash": "007926ff9ec06c4cce9d00ef749afdf355d34c9c"
+            "certificate_hash": "f634798b130833e9d3e14d4a75a4e030f70ea47b"
           }
         },
         {
