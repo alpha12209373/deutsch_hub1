@@ -6,10 +6,12 @@ import 'firebase_options.dart';
 import 'home.dart';
 import 'welcome.dart';
 import 'theme_store.dart';
+import 'notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await NotificationService.initialize();
   final user = FirebaseAuth.instance.currentUser;
   if (user != null) {
     try {
