@@ -184,37 +184,96 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext c) {
     return Scaffold(
-      backgroundColor: const Color(0xFF10251F),
+      backgroundColor: const Color(0xFFF8FCF9),
       body: Stack(
         children: [
-          Positioned.fill(
+          const Positioned.fill(
+            child: ColoredBox(color: Color(0xFFF8FCF9)),
+          ),
+          // Soft animated mint light in the corners; no photo wallpaper.
+          Positioned(
+            top: -125,
+            right: -115,
             child: AnimatedBuilder(
               animation: _motion,
-              builder: (context, child) => Transform.scale(
-                scale: 1.035 + math.sin(_motion.value * 2 * math.pi) * .008,
+              builder: (_, child) => Transform.translate(
+                offset: Offset(
+                  math.sin(_motion.value * 2 * math.pi) * 17,
+                  math.cos(_motion.value * 2 * math.pi) * 12,
+                ),
                 child: child,
               ),
-              child: Image.asset(
-                'assets/login/forest.jpg',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    const ColoredBox(color: Color(0xFF10251F)),
+              child: Container(
+                width: 330,
+                height: 330,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFFBFE8CF).withOpacity(.62),
+                      const Color(0xFFDDF3E5).withOpacity(.28),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-          Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    const Color(0xFF0B1C16).withOpacity(.64),
-                    const Color(0xFF10251F).withOpacity(.53),
-                    const Color(0xFF07140F).withOpacity(.78),
-                  ],
+          Positioned(
+            bottom: -145,
+            left: -120,
+            child: AnimatedBuilder(
+              animation: _motion,
+              builder: (_, child) => Transform.translate(
+                offset: Offset(
+                  math.cos(_motion.value * 2 * math.pi) * 15,
+                  math.sin(_motion.value * 2 * math.pi) * 18,
+                ),
+                child: child,
+              ),
+              child: Container(
+                width: 340,
+                height: 340,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      const Color(0xFFCDEDE4).withOpacity(.55),
+                      const Color(0xFFE7F6EE).withOpacity(.22),
+                      Colors.transparent,
+                    ],
+                  ),
                 ),
               ),
+            ),
+          ),
+          Positioned(
+            top: 165,
+            left: 24,
+            child: AnimatedBuilder(
+              animation: _motion,
+              builder: (_, child) => Transform.translate(
+                offset: Offset(0, math.sin(_motion.value * 2 * math.pi) * 9),
+                child: Transform.rotate(
+                  angle: math.sin(_motion.value * 2 * math.pi) * .16,
+                  child: child,
+                ),
+              ),
+              child: Icon(Icons.auto_awesome_rounded,
+                  size: 22, color: const Color(0xFF6DB58A).withOpacity(.48)),
+            ),
+          ),
+          Positioned(
+            top: 285,
+            right: 22,
+            child: AnimatedBuilder(
+              animation: _motion,
+              builder: (_, child) => Transform.translate(
+                offset: Offset(0, math.cos(_motion.value * 2 * math.pi) * 11),
+                child: child,
+              ),
+              child: Icon(Icons.eco_rounded,
+                  size: 25, color: const Color(0xFF79B994).withOpacity(.42)),
             ),
           ),
           Positioned(
@@ -228,7 +287,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                   width: 250, height: 250,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [const Color(0xFF4C9668).withOpacity(.25), Colors.transparent]),
+                    gradient: RadialGradient(colors: [const Color(0xFF6EB889).withOpacity(.12), Colors.transparent]),
                   ),
                 ),
               ),
@@ -245,7 +304,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                   width: 280, height: 280,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [const Color(0xFFB9D7A0).withOpacity(.10), Colors.transparent]),
+                    gradient: RadialGradient(colors: [const Color(0xFF79B99A).withOpacity(.08), Colors.transparent]),
                   ),
                 ),
               ),
@@ -267,19 +326,19 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 16, vertical: 9),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(.14),
+                            color: const Color(0xFFEAF6EE),
                             borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: Colors.white38),
+                            border: Border.all(color: const Color(0xFFD0E8D8)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(Icons.forum_rounded,
-                                  color: Colors.white, size: 20),
+                                  color: Color(0xFF26734A), size: 20),
                               SizedBox(width: 8),
                               Text('غربة',
                                   style: TextStyle(
-                                      color: Colors.white,
+                                      color: Color(0xFF173F2A),
                                       fontWeight: FontWeight.bold,
                                       fontSize: 17)),
                             ],
@@ -296,15 +355,15 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                           'الهجرة 2030',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: const Color(0xFF173F2A),
                             fontSize: 42,
                             fontWeight: FontWeight.w900,
                             height: 1.1,
                             shadows: [
                               Shadow(
-                                  color: Colors.black54,
-                                  blurRadius: 15,
-                                  offset: Offset(0, 3))
+                                  color: Color(0x22246B45),
+                                  blurRadius: 16,
+                                  offset: Offset(0, 4))
                             ],
                           ),
                         ),
@@ -314,7 +373,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                           'فرصة لن يكررها الزمن 🇩🇪',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                              color: Colors.white,
+                              color: const Color(0xFF668273),
                               fontSize: 16,
                               fontWeight: FontWeight.w500),
                         ),
@@ -326,15 +385,39 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Transform.translate(
-                                  offset: const Offset(0, -18),
-                                  child: photoCard(photos[0], -.07, cardWidth)),
-                              Transform.translate(
-                                  offset: const Offset(0, 18),
-                                  child: photoCard(photos[1], .045, cardWidth)),
-                              Transform.translate(
-                                  offset: const Offset(0, -18),
-                                  child: photoCard(photos[2], .07, cardWidth)),
+                              AnimatedBuilder(
+                                animation: _motion,
+                                builder: (_, child) => Transform.translate(
+                                  offset: Offset(
+                                    0,
+                                    -18 + math.sin(_motion.value * 2 * math.pi) * 8,
+                                  ),
+                                  child: child,
+                                ),
+                                child: photoCard(photos[0], -.07, cardWidth),
+                              ),
+                              AnimatedBuilder(
+                                animation: _motion,
+                                builder: (_, child) => Transform.translate(
+                                  offset: Offset(
+                                    0,
+                                    18 + math.sin((_motion.value + .33) * 2 * math.pi) * 8,
+                                  ),
+                                  child: child,
+                                ),
+                                child: photoCard(photos[1], .045, cardWidth),
+                              ),
+                              AnimatedBuilder(
+                                animation: _motion,
+                                builder: (_, child) => Transform.translate(
+                                  offset: Offset(
+                                    0,
+                                    -18 + math.sin((_motion.value + .66) * 2 * math.pi) * 8,
+                                  ),
+                                  child: child,
+                                ),
+                                child: photoCard(photos[2], .07, cardWidth),
+                              ),
                             ],
                           ),
                         ),
@@ -350,15 +433,15 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                                 height: 64,
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF18362B).withOpacity(.88),
+                                  color: const Color(0xFFFFFFFF),
                                   borderRadius: BorderRadius.circular(15),
                                   border: Border.all(
-                                    color: const Color(0xFF8DBD8B),
-                                    width: 1.6,
+                                    color: const Color(0xFFC9E3D2),
+                                    width: 1.4,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF8DBD8B).withOpacity(.16),
+                                      color: const Color(0xFF4F9A6D).withOpacity(.10),
                                       blurRadius: 15,
                                       spreadRadius: 1,
                                     ),
@@ -368,11 +451,11 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                                   child: DropdownButton<String>(
                                     value: countryCode,
                                     isExpanded: true,
-                                    dropdownColor: const Color(0xFF18362B),
+                                    dropdownColor: Colors.white,
                                     icon: const Icon(Icons.expand_more_rounded,
-                                        color: Colors.white70),
+                                        color: const Color(0xFF47795B)),
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: Color(0xFF245B3C),
                                       fontWeight: FontWeight.w800,
                                       fontSize: 15,
                                     ),
@@ -384,7 +467,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                                               '${country.flag} ${country.code}',
                                               textDirection: TextDirection.ltr,
                                               style: const TextStyle(
-                                                color: Colors.white,
+                                                color: const Color(0xFF245B3C),
                                                 fontWeight: FontWeight.w800,
                                               ),
                                             ),
@@ -397,7 +480,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                                           '${country.flag}  ${country.name}  ${country.code}',
                                           textDirection: TextDirection.rtl,
                                           style: const TextStyle(
-                                            color: Colors.white,
+                                            color: const Color(0xFF245B3C),
                                             fontSize: 14,
                                           ),
                                         ),
@@ -432,19 +515,19 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                                     keyboardType: TextInputType.phone,
                                     textDirection: TextDirection.ltr,
                                     style: const TextStyle(
-                                      color: Colors.white,
+                                      color: const Color(0xFF183F2B),
                                       fontSize: 18,
                                       letterSpacing: 1.2,
                                       fontWeight: FontWeight.w600,
                                     ),
                                     decoration: const InputDecoration(
                                       hintText: '7XXXXXXXXX',
-                                      hintStyle: TextStyle(color: Colors.white54),
+                                      hintStyle: TextStyle(color: Color(0xFF9AAFA2)),
                                       labelText: 'رقم الهاتف',
-                                      labelStyle: TextStyle(color: Colors.white70),
+                                      labelStyle: TextStyle(color: Color(0xFF668273)),
                                       prefixIcon: Icon(
                                         Icons.phone_iphone_rounded,
-                                        color: Colors.white,
+                                        color: Color(0xFF43865C),
                                       ),
                                       border: InputBorder.none,
                                       contentPadding: EdgeInsets.symmetric(vertical: 12),
@@ -461,26 +544,26 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                             textDirection: TextDirection.ltr,
                             maxLength: 6,
                             style: const TextStyle(
-                                color: Colors.white,
+                                color: const Color(0xFF183F2B),
                                 letterSpacing: 8,
                                 fontSize: 22),
                             decoration: InputDecoration(
                               counterStyle:
-                                  const TextStyle(color: Colors.white60),
+                                  const TextStyle(color: Color(0xFF8A9D90)),
                               hintText: '------',
                               hintStyle:
-                                  const TextStyle(color: Colors.white60),
+                                  const TextStyle(color: Color(0xFF8A9D90)),
                               labelText: 'رمز التحقق',
                               labelStyle:
-                                  const TextStyle(color: Colors.white),
+                                  const TextStyle(color: Color(0xFF668273)),
                               prefixIcon: const Icon(Icons.lock_outline,
-                                  color: Colors.white),
+                                  color: Color(0xFF43865C)),
                               filled: true,
-                              fillColor: Colors.white.withOpacity(.12),
+                              fillColor: const Color(0xFFF3F9F5),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(16),
                                 borderSide:
-                                    const BorderSide(color: Colors.white38),
+                                    const BorderSide(color: Color(0xFFC9E3D2)),
                               ),
                             ),
                           ),
@@ -493,19 +576,25 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                                       codeController.clear();
                                     }),
                             child: const Text('تغيير رقم الهاتف',
-                                style: TextStyle(color: Colors.white)),
+                                style: TextStyle(color: Color(0xFF287447)),
                           ),
                         ],
                         const SizedBox(height: 14),
-                        SizedBox(
+                        AnimatedBuilder(
+                          animation: _motion,
+                          builder: (_, child) => Transform.scale(
+                            scale: 1 + math.sin(_motion.value * 2 * math.pi) * .006,
+                            child: child,
+                          ),
+                          child: SizedBox(
                           width: double.infinity,
                           height: 58,
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: const Color(0xFF173B2C),
+                              backgroundColor: const Color(0xFF247A4D),
+                              foregroundColor: Colors.white,
                               shape: const StadiumBorder(),
-                              elevation: 5,
+                              elevation: 8,
                             ),
                             onPressed: loading
                                 ? null
@@ -525,13 +614,14 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                                         fontWeight: FontWeight.w700),
                                   ),
                           ),
+                          ),
                         ),
                         const SizedBox(height: 12),
                         const Text(
                           'سيتم تسجيل الدخول باستخدام رقم الهاتف فقط',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                              color: Colors.white70, fontSize: 12),
+                              color: const Color(0xFF82978A), fontSize: 12),
                         ),
                       ],
                     );
