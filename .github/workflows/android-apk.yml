@@ -111,14 +111,14 @@ jobs:
               raise SystemExit("Android package must match Firebase: com.deutschakademie.app")
           if app_gradle.suffix == ".kts":
               if "isCoreLibraryDesugaringEnabled" not in app_text:
-                  app_text = app_text.replace("compileOptions {", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", 1)
-              if "coreLibraryDesugaring(" not in app_text:
-                  app_text = app_text.replace("dependencies {", "dependencies {\n    coreLibraryDesugaring(\"com.android.tools:desugar_jdk_libs:2.1.4\")", 1)
+                  app_text = app_text.replace("compileOptions {", "compileOptions {" + chr(10) + "        isCoreLibraryDesugaringEnabled = true", 1)
+              if "desugar_jdk_libs" not in app_text:
+                  app_text = app_text.replace("dependencies {", "dependencies {" + chr(10) + '    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', 1)
           else:
               if "coreLibraryDesugaringEnabled true" not in app_text:
-                  app_text = app_text.replace("compileOptions {", "compileOptions {\n        coreLibraryDesugaringEnabled true", 1)
-              if "coreLibraryDesugaring " not in app_text:
-                  app_text = app_text.replace("dependencies {", "dependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'", 1)
+                  app_text = app_text.replace("compileOptions {", "compileOptions {" + chr(10) + "        coreLibraryDesugaringEnabled true", 1)
+              if "desugar_jdk_libs" not in app_text:
+                  app_text = app_text.replace("dependencies {", "dependencies {" + chr(10) + "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'", 1)
           app_gradle.write_text(app_text)
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
