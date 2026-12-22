@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'firebase_options.dart';
-import 'home.dart';
+import 'learning_station.dart';
 import 'welcome.dart';
 import 'theme_store.dart';
 
@@ -40,7 +40,7 @@ class App extends StatelessWidget {
         stream: FirebaseAuth.instance.authStateChanges(),
         builder: (c, s) => s.connectionState == ConnectionState.waiting
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-          : s.data == null ? const Welcome() : const Home(),
+          : s.data == null ? const Welcome() : const LearningStation(),
       ),
     ),
   );
