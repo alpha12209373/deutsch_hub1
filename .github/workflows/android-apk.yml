@@ -1,4 +1,4 @@
-name: Build Ghorba APK
+name: Build Deutsch Pro APK
 
 on:
   push:
@@ -13,39 +13,31 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.38.5'
           channel: stable
           cache: true
-
       - name: Generate Android project
         run: flutter create --platforms=android --project-name app --org com.deutschakademie .
-
       - name: Keep Android system bars visible
         run: |
           mkdir -p android/app/src/main/kotlin/com/deutschakademie/app
           cat > android/app/src/main/kotlin/com/deutschakademie/app/MainActivity.kt <<'KOTLIN'
           package com.deutschakademie.app
-
           import io.flutter.embedding.android.FlutterActivity
-
           class MainActivity : FlutterActivity()
           KOTLIN
-
       - name: Configure Firebase and Google services
         run: |
           mkdir -p android/app
           cp firebase/google-services.json android/app/google-services.json
           python3 - <<'PY'
           from pathlib import Path
-
           settings_candidates = [Path("android/settings.gradle.kts"), Path("android/settings.gradle")]
           settings = next((p for p in settings_candidates if p.exists()), None)
           if settings is None:
@@ -57,17 +49,14 @@ jobs:
                       else '    id "com.google.gms.google-services" version "4.5.0" apply false')
               settings_text = settings_text.replace("plugins {", "plugins {" + chr(10) + line, 1)
               settings.write_text(settings_text)
-
           app_candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
           app_gradle = next((p for p in app_candidates if p.exists()), None)
           if app_gradle is None:
               raise SystemExit("Could not find app/build.gradle file")
           app_text = app_gradle.read_text()
           if "com.google.gms.google-services" not in app_text:
-              marker = ('    id("com.android.application")' if app_gradle.suffix == ".kts"
-                        else '    id "com.android.application"')
-              plugin = ('    id("com.google.gms.google-services")' if app_gradle.suffix == ".kts"
-                        else '    id "com.google.gms.google-services"')
+              marker = ('    id("com.android.application")' if app_gradle.suffix == ".kts" else '    id "com.android.application"')
+              plugin = ('    id("com.google.gms.google-services")' if app_gradle.suffix == ".kts" else '    id "com.google.gms.google-services"')
               app_text = app_text.replace(marker, marker + chr(10) + plugin, 1)
           if "com.deutschakademie.app" not in app_text:
               raise SystemExit("Android package must match Firebase: com.deutschakademie.app")
@@ -82,26 +71,21 @@ jobs:
                  else "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'")
           app_text += chr(10) + "dependencies {" + chr(10) + dep + chr(10) + "}" + chr(10)
           app_gradle.write_text(app_text)
-
           manifest = Path("android/app/src/main/AndroidManifest.xml")
-          manifest_text = manifest.read_text().replace('android:label="app"', 'android:label="غربة"')
+          manifest_text = manifest.read_text().replace('android:label="app"', 'android:label="Deutsch Pro"')
           if "android.permission.POST_NOTIFICATIONS" not in manifest_text:
               manifest_text = manifest_text.replace("<application", '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application', 1)
           manifest.write_text(manifest_text)
           PY
-
       - name: Get dependencies
         run: flutter pub get
-
       - name: Analyze Dart code
         run: flutter analyze lib --no-pub --no-fatal-infos --no-fatal-warnings
-
       - name: Restore stable Android debug signing key
         uses: actions/cache@v4
         with:
           path: ~/.android/debug.keystore
-          key: ghorba-android-debug-keystore-v1
-
+          key: deutsch-pro-android-debug-keystore-v1
       - name: Pin release APK to Firebase-registered signing key
         run: |
           test -f ~/.android/debug.keystore
@@ -149,16 +133,13 @@ jobs:
           }
           """)
           PY
-
       - name: Build release APK
         run: flutter build apk --release
-
       - name: Print APK signing certificate fingerprints
         run: |
           APK="build/app/outputs/flutter-apk/app-release.apk"
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner" verify --print-certs "$APK"
-
       - uses: actions/upload-artifact@v4
         with:
-          name: ghorba-release-apk
+          name: deutsch-pro-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
