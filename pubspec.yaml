@@ -1,7 +1,7 @@
-name: ghorba
-description: Chat app for migrants
+name: deutsch_pro
+description: Deutsch Pro - تعلم اللغة الألمانية والتدريب المهني
 publish_to: none
-version: 1.0.0+1
+version: 1.0.0+2
 environment:
   sdk: '>=3.3.0 <4.0.0'
 dependencies:
@@ -18,6 +18,4 @@ dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/login/mountains.jpg
     - assets/login/forest.jpg
-    - assets/login/migration.jpg
