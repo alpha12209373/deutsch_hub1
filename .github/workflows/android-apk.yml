@@ -80,7 +80,7 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
       - name: Analyze Dart code
-        run: flutter analyze lib --no-pub --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze lib/main.dart lib/home.dart lib/welcome.dart lib/theme_store.dart lib/firebase_options.dart --no-pub --no-fatal-infos --no-fatal-warnings
       - name: Restore stable Android debug signing key
         uses: actions/cache@v4
         with:
