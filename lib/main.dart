@@ -44,6 +44,8 @@ class LoginPage extends StatelessWidget {
     SizedBox(height: 58, child: FilledButton(onPressed: () => showDialog(context: context, builder: (_) => AlertDialog(title: const Text('إعداد تسجيل Google'), content: const Text('الواجهة جاهزة. لتفعيل تسجيل Google الحقيقي نحتاج إضافة ملف Firebase الخاص بالتطبيق ومفاتيح المشروع.'), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))])),
       style: FilledButton.styleFrom(backgroundColor: navy, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
       child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [ _GoogleMark(), SizedBox(width: 12), Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)) ]))),
+    const SizedBox(height: 12),
+    OutlinedButton(onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: prefs))), style: OutlinedButton.styleFrom(foregroundColor: navy, side: const BorderSide(color: border), minimumSize: const Size.fromHeight(50), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), child: const Text('استعراض التطبيق بدون تسجيل')),
     const SizedBox(height: 15),
     const Text('مساحة تعليمية تجمع اللغة والفرص المهنية', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF9AA8B6), fontSize: 12)),
   ])));
