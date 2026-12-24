@@ -1,1 +1,0 @@
-Build with cached persistent Android debug keystore so Firebase OAuth SHA-1 remains stable.

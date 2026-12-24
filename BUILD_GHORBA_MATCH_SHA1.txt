@@ -1,1 +1,0 @@
-Rebuild Firebase OAuth using current APK signer SHA-1 1bc3a8a4090d4913e385585990f6e05db98da8df
