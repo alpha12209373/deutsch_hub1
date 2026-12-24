@@ -1,5 +1,5 @@
-name: dirasati
-description: تطبيق دراستي لتنظيم الدراسة للمتوسط والإعدادي والجامعة
+name: deutsch_ausbildung
+description: German language learning and vocational training app
 publish_to: "none"
 version: 1.0.0+1
 environment:
