@@ -122,9 +122,38 @@ class LanguagePage extends StatelessWidget {
 class LevelPage extends StatelessWidget {
   final String level, title;
   const LevelPage({super.key, required this.level, required this.title});
-  @override Widget build(BuildContext context) {
-    final topics = level == 'A1' ? [['الحروف والأصوات','Das Alphabet'],['التحيات والتعارف','Begrüßung und Vorstellung'],['الأرقام والعمر','Zahlen und Alter'],['الأيام والوقت','Tage und Uhrzeit'],['العائلة','Die Familie'],['الطعام والشراب','Essen und Trinken']] : [['مفردات المستوى','Wortschatz'],['القواعد الأساسية','Grammatik'],['الاستماع والمحادثة','Hören und Sprechen'],['القراءة والكتابة','Lesen und Schreiben']];
-    return Scaffold(appBar: AppBar(title: Text('المستوى ' + level)), body: ListView(padding: const EdgeInsets.all(18), children: [Text(title + ' • ' + level, style: const TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.w900)), const SizedBox(height: 7), const Text('اختار درس حتى تبدأ التعلّم.', style: TextStyle(color: Color(0xFF81909F))), const SizedBox(height: 15), ...topics.asMap().entries.map((e) => Card(color: Colors.white, child: ListTile(leading: CircleAvatar(backgroundColor: const Color(0xFFEFF6FF), child: Text((e.key + 1).toString(), style: const TextStyle(color: blue, fontWeight: FontWeight.w900))), title: Text(e.value[0], style: const TextStyle(color: navy, fontWeight: FontWeight.bold)), subtitle: Text(e.value[1]), trailing: const Icon(Icons.chevron_left, color: blue), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LessonPage(title: e.value[0], level: level)))))]));
+  @override
+  Widget build(BuildContext context) {
+    final topics = level == 'A1'
+        ? [['الحروف والأصوات', 'Das Alphabet'], ['التحيات والتعارف', 'Begrüßung und Vorstellung'], ['الأرقام والعمر', 'Zahlen und Alter'], ['الأيام والوقت', 'Tage und Uhrzeit'], ['العائلة', 'Die Familie'], ['الطعام والشراب', 'Essen und Trinken']]
+        : [['مفردات المستوى', 'Wortschatz'], ['القواعد الأساسية', 'Grammatik'], ['الاستماع والمحادثة', 'Hören und Sprechen'], ['القراءة والكتابة', 'Lesen und Schreiben']];
+    return Scaffold(
+      appBar: AppBar(title: Text('المستوى ' + level)),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          Text(title + ' • ' + level, style: const TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 7),
+          const Text('اختار درس حتى تبدأ التعلّم.', style: TextStyle(color: Color(0xFF81909F))),
+          const SizedBox(height: 15),
+          ...topics.asMap().entries.map((entry) {
+            return Card(
+              color: Colors.white,
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFFEFF6FF),
+                  child: Text((entry.key + 1).toString(), style: const TextStyle(color: blue, fontWeight: FontWeight.w900)),
+                ),
+                title: Text(entry.value[0], style: const TextStyle(color: navy, fontWeight: FontWeight.bold)),
+                subtitle: Text(entry.value[1]),
+                trailing: const Icon(Icons.chevron_left, color: blue),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LessonPage(title: entry.value[0], level: level))),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
   }
 }
 class LessonPage extends StatelessWidget {
