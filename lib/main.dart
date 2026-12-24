@@ -92,7 +92,7 @@ class _WelcomePageState extends State<WelcomePage> {
       const SizedBox(height: 22),
       const Text('شنو مرحلتك الدراسية؟', style: TextStyle(fontWeight:FontWeight.bold,fontSize:17,color:ink)),
       const SizedBox(height: 12),
-      Wrap(spacing:10, runSpacing:10, children: ['جامعي','إعدادي','متوسط'].map((v)=>ChoiceChip(label:Text(v), avatar:Icon(v=='جامعي'?Icons.school_outlined:v=='إعدادي'?Icons.menu_book_outlined:Icons.backpack_outlined), selected:stage==v, onSelected:(_)=>setState(()=>{stage=v,grade=null,major=null,branch=null}))).toList()),
+      Wrap(spacing:10, runSpacing:10, children: ['جامعي','إعدادي','متوسط'].map((v)=>ChoiceChip(label:Text(v), avatar:Icon(v=='جامعي'?Icons.school_outlined:v=='إعدادي'?Icons.menu_book_outlined:Icons.backpack_outlined), selected:stage==v, onSelected:(_) => setState(() { stage=v; grade=null; major=null; branch=null; }))).toList()),
       if (stage == 'جامعي') ...[
         const SizedBox(height:18), const Text('اختار تخصصك',style:TextStyle(fontWeight:FontWeight.bold,fontSize:17,color:ink)),
         const SizedBox(height:8), DropdownButtonFormField<String>(value:major, isExpanded:true, decoration:const InputDecoration(filled:true,fillColor:Colors.white,border:OutlineInputBorder(borderRadius:BorderRadius.all(Radius.circular(15)),borderSide:BorderSide.none)), hint:const Text('التخصص الجامعي'), items:universityMajors.map((e)=>DropdownMenuItem(value:e,child:Text(e))).toList(), onChanged:(v)=>setState(()=>major=v)),
