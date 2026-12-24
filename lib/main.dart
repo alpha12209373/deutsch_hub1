@@ -169,21 +169,131 @@ class StudyTimer extends StatefulWidget {
   @override State<StudyTimer> createState()=>_StudyTimerState();
 }
 class _StudyTimerState extends State<StudyTimer> {
-  Timer? ticker;int studyMinutes=50,breakMinutes=10,remaining=3000;bool running=false,isBreak=false;
-  void start(){if(running)return;setState(()=>running=true);ticker=Timer.periodic(const Duration(seconds:1),(t){if(!mounted)return;if(remaining>0){setState(()=>remaining--);}else{t.cancel();setState((){isBreak=!isBreak;remaining=(isBreak?breakMinutes:studyMinutes)*60;running=false;});ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(isBreak?'خلصت الدراسة! وقت الاستراحة 🌿':'خلصت الاستراحة! نرجع للدراسة 💪')));}});}
-  void reset(){ticker?.cancel();setState((){running=false;isBreak=false;remaining=studyMinutes*60;});}
-  String get time => (remaining ~/ 60).toString().padLeft(2, '0') + ':' + (remaining % 60).toString().padLeft(2, '0');
-  @override void dispose(){ticker?.cancel();super.dispose();}
-  @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(22),children:[
-    Text(widget.subject, textAlign:TextAlign.center,style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:ink)),
-    const SizedBox(height:8),Text(isBreak?'وقت الاستراحة':'وقت التركيز',textAlign:TextAlign.center,style:const TextStyle(color:Colors.blueGrey,fontSize:15)),
-    const SizedBox(height:26),Center(child:SizedBox(width:250,height:250,child:Stack(alignment:Alignment.center,children:[SizedBox.expand(child:CircularProgressIndicator(value:1,strokeWidth:13,backgroundColor:pale,valueColor:const AlwaysStoppedAnimation(blue))),Column(mainAxisAlignment:MainAxisAlignment.center,children:[Text(time,style:const TextStyle(fontSize:49,fontWeight:FontWeight.w900,color:ink)),Text(isBreak?'دقيقة راحة':'دقيقة دراسة',style:const TextStyle(color:Colors.blueGrey))])]))),
-    const SizedBox(height:24),Row(mainAxisAlignment:MainAxisAlignment.center,children:[OutlinedButton.icon(onPressed:reset,icon:const Icon(Icons.refresh),label:const Text('إعادة')),const SizedBox(width:12),FilledButton.icon(onPressed:running?(){ticker?.cancel();setState(()=>running=false);}:start,icon:Icon(running?Icons.pause:Icons.play_arrow),label:Text(running?'إيقاف مؤقت':'ابدأ'),style:FilledButton.styleFrom(backgroundColor:blue,minimumSize:const Size(140,48)))]),
-    const SizedBox(height:28),const Text('اختار نظامك الدراسي',style:TextStyle(fontWeight:FontWeight.bold,fontSize:17,color:ink)),const SizedBox(height:10),
-    Wrap(spacing:8,runSpacing:8,children:[_preset('50 / 10',50,10),_preset('25 / 5',25,5),_preset('90 / 15',90,15)]),
-    const SizedBox(height:12),const Text('الدراسة / الاستراحة بالدقائق',style:TextStyle(color:Colors.blueGrey)),
-  ]);
-  Widget _preset(String label,int study,int rest)=>ChoiceChip(label:Text(label),selected:studyMinutes==study&&breakMinutes==rest,onSelected:(_){ticker?.cancel();setState((){studyMinutes=study;breakMinutes=rest;remaining=study*60;running=false;isBreak=false;});});
+  Timer? ticker;
+  int studyMinutes = 50;
+  int breakMinutes = 10;
+  int remaining = 3000;
+  bool running = false;
+  bool isBreak = false;
+
+  void start() {
+    if (running) return;
+    setState(() => running = true);
+    ticker = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) { timer.cancel(); return; }
+      if (remaining > 0) {
+        setState(() => remaining--);
+      } else {
+        timer.cancel();
+        setState(() {
+          isBreak = !isBreak;
+          remaining = (isBreak ? breakMinutes : studyMinutes) * 60;
+          running = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(isBreak
+              ? 'خلصت الدراسة! وقت الاستراحة 🌿'
+              : 'خلصت الاستراحة! نرجع للدراسة 💪')),
+        );
+      }
+    });
+  }
+
+  void reset() {
+    ticker?.cancel();
+    setState(() {
+      running = false;
+      isBreak = false;
+      remaining = studyMinutes * 60;
+    });
+  }
+
+  String get time {
+    final minutes = (remaining ~/ 60).toString().padLeft(2, '0');
+    final seconds = (remaining % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  @override
+  void dispose() {
+    ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(
+    padding: const EdgeInsets.all(22),
+    children: [
+      Text(widget.subject, textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: ink)),
+      const SizedBox(height: 8),
+      Text(isBreak ? 'وقت الاستراحة' : 'وقت التركيز',
+        textAlign: TextAlign.center, style: const TextStyle(color: Colors.blueGrey, fontSize: 15)),
+      const SizedBox(height: 26),
+      Center(
+        child: SizedBox(
+          width: 250, height: 250,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              const SizedBox.expand(
+                child: CircularProgressIndicator(
+                  value: 1, strokeWidth: 13, backgroundColor: pale,
+                  valueColor: AlwaysStoppedAnimation(blue),
+                ),
+              ),
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(time, style: const TextStyle(fontSize: 49, fontWeight: FontWeight.w900, color: ink)),
+                  Text(isBreak ? 'دقيقة راحة' : 'دقيقة دراسة', style: const TextStyle(color: Colors.blueGrey)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 24),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          OutlinedButton.icon(onPressed: reset, icon: const Icon(Icons.refresh), label: const Text('إعادة')),
+          const SizedBox(width: 12),
+          FilledButton.icon(
+            onPressed: running ? () { ticker?.cancel(); setState(() => running = false); } : start,
+            icon: Icon(running ? Icons.pause : Icons.play_arrow),
+            label: Text(running ? 'إيقاف مؤقت' : 'ابدأ'),
+            style: FilledButton.styleFrom(backgroundColor: blue, minimumSize: const Size(140, 48)),
+          ),
+        ],
+      ),
+      const SizedBox(height: 28),
+      const Text('اختار نظامك الدراسي', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: ink)),
+      const SizedBox(height: 10),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        _preset('50 / 10', 50, 10),
+        _preset('25 / 5', 25, 5),
+        _preset('90 / 15', 90, 15),
+      ]),
+      const SizedBox(height: 12),
+      const Text('الدراسة / الاستراحة بالدقائق', style: TextStyle(color: Colors.blueGrey)),
+    ],
+  );
+
+  Widget _preset(String label, int study, int rest) => ChoiceChip(
+    label: Text(label),
+    selected: studyMinutes == study && breakMinutes == rest,
+    onSelected: (_) {
+      ticker?.cancel();
+      setState(() {
+        studyMinutes = study;
+        breakMinutes = rest;
+        remaining = study * 60;
+        running = false;
+        isBreak = false;
+      });
+    },
+  );
 }
 
 class SettingsPage extends StatelessWidget {
