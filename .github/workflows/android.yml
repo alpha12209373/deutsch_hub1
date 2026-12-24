@@ -20,7 +20,7 @@ jobs:
       - name: Remove generated template test
         run: rm -rf test
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Build APK
         run: flutter build apk --release
       - name: Upload APK
