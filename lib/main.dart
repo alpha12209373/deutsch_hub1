@@ -172,7 +172,7 @@ class _StudyTimerState extends State<StudyTimer> {
   Timer? ticker;int studyMinutes=50,breakMinutes=10,remaining=3000;bool running=false,isBreak=false;
   void start(){if(running)return;setState(()=>running=true);ticker=Timer.periodic(const Duration(seconds:1),(t){if(!mounted)return;if(remaining>0){setState(()=>remaining--);}else{t.cancel();setState((){isBreak=!isBreak;remaining=(isBreak?breakMinutes:studyMinutes)*60;running=false;});ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(isBreak?'خلصت الدراسة! وقت الاستراحة 🌿':'خلصت الاستراحة! نرجع للدراسة 💪')));}});}
   void reset(){ticker?.cancel();setState((){running=false;isBreak=false;remaining=studyMinutes*60;});}
-  String get time=>'\u0024{(remaining~/60).toString().padLeft(2,'0')}:\u0024{(remaining%60).toString().padLeft(2,'0')}';
+  String get time => (remaining ~/ 60).toString().padLeft(2, '0') + ':' + (remaining % 60).toString().padLeft(2, '0');
   @override void dispose(){ticker?.cancel();super.dispose();}
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(22),children:[
     Text(widget.subject, textAlign:TextAlign.center,style:const TextStyle(fontSize:22,fontWeight:FontWeight.w900,color:ink)),
