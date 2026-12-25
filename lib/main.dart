@@ -48,7 +48,7 @@ class LoginPage extends StatelessWidget {
     const SizedBox(height: 12),
     const _Feature(icon: Icons.work_outline, color: mint, title: 'التدريب المهني Ausbildung', subtitle: 'تخصصات ومعلومات وخطوات التقديم'),
     const SizedBox(height: 28),
-    SizedBox(height: 58, child: FilledButton(onPressed: () => showDialog(context: context, builder: (_) => AlertDialog(title: const Text('إعداد تسجيل Google'), content: const Text('الواجهة جاهزة. لتفعيل تسجيل Google الحقيقي نحتاج إضافة ملف Firebase الخاص بالتطبيق ومفاتيح المشروع.'), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('حسناً'))])),
+    SizedBox(height: 58, child: FilledButton(onPressed: () async { try { final account = await GoogleSignIn(scopes: ['email'], serverClientId: '1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com').signIn(); if (account == null) return; final tokens = await account.authentication; final credential = GoogleAuthProvider.credential(accessToken: tokens.accessToken, idToken: tokens.idToken); await FirebaseAuth.instance.signInWithCredential(credential); if (!context.mounted) return; Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: prefs))); } catch (e) { if (!context.mounted) return; ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذّر تسجيل الدخول: $e'))); } },
       style: FilledButton.styleFrom(backgroundColor: navy, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
       child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [ _GoogleMark(), SizedBox(width: 12), Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)) ]))),
     const SizedBox(height: 12),
