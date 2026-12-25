@@ -15,6 +15,21 @@ jobs:
           channel: stable
       - name: Generate Android platform
         run: flutter create --platforms=android --org com.deutschakademie --project-name app .
+      - name: Set fresh Android application ID
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/build.gradle.kts")
+          if not p.exists():
+              p = Path("android/app/build.gradle")
+          s = p.read_text()
+          s, n = re.subn(r'applicationId\\s*(?:=\\s*)?["\\'][^"\\']+["\\']', 'applicationId = "com.deutschakademie.learn2026"' if p.suffix == ".kts" else 'applicationId "com.deutschakademie.learn2026"', s, count=1)
+          if n != 1:
+              raise SystemExit("Could not safely set applicationId")
+          p.write_text(s)
+          print("Application ID:", "com.deutschakademie.learn2026")
+          PY
       - name: Configure APK release signing
         run: |
           python3 - <<'PY'
