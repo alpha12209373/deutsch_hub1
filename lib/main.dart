@@ -118,7 +118,7 @@ class NewsPage extends StatelessWidget {
           const SizedBox(height: 15),
           const Text('لا تستصغر أي خطوة تسويها اليوم…', style: TextStyle(color: Colors.white, fontSize: 19, height: 1.5, fontWeight: FontWeight.w900)),
           const SizedBox(height: 7),
-          const Text('حتى لو تتعلم كلمة وحدة بالألماني، أو تقرأ معلومة جديدة عن التدريب المهني؛ إنت ديبني مستقبلك شويّة شويّة. استمر، ترى تعبك ما يضيع 💙', style: TextStyle(color: Colors.white.withOpacity(.86), fontSize: 13, height: 1.8)),
+          Text('حتى لو تتعلم كلمة وحدة بالألماني، أو تقرأ معلومة جديدة عن التدريب المهني؛ إنت ديبني مستقبلك شويّة شويّة. استمر، ترى تعبك ما يضيع 💙', style: TextStyle(color: Colors.white.withOpacity(.86), fontSize: 13, height: 1.8)),
         ]),
       ]),
     ),
