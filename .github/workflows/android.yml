@@ -28,7 +28,7 @@ jobs:
           i = matches[0]
           indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
           lines[i] = indent + 'applicationId = "com.deutschakademie.learn2026"'
-          p.write_text("\\n".join(lines) + "\\n")
+          p.write_text("\n".join(lines) + "\n")
           print("Application ID set to com.deutschakademie.learn2026")
           PY
       - name: Configure APK release signing
