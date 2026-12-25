@@ -133,11 +133,6 @@ class NewsPage extends StatelessWidget {
   ]);
 }
 class _Heading extends StatelessWidget { final String title, sub; const _Heading({required this.title, required this.sub}); @override Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w900, fontSize: 19)), const SizedBox(height: 3), Text(sub, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))]); }
-class _NewsCard extends StatelessWidget {
-  final IconData icon; final Color color; final String tag, title, body, date;
-  const _NewsCard({required this.icon, required this.color, required this.tag, required this.title, required this.body, required this.date});
-  @override Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Container(width: 44, height: 44, decoration: BoxDecoration(color: color.withOpacity(.11), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: color)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Text(tag, style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 11)), const Spacer(), Text(date, style: const TextStyle(color: Color(0xFFA1ACB7), fontSize: 10))]), const SizedBox(height: 5), Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w900, fontSize: 14)), const SizedBox(height: 4), Text(body, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.5, fontSize: 12))]))]));
-}
 
 class _MotivationMini extends StatelessWidget {
   final IconData icon;
