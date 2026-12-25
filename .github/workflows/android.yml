@@ -38,6 +38,17 @@ jobs:
                   s += '\nandroid { buildTypes { release { signingConfig signingConfigs.debug } } }\n'
           p.write_text(s)
           PY
+          # Enable both legacy v1 and modern v2 APK signatures for OEM installer compatibility.
+          cat >> android/app/build.gradle.kts <<'EOF'
+          android {
+              signingConfigs {
+                  getByName("debug") {
+                      enableV1Signing = true
+                      enableV2Signing = true
+                  }
+              }
+          }
+          EOF
       - name: Create premium app launcher icon
         run: |
           mkdir -p android/app/src/main/res/drawable android/app/src/main/res/mipmap-anydpi android/app/src/main/res/mipmap-anydpi-v26
