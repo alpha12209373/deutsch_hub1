@@ -20,12 +20,7 @@ void main() async {
 class DeutschApp extends StatelessWidget {
   final SharedPreferences prefs;
   const DeutschApp({super.key, required this.prefs});
-  @override Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung',
-    theme: ThemeData(useMaterial3: true, scaffoldBackgroundColor: Colors.white, colorScheme: ColorScheme.fromSeed(seedColor: blue), fontFamily: 'Arial',
-      appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: navy, elevation: 0)),
-    home: Directionality(textDirection: TextDirection.rtl, child: LoginPage(prefs: prefs)),
-  );
+  @override Widget build(BuildContext context) => ValueListenableBuilder<bool>(valueListenable: darkMode, builder: (context, dark, _) => MaterialApp(debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung', themeMode: dark ? ThemeMode.dark : ThemeMode.light, theme: ThemeData(useMaterial3: true, scaffoldBackgroundColor: Colors.white, colorScheme: ColorScheme.fromSeed(seedColor: blue), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: navy, elevation: 0)), darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.dark), fontFamily: 'Arial'), home: Directionality(textDirection: TextDirection.rtl, child: LoginPage(prefs: prefs))));
 }
 
 class LoginPage extends StatelessWidget {
@@ -93,11 +88,13 @@ class _Nav extends StatelessWidget {
 
 class _TopAction extends StatelessWidget { final IconData icon; final VoidCallback onTap; const _TopAction({required this.icon, required this.onTap}); @override Widget build(BuildContext context) => Material(color: Colors.white, borderRadius: BorderRadius.circular(14), child: InkWell(onTap: onTap, child: SizedBox(width: 43, height: 43, child: Icon(icon, color: navy)))); }
 
+Future<void> widgetPrefsSetDark(bool value) async { final p = await SharedPreferences.getInstance(); await p.setBool('dark_mode', value); }
+
 class NewsPage extends StatelessWidget {
   final String name;
   const NewsPage({super.key, required this.name});
   @override Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(19, 17, 19, 22), children: [
-    Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('أهلاً بيك 👋', style: TextStyle(color: Color(0xFF8291A0))), Text(name, style: const TextStyle(color: navy, fontSize: 25, fontWeight: FontWeight.w900))])), _TopAction(icon: Icons.notifications_none_rounded, onTap: () => showDialog(context: context, builder: (_) => const AlertDialog(title: Text('الإشعارات'), content: Text('ماكو إشعارات جديدة حالياً.'))))]),
+    Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('أهلاً بيك 👋', style: TextStyle(color: Color(0xFF8291A0))), Text(name, style: const TextStyle(color: navy, fontSize: 25, fontWeight: FontWeight.w900))])), _TopAction(icon: Icons.notifications_none_rounded, onTap: () => showDialog(context: context, builder: (_) => const AlertDialog(title: Text('الإشعارات'), content: Text('ماكو إشعارات جديدة حالياً.')))), const SizedBox(width: 8), _TopAction(icon: darkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_outlined, onTap: () async { darkMode.value = !darkMode.value; await widgetPrefsSetDark(darkMode.value); })]),
     const SizedBox(height: 20),
     Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1C4262), Color(0xFF347FC0)]), borderRadius: BorderRadius.circular(25)), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Deutsch & Ausbildung', style: TextStyle(color: Colors.white70)), SizedBox(height: 9), Text('خطوتك الأولى نحو الألمانية ومستقبلك المهني', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, height: 1.4)), SizedBox(height: 13), Text('تعلّم • تطوّر • انطلق ✨', style: TextStyle(color: Colors.white70))])),
     const SizedBox(height: 23), const _Heading(title: 'أخبار الطلاب', sub: 'الإعلانات والتحديثات التعليمية'), const SizedBox(height: 12),
