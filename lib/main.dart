@@ -85,7 +85,6 @@ class _GlowOrb extends StatelessWidget {
   @override Widget build(BuildContext context)=>IgnorePointer(child:Container(width:size,height:size,decoration:BoxDecoration(shape:BoxShape.circle,boxShadow:[BoxShadow(color:color,blurRadius:70,spreadRadius:25)])));
 }
 
-Widget _pill(IconData icon, String text) => Container(padding: EdgeInsets.symmetric(horizontal: 13, vertical: 8), decoration: BoxDecoration(color: Color(0xFFF0F7FF), borderRadius: BorderRadius.circular(30)), child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: blue, size: 17), SizedBox(width: 7), Text(text, style: TextStyle(color: navy, fontWeight: FontWeight.w700))]));
 class _GoogleMark extends StatelessWidget {
   _GoogleMark();
   @override Widget build(BuildContext context)=>Container(width:30,height:30,alignment:Alignment.center,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(8)),child:ShaderMask(shaderCallback:(bounds)=>LinearGradient(colors:[Color(0xFF4285F4),Color(0xFF34A853),Color(0xFFFBBC05),Color(0xFFEA4335),Color(0xFF4285F4)],stops:[0,.28,.52,.76,1]).createShader(bounds),child:Text('G',style:TextStyle(color:Colors.white,fontSize:23,fontWeight:FontWeight.w900))));
