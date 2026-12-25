@@ -196,11 +196,24 @@ class LevelPage extends StatelessWidget {
  }
 }
 class TeacherLecturesPage extends StatelessWidget {
- final String level,teacher;final int count;TeacherLecturesPage({super.key,required this.level,required this.teacher,required this.count});
- @override Widget build(BuildContext context){final cs=Theme.of(context).colorScheme;final titles=['مقدمة المستوى وأهدافه','الحروف الألمانية وطريقة لفظها','الأصوات المركبة والنطق الصحيح','التحيات والتعارف','تقديم النفس والاسم','السؤال عن البلد واللغة','الأرقام من 0 إلى 20','العمر وتاريخ الميلاد','أيام الأسبوع','الأشهر والفصول','الساعة والوقت','أفراد العائلة','الحالة الاجتماعية','المهن والوظائف','الأماكن داخل المدينة','السؤال عن الاتجاهات','وسائل النقل','الطعام والشراب','في المطعم والمقهى','التسوق والأسعار','الألوان والصفات','أدوات التعريف der die das','الضمائر الشخصية','الفعل sein','الفعل haben','تصريف الأفعال المنتظمة','ترتيب الجملة الألمانية','أدوات الاستفهام','النفي nicht و kein','حروف الجر الأساسية','حالة Akkusativ','حالة Dativ تمهيدياً','الأفعال المنفصلة','كتابة رسالة قصيرة','قراءة نص بسيط','محادثة يومية','مراجعة شاملة وتمارين','اختبار نهاية المستوى'];
- return Scaffold(appBar:AppBar(title:Text('محاضرات '+teacher)),body:ListView(padding:const EdgeInsets.all(18),children:[Container(padding:const EdgeInsets.all(18),decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF102D4C),Color(0xFF1B7890)]),borderRadius:BorderRadius.all(Radius.circular(22))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(teacher,style:const TextStyle(color:Colors.white,fontSize:21,fontWeight:FontWeight.w900)),const SizedBox(height:6),Text('المستوى '+level,style:const TextStyle(color:Color(0xFFDCEEF7))),const SizedBox(height:10),Text(count.toString()+' محاضرة',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w800))])),const SizedBox(height:18),_Heading(title:'قائمة المحاضرات',sub:'38 محاضرة مرتبة بالتسلسل'),const SizedBox(height:10),
- ...List.generate(count,(i)=>Padding(padding:const EdgeInsets.only(bottom:9),child:Material(color:cs.surface,borderRadius:BorderRadius.circular(16),child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LessonPage(title:titles[i],level:level))),child:Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),border:Border.all(color:cs.outlineVariant)),child:Row(children:[Container(width:39,height:39,alignment:Alignment.center,decoration:BoxDecoration(color:blue.withOpacity(.11),borderRadius:BorderRadius.circular(12)),child:Text((i+1).toString(),style:const TextStyle(color:blue,fontWeight:FontWeight.w900))),const SizedBox(width:11),Expanded(child:Text(titles[i],style:TextStyle(color:cs.onSurface,fontWeight:FontWeight.w800,fontSize:13))),const Icon(Icons.play_circle_outline,color:blue)]))))),
- ]));}
+ final String level,teacher;final int count;
+ TeacherLecturesPage({super.key,required this.level,required this.teacher,required this.count});
+ @override Widget build(BuildContext context){
+ final cs=Theme.of(context).colorScheme;
+ final titles=['مقدمة المستوى وأهدافه','الحروف الألمانية وطريقة لفظها','الأصوات المركبة والنطق الصحيح','التحيات والتعارف','تقديم النفس والاسم','السؤال عن البلد واللغة','الأرقام من 0 إلى 20','العمر وتاريخ الميلاد','أيام الأسبوع','الأشهر والفصول','الساعة والوقت','أفراد العائلة','الحالة الاجتماعية','المهن والوظائف','الأماكن داخل المدينة','السؤال عن الاتجاهات','وسائل النقل','الطعام والشراب','في المطعم والمقهى','التسوق والأسعار','الألوان والصفات','أدوات التعريف der die das','الضمائر الشخصية','الفعل sein','الفعل haben','تصريف الأفعال المنتظمة','ترتيب الجملة الألمانية','أدوات الاستفهام','النفي nicht و kein','حروف الجر الأساسية','حالة Akkusativ','حالة Dativ تمهيدياً','الأفعال المنفصلة','كتابة رسالة قصيرة','قراءة نص بسيط','محادثة يومية','مراجعة شاملة وتمارين','اختبار نهاية المستوى'];
+ return Scaffold(appBar:AppBar(title:Text('محاضرات '+teacher)),body:ListView(padding:const EdgeInsets.all(18),children:[
+ Container(padding:const EdgeInsets.all(18),decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF102D4C),Color(0xFF1B7890)]),borderRadius:BorderRadius.all(Radius.circular(22))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(teacher,style:const TextStyle(color:Colors.white,fontSize:21,fontWeight:FontWeight.w900)),const SizedBox(height:6),Text('المستوى '+level,style:const TextStyle(color:Color(0xFFDCEEF7))),const SizedBox(height:10),Text(count.toString()+' محاضرة',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w800))])),
+ const SizedBox(height:18),_Heading(title:'قائمة المحاضرات',sub:'38 محاضرة مرتبة بالتسلسل'),const SizedBox(height:10),
+ ...List.generate(count,(i){
+ return Card(color:cs.surface,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:cs.outlineVariant)),child:ListTile(
+ leading:CircleAvatar(backgroundColor:blue.withOpacity(.12),child:Text((i+1).toString(),style:const TextStyle(color:blue,fontWeight:FontWeight.w900))),
+ title:Text(titles[i],style:TextStyle(color:cs.onSurface,fontWeight:FontWeight.w800)),
+ trailing:const Icon(Icons.play_circle_outline,color:blue),
+ onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LessonPage(title:titles[i],level:level)))
+ ));
+ })
+ ]));
+ }
 }
 class LessonPage extends StatelessWidget {
   final String title, level;
