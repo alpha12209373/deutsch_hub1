@@ -26,24 +26,128 @@ class DeutschApp extends StatelessWidget {
 }
 
 class LoginPage extends StatelessWidget {
- final SharedPreferences prefs; LoginPage({super.key,required this.prefs});
- @override Widget build(BuildContext context)=>ValueListenableBuilder<bool>(valueListenable:darkMode,builder:(context,dark,_){final cs=Theme.of(context).colorScheme;return Scaffold(body:Stack(children:[
- Positioned(top:-100,left:-70,child:_GlowOrb(color:blue.withOpacity(.2),size:270)),Positioned(bottom:-90,right:-80,child:_GlowOrb(color:cyan.withOpacity(.18),size:250)),
- SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
- Row(children:[const Icon(Icons.language,color:blue),Text(' Deutsch & Ausbildung',style:TextStyle(color:cs.onSurface,fontWeight:FontWeight.w900)),const Spacer(),IconButton.filledTonal(onPressed:()async{darkMode.value=!darkMode.value;await prefs.setBool('dark_mode',darkMode.value);},icon:Icon(dark?Icons.light_mode:Icons.dark_mode))]),
- const SizedBox(height:20),Container(padding:const EdgeInsets.all(23),decoration:BoxDecoration(gradient:const LinearGradient(begin:Alignment.topRight,end:Alignment.bottomLeft,colors:[Color(0xFF071C35),Color(0xFF164C78),Color(0xFF168093)]),borderRadius:BorderRadius.circular(30),boxShadow:[BoxShadow(color:blue.withOpacity(.22),blurRadius:30,offset:const Offset(0,12))]),child:Column(children:[
- Row(mainAxisAlignment:MainAxisAlignment.center,children:[_stripe(const Color(0xFF111111)),_stripe(const Color(0xFFDD2525)),_stripe(const Color(0xFFFFCE45))]),const SizedBox(height:18),Container(width:92,height:92,decoration:BoxDecoration(color:Colors.white.withOpacity(.13),borderRadius:BorderRadius.circular(27)),child:const Icon(Icons.school_rounded,color:Colors.white,size:55)),const SizedBox(height:17),const Text('Deutsch & Ausbildung',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.w900)),const SizedBox(height:9),const Text('تعلّم الألمانية خطوة بخطوة،\nوافتح لنفسك آفاق التدريب المهني.',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFFDCEEFF),height:1.7)),const SizedBox(height:16),const Text('🇩🇪  A1 • A2 • B1 • B2  |  Ausbildung',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w700,fontSize:12))
- ])),
- const SizedBox(height:23),Text('خلّ نبدي سوا 👋',textAlign:TextAlign.center,style:TextStyle(color:cs.onSurface,fontSize:25,fontWeight:FontWeight.w900)),const SizedBox(height:7),Text('سجّل دخولك حتى تحفظ تقدّمك ومحاضراتك.',textAlign:TextAlign.center,style:TextStyle(color:cs.onSurfaceVariant)),
- const SizedBox(height:19),Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:cs.surface,borderRadius:BorderRadius.circular(25),border:Border.all(color:cs.outlineVariant),boxShadow:[BoxShadow(color:Colors.black.withOpacity((dark ? .15 : .05)),blurRadius:22,offset:const Offset(0,9))]),child:Column(children:[
- _loginFeature(context,Icons.menu_book,blue,'دروس ومستويات','اختار المستوى والمدرّس اللي يناسبك.'),const SizedBox(height:14),_loginFeature(context,Icons.workspace_premium,mint,'التدريب المهني','تعرّف على التخصصات الألمانية.'),const SizedBox(height:20),
- SizedBox(height:57,width:double.infinity,child:FilledButton(onPressed:()async{try{final account=await GoogleSignIn(scopes:['email'],serverClientId:'1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com').signIn();if(account==null)return;final tokens=await account.authentication;final credential=GoogleAuthProvider.credential(accessToken:tokens.accessToken,idToken:tokens.idToken);final user=await FirebaseAuth.instance.signInWithCredential(credential);await prefs.setString('student_name',user.user?.displayName??account.displayName??'صديقنا');if(!context.mounted)return;Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>AppShell(prefs:prefs)));}catch(e){if(!context.mounted)return;ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذّر تسجيل الدخول: $e')));}},style:FilledButton.styleFrom(backgroundColor:const Color(0xFF202124),foregroundColor:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18))),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[_GoogleMark(),const SizedBox(width:12),const Text('المتابعة باستخدام Google',style:TextStyle(fontWeight:FontWeight.w800))]))),
- const SizedBox(height:10),SizedBox(height:49,width:double.infinity,child:OutlinedButton(onPressed:()=>Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>AppShell(prefs:prefs))),child:const Text('تصفّح التطبيق أولاً')))
- ])),const SizedBox(height:16),Text('خطوة صغيرة اليوم… فرق كبير باچر ✨',textAlign:TextAlign.center,style:TextStyle(color:cs.onSurfaceVariant,fontSize:12))
- ]))]));});
+ final SharedPreferences prefs;
+ LoginPage({super.key, required this.prefs});
+
+ Future<void> _googleLogin(BuildContext context) async {
+   try {
+     final account = await GoogleSignIn(scopes: ['email'], serverClientId: '1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com').signIn();
+     if (account == null) return;
+     final tokens = await account.authentication;
+     final credential = GoogleAuthProvider.credential(accessToken: tokens.accessToken, idToken: tokens.idToken);
+     final user = await FirebaseAuth.instance.signInWithCredential(credential);
+     await prefs.setString('student_name', user.user?.displayName ?? account.displayName ?? 'صديقنا');
+     if (!context.mounted) return;
+     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: prefs)));
+   } catch (e) {
+     if (!context.mounted) return;
+     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذّر تسجيل الدخول: $e')));
+   }
+ }
+
+ @override
+ Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+   valueListenable: darkMode,
+   builder: (context, dark, _) {
+     return Scaffold(
+       backgroundColor: const Color(0xFF071321),
+       body: Stack(children: [
+         Positioned.fill(child: Image.asset('assets/cities/berlin.jpg', fit: BoxFit.cover)),
+         Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
+             colors: [const Color(0xFF06101D).withOpacity(.55), const Color(0xFF06101D).withOpacity(.72), const Color(0xFF06101D).withOpacity(.98)],
+             stops: const [0, .43, 1]),
+         ))),
+         Positioned(top: -90, left: -80, child: _GlowOrb(color: const Color(0xFF42B9D0).withOpacity(.25), size: 250)),
+         SafeArea(child: ListView(
+           padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
+           children: [
+             Row(children: [
+               Container(width: 48, height: 48, decoration: BoxDecoration(
+                 color: Colors.white.withOpacity(.12), borderRadius: BorderRadius.circular(16),
+                 border: Border.all(color: Colors.white.withOpacity(.22))),
+                 child: const Icon(Icons.auto_stories_rounded, color: Colors.white, size: 27)),
+               const SizedBox(width: 11),
+               const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                 Text('DEUTSCH', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 2.2)),
+                 Text('& AUSBILDUNG', style: TextStyle(color: Color(0xFF9EDCE5), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2.1)),
+               ])),
+               Material(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14), child: IconButton(
+                 onPressed: () async { darkMode.value = !darkMode.value; await prefs.setBool('dark_mode', darkMode.value); },
+                 icon: Icon(dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: Colors.white))),
+             ]),
+             const SizedBox(height: 74),
+             Container(
+               padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+               decoration: BoxDecoration(color: const Color(0xFF65C5C4).withOpacity(.16), borderRadius: BorderRadius.circular(30),
+                 border: Border.all(color: const Color(0xFF8BE0DC).withOpacity(.35))),
+               child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                 Icon(Icons.public_rounded, color: Color(0xFF9CE7DF), size: 16), SizedBox(width: 7),
+                 Text('DEIN WEG BEGINNT HIER', style: TextStyle(color: Color(0xFFB8F0E8), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
+               ]),
+             ),
+             const SizedBox(height: 19),
+             const Text('مستقبلك يبدأ\\nبخطوة ألمانية.', style: TextStyle(color: Colors.white, fontSize: 37, height: 1.22, fontWeight: FontWeight.w900, letterSpacing: -.6)),
+             const SizedBox(height: 13),
+             const Text('تعلّم اللغة من الصفر، اكتشف المدن الألمانية،\\nواستعد لطريقك المهني بثقة.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 14, height: 1.85)),
+             const SizedBox(height: 27),
+             Wrap(spacing: 8, runSpacing: 8, children: [
+               _loginPill(Icons.translate_rounded, 'A1 — B2'),
+               _loginPill(Icons.school_rounded, 'Ausbildung'),
+               _loginPill(Icons.location_city_rounded, 'Deutschland'),
+             ]),
+             const SizedBox(height: 42),
+             ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(
+               filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+               child: Container(
+                 padding: const EdgeInsets.all(21),
+                 decoration: BoxDecoration(color: const Color(0xFF10283B).withOpacity(.84),
+                   borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withOpacity(.18)),
+                   boxShadow: [BoxShadow(color: Colors.black.withOpacity(.22), blurRadius: 32, offset: const Offset(0, 15))]),
+                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                   const Text('أهلاً بيك بطريقك الجديد', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
+                   const SizedBox(height: 6),
+                   const Text('سجّل دخولك واحفظ تقدّمك ودروسك بكل سهولة.', style: TextStyle(color: Color(0xFFB8C9D6), fontSize: 12, height: 1.6)),
+                   const SizedBox(height: 19),
+                   SizedBox(height: 58, width: double.infinity, child: FilledButton(
+                     onPressed: () => _googleLogin(context),
+                     style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF14283A),
+                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
+                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                       _GoogleMark(), const SizedBox(width: 12),
+                       const Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+                     ]))),
+                   const SizedBox(height: 11),
+                   SizedBox(height: 50, width: double.infinity, child: OutlinedButton(
+                     onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: prefs))),
+                     style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withOpacity(.25)),
+                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
+                     child: const Text('استكشف التطبيق أولاً', style: TextStyle(fontWeight: FontWeight.w800)))),
+                 ]),
+               ),
+             )),
+             const SizedBox(height: 18),
+             const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+               Icon(Icons.lock_outline_rounded, color: Color(0xFF9DB2C2), size: 13), SizedBox(width: 6),
+               Text('تسجيل آمن • تقدّمك محفوظ • تعلّم على راحتك', style: TextStyle(color: Color(0xFF9DB2C2), fontSize: 10)),
+             ]),
+           ],
+         )),
+       ]),
+     );
+   },
+ );
 }
-Widget _stripe(Color c)=>Container(width:38,height:7,margin:const EdgeInsets.symmetric(horizontal:2),decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(5)));
-Widget _loginFeature(BuildContext c,IconData i,Color color,String title,String sub)=>Row(children:[Container(width:43,height:43,decoration:BoxDecoration(color:color.withOpacity(.12),borderRadius:BorderRadius.circular(14)),child:Icon(i,color:color)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:TextStyle(color:Theme.of(c).colorScheme.onSurface,fontWeight:FontWeight.w900)),const SizedBox(height:3),Text(sub,style:TextStyle(color:Theme.of(c).colorScheme.onSurfaceVariant,fontSize:12))]))]);
+Widget _loginPill(IconData icon, String label) => Container(
+ padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+ decoration: BoxDecoration(color: Colors.white.withOpacity(.12), borderRadius: BorderRadius.circular(14),
+   border: Border.all(color: Colors.white.withOpacity(.16))),
+ child: Row(mainAxisSize: MainAxisSize.min, children: [
+   Icon(icon, color: const Color(0xFF9BE2DF), size: 14), const SizedBox(width: 5),
+   Text(label, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
+ ]),
+);
+
 class _GlowOrb extends StatelessWidget {
   final Color color; final double size;
   _GlowOrb({required this.color,required this.size});
@@ -144,10 +248,10 @@ class _CityCarouselState extends State<CityCarousel> {
   Timer? timer;
   int current = 0;
   final cities = const [
-    {'name':'برلين','latin':'BERLIN','tag':'قلب ألمانيا النابض','fact':'بوابة براندنبورغ ومعالم تاريخية وثقافية مميزة.','image':'https://commons.wikimedia.org/wiki/Special:FilePath/Brandenburger_Tor_abends.jpg'},
-    {'name':'هامبورغ','latin':'HAMBURG','tag':'مدينة الميناء الجميلة','fact':'مدينة بحرية تشتهر بالميناء وقاعة إلبفيلهارموني الموسيقية.','image':'https://commons.wikimedia.org/wiki/Special:FilePath/Elbphilharmonie_Hamburg.jpg'},
-    {'name':'كولن','latin':'COLOGNE','tag':'سحر الراين والكاتدرائية','fact':'كاتدرائية كولن الشهيرة وإطلالات نهر الراين.','image':'https://commons.wikimedia.org/wiki/Special:FilePath/K%C3%B6lner_Dom_von_Deutz_aus.jpg'},
-    {'name':'ميونخ','latin':'MUNICH','tag':'أناقة بافاريا','fact':'ساحة مارين بلاتس ومبانيها التاريخية وأجواؤها البافارية.','image':'https://commons.wikimedia.org/wiki/Special:FilePath/Neues_Rathaus_M%C3%BCnchen.jpg'},
+    {'name':'برلين','latin':'BERLIN','tag':'قلب ألمانيا النابض','fact':'بوابة براندنبورغ ومعالم تاريخية وثقافية مميزة.','image':'assets/cities/berlin.jpg'},
+    {'name':'هامبورغ','latin':'HAMBURG','tag':'مدينة الميناء الجميلة','fact':'مدينة بحرية تشتهر بالميناء وقاعة إلبفيلهارموني الموسيقية.','image':'assets/cities/hamburg.jpg'},
+    {'name':'كولن','latin':'COLOGNE','tag':'سحر الراين والكاتدرائية','fact':'كاتدرائية كولن الشهيرة وإطلالات نهر الراين.','image':'assets/cities/cologne.jpg'},
+    {'name':'ميونخ','latin':'MUNICH','tag':'أناقة بافاريا','fact':'ساحة مارين بلاتس ومبانيها التاريخية وأجواؤها البافارية.','image':'assets/cities/munich.jpg'},
   ];
   @override void initState() {
     super.initState();
@@ -168,7 +272,7 @@ class _CityCarouselState extends State<CityCarousel> {
         return Padding(padding:const EdgeInsets.only(left:8),child:GestureDetector(
           onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>CityDetailPage(city:city))),
           child:ClipRRect(borderRadius:BorderRadius.circular(24),child:Stack(fit:StackFit.expand,children:[
-            Image.network(city['image']!,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF163B5A),Color(0xFF27869A)])),child:const Center(child:Icon(Icons.location_city_rounded,color:Colors.white54,size:75)))),
+            Image.asset(city['image']!,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF163B5A),Color(0xFF27869A)])),child:const Center(child:Icon(Icons.location_city_rounded,color:Colors.white54,size:75)))),
             DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black.withOpacity(.04),Colors.black.withOpacity(.78)]))),
             Positioned(top:14,right:15,child:Container(padding:const EdgeInsets.symmetric(horizontal:11,vertical:6),decoration:BoxDecoration(color:Colors.black.withOpacity(.34),borderRadius:BorderRadius.circular(30),border:Border.all(color:Colors.white24)),child:Text(city['latin']!,style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.4)))),
             Positioned(right:17,left:16,bottom:17,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(city['name']!,style:const TextStyle(color:Colors.white,fontSize:27,fontWeight:FontWeight.w900)),const SizedBox(height:3),Text(city['tag']!,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w700)),const SizedBox(height:8),Row(children:[const Icon(Icons.touch_app_rounded,color:Color(0xFFFFD58A),size:16),const SizedBox(width:5),const Text('اضغط واكتشف المدينة',style:TextStyle(color:Colors.white70,fontSize:11))])]))
@@ -183,7 +287,7 @@ class CityDetailPage extends StatelessWidget {
   final Map<String,String> city;
   const CityDetailPage({super.key,required this.city});
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text('اكتشف '+city['name']!)),body:ListView(padding:const EdgeInsets.all(18),children:[
-    ClipRRect(borderRadius:BorderRadius.circular(24),child:Image.network(city['image']!,height:225,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(height:225,color:const Color(0xFF173B59),child:const Icon(Icons.location_city,color:Colors.white,size:70)))),
+    ClipRRect(borderRadius:BorderRadius.circular(24),child:Image.asset(city['image']!,height:225,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(height:225,color:const Color(0xFF173B59),child:const Icon(Icons.location_city,color:Colors.white,size:70)))),
     const SizedBox(height:18),Text(city['name']!,style:TextStyle(color:Theme.of(context).colorScheme.onSurface,fontSize:27,fontWeight:FontWeight.w900)),
     const SizedBox(height:7),Text(city['tag']!,style:TextStyle(color:blue,fontWeight:FontWeight.w800)),
     const SizedBox(height:14),Text(city['fact']!,style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontSize:15,height:1.8)),
