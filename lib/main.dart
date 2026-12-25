@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -89,6 +90,8 @@ class NewsPage extends StatelessWidget {
   @override Widget build(BuildContext context) => ListView(padding: EdgeInsets.fromLTRB(19, 17, 19, 22), children: [
     Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('أهلاً بيك 👋', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)), Text(name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 25, fontWeight: FontWeight.w900))])), _TopAction(icon: Icons.notifications_none_rounded, onTap: () => showDialog(context: context, builder: (_) => AlertDialog(title: Text('الإشعارات'), content: Text('ماكو إشعارات جديدة حالياً.')))), SizedBox(width: 8), _TopAction(icon: darkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_outlined, onTap: () async { darkMode.value = !darkMode.value; await widgetPrefsSetDark(darkMode.value); })]),
     SizedBox(height: 20),
+    CityCarousel(),
+    SizedBox(height: 18),
     Container(padding: EdgeInsets.all(20), decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF1C4262), Color(0xFF347FC0)]), borderRadius: BorderRadius.circular(25)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Deutsch & Ausbildung', style: TextStyle(color: Colors.white70)), SizedBox(height: 9), Text('خطوتك الأولى نحو الألمانية ومستقبلك المهني', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, height: 1.4)), SizedBox(height: 13), Text('تعلّم • تطوّر • انطلق ✨', style: TextStyle(color: Colors.white70))])),
     SizedBox(height: 23),
     Container(
@@ -131,6 +134,63 @@ class NewsPage extends StatelessWidget {
     Row(children: [Expanded(child: _Quick(icon: Icons.translate, title: 'تعلّم اللغة', sub: 'دروس وتمارين', color: cyan)), SizedBox(width: 10), Expanded(child: _Quick(icon: Icons.work_outline, title: 'التدريب المهني', sub: 'تخصصات وفرص', color: mint))]),
   ]);
 }
+
+class CityCarousel extends StatefulWidget {
+  const CityCarousel({super.key});
+  @override State<CityCarousel> createState() => _CityCarouselState();
+}
+class _CityCarouselState extends State<CityCarousel> {
+  final PageController controller = PageController(viewportFraction: .91);
+  Timer? timer;
+  int current = 0;
+  final cities = const [
+    {'name':'برلين','latin':'BERLIN','tag':'قلب ألمانيا النابض','fact':'بوابة براندنبورغ ومعالم تاريخية وثقافية مميزة.','image':'https://commons.wikimedia.org/wiki/Special:FilePath/Brandenburger_Tor_abends.jpg'},
+    {'name':'هامبورغ','latin':'HAMBURG','tag':'مدينة الميناء الجميلة','fact':'مدينة بحرية تشتهر بالميناء وقاعة إلبفيلهارموني الموسيقية.','image':'https://commons.wikimedia.org/wiki/Special:FilePath/Elbphilharmonie_Hamburg.jpg'},
+    {'name':'كولن','latin':'COLOGNE','tag':'سحر الراين والكاتدرائية','fact':'كاتدرائية كولن الشهيرة وإطلالات نهر الراين.','image':'https://commons.wikimedia.org/wiki/Special:FilePath/K%C3%B6lner_Dom_von_Deutz_aus.jpg'},
+    {'name':'ميونخ','latin':'MUNICH','tag':'أناقة بافاريا','fact':'ساحة مارين بلاتس ومبانيها التاريخية وأجواؤها البافارية.','image':'https://commons.wikimedia.org/wiki/Special:FilePath/Neues_Rathaus_M%C3%BCnchen.jpg'},
+  ];
+  @override void initState() {
+    super.initState();
+    timer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted) return;
+      current = (current + 1) % cities.length;
+      controller.animateToPage(current, duration: const Duration(milliseconds: 750), curve: Curves.easeInOutCubic);
+    });
+  }
+  @override void dispose() { timer?.cancel(); controller.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children:[Expanded(child:Text('اكتشف ألمانيا 🇩🇪',style:TextStyle(color:cs.onSurface,fontSize:19,fontWeight:FontWeight.w900))),Text('مدن تستاهل تنعرف',style:TextStyle(color:cs.onSurfaceVariant,fontSize:11))]),
+      const SizedBox(height:11),
+      SizedBox(height:205,child:PageView.builder(controller:controller,itemCount:cities.length,onPageChanged:(i)=>setState(()=>current=i),itemBuilder:(context,index){
+        final city=cities[index];
+        return Padding(padding:const EdgeInsets.only(left:8),child:GestureDetector(
+          onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>CityDetailPage(city:city))),
+          child:ClipRRect(borderRadius:BorderRadius.circular(24),child:Stack(fit:StackFit.expand,children:[
+            Image.network(city['image']!,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF163B5A),Color(0xFF27869A)])),child:const Center(child:Icon(Icons.location_city_rounded,color:Colors.white54,size:75)))),
+            DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black.withOpacity(.04),Colors.black.withOpacity(.78)]))),
+            Positioned(top:14,right:15,child:Container(padding:const EdgeInsets.symmetric(horizontal:11,vertical:6),decoration:BoxDecoration(color:Colors.black.withOpacity(.34),borderRadius:BorderRadius.circular(30),border:Border.all(color:Colors.white24)),child:Text(city['latin']!,style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.4)))),
+            Positioned(right:17,left:16,bottom:17,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(city['name']!,style:const TextStyle(color:Colors.white,fontSize:27,fontWeight:FontWeight.w900)),const SizedBox(height:3),Text(city['tag']!,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w700)),const SizedBox(height:8),Row(children:[const Icon(Icons.touch_app_rounded,color:Color(0xFFFFD58A),size:16),const SizedBox(width:5),const Text('اضغط واكتشف المدينة',style:TextStyle(color:Colors.white70,fontSize:11))])]))
+          ]))));
+      })),
+      const SizedBox(height:10),
+      Row(mainAxisAlignment:MainAxisAlignment.center,children:List.generate(cities.length,(i)=>AnimatedContainer(duration:const Duration(milliseconds:250),margin:const EdgeInsets.symmetric(horizontal:3),width:current==i?22:7,height:7,decoration:BoxDecoration(color:current==i?blue:cs.outlineVariant,borderRadius:BorderRadius.circular(9)))))
+    ]);
+  }
+}
+class CityDetailPage extends StatelessWidget {
+  final Map<String,String> city;
+  const CityDetailPage({super.key,required this.city});
+  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text('اكتشف '+city['name']!)),body:ListView(padding:const EdgeInsets.all(18),children:[
+    ClipRRect(borderRadius:BorderRadius.circular(24),child:Image.network(city['image']!,height:225,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(height:225,color:const Color(0xFF173B59),child:const Icon(Icons.location_city,color:Colors.white,size:70)))),
+    const SizedBox(height:18),Text(city['name']!,style:TextStyle(color:Theme.of(context).colorScheme.onSurface,fontSize:27,fontWeight:FontWeight.w900)),
+    const SizedBox(height:7),Text(city['tag']!,style:TextStyle(color:blue,fontWeight:FontWeight.w800)),
+    const SizedBox(height:14),Text(city['fact']!,style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontSize:15,height:1.8)),
+    const SizedBox(height:18),Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Theme.of(context).colorScheme.surface,borderRadius:BorderRadius.circular(18),border:Border.all(color:Theme.of(context).colorScheme.outlineVariant)),child:const Text('تعلّم اسم المدينة بالألمانية، وحاول تستخدمها بجملة قصيرة. كل كلمة جديدة تقرّبك من فهم الحياة بألمانيا! ✨',style:TextStyle(height:1.8)))
+  ]));
+}
+
 class _Heading extends StatelessWidget { final String title, sub; _Heading({required this.title, required this.sub}); @override Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w900, fontSize: 19)), SizedBox(height: 3), Text(sub, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12))]); }
 
 class _MotivationMini extends StatelessWidget {
