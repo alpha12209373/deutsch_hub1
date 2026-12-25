@@ -1,12 +1,19 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
+final ValueNotifier<bool> darkMode = ValueNotifier(false);
 
 const navy = Color(0xFF18324B), blue = Color(0xFF397FD5), cyan = Color(0xFF54B8C5), mint = Color(0xFF64B69A), bg = Color(0xFFF7FAFC), border = Color(0xFFE8EEF3);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   final prefs = await SharedPreferences.getInstance();
+  darkMode.value = prefs.getBool('dark_mode') ?? false;
   runApp(DeutschApp(prefs: prefs));
 }
 
@@ -68,7 +75,7 @@ class _AppShellState extends State<AppShell> {
   int tab = 0;
   @override Widget build(BuildContext context) => Scaffold(backgroundColor: bg,
     body: SafeArea(child: IndexedStack(index: tab, children: [NewsPage(name: widget.prefs.getString('student_name') ?? 'صديقنا'), const LanguagePage(), const AusbildungPage()])),
-    bottomNavigationBar: Padding(padding: const EdgeInsets.fromLTRB(15, 0, 15, 13), child: ClipRRect(borderRadius: BorderRadius.circular(26), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: Container(
+    bottomNavigationBar: SafeArea(top: false, minimum: const EdgeInsets.fromLTRB(15, 4, 15, 9), child: ClipRRect(borderRadius: BorderRadius.circular(26), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 8),
       decoration: BoxDecoration(color: Colors.white.withOpacity(.86), borderRadius: BorderRadius.circular(26), border: Border.all(color: Colors.white, width: 1.5), boxShadow: [BoxShadow(color: navy.withOpacity(.10), blurRadius: 25, offset: const Offset(0, 8))]),
       child: Row(children: [
@@ -84,11 +91,13 @@ class _Nav extends StatelessWidget {
   @override Widget build(BuildContext context) => Expanded(child: InkWell(onTap: tap, borderRadius: BorderRadius.circular(20), child: AnimatedContainer(duration: const Duration(milliseconds: 220), padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 3), decoration: BoxDecoration(color: active ? color.withOpacity(.12) : Colors.transparent, borderRadius: BorderRadius.circular(19)), child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: active ? color : const Color(0xFF8998A8), size: 23), const SizedBox(height: 4), Text(label, maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: active ? FontWeight.w900 : FontWeight.w600, color: active ? navy : const Color(0xFF8493A2)))]))));
 }
 
+class _TopAction extends StatelessWidget { final IconData icon; final VoidCallback onTap; const _TopAction({required this.icon, required this.onTap}); @override Widget build(BuildContext context) => Material(color: Colors.white, borderRadius: BorderRadius.circular(14), child: InkWell(onTap: onTap, child: SizedBox(width: 43, height: 43, child: Icon(icon, color: navy)))); }
+
 class NewsPage extends StatelessWidget {
   final String name;
   const NewsPage({super.key, required this.name});
   @override Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(19, 17, 19, 22), children: [
-    Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('أهلاً بيك 👋', style: TextStyle(color: Color(0xFF8291A0))), Text(name, style: const TextStyle(color: navy, fontSize: 25, fontWeight: FontWeight.w900))])), const CircleAvatar(backgroundColor: Colors.white, child: Icon(Icons.notifications_none, color: navy))]),
+    Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('أهلاً بيك 👋', style: TextStyle(color: Color(0xFF8291A0))), Text(name, style: const TextStyle(color: navy, fontSize: 25, fontWeight: FontWeight.w900))])), _TopAction(icon: Icons.notifications_none_rounded, onTap: () => showDialog(context: context, builder: (_) => const AlertDialog(title: Text('الإشعارات'), content: Text('ماكو إشعارات جديدة حالياً.'))))]),
     const SizedBox(height: 20),
     Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1C4262), Color(0xFF347FC0)]), borderRadius: BorderRadius.circular(25)), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Deutsch & Ausbildung', style: TextStyle(color: Colors.white70)), SizedBox(height: 9), Text('خطوتك الأولى نحو الألمانية ومستقبلك المهني', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, height: 1.4)), SizedBox(height: 13), Text('تعلّم • تطوّر • انطلق ✨', style: TextStyle(color: Colors.white70))])),
     const SizedBox(height: 23), const _Heading(title: 'أخبار الطلاب', sub: 'الإعلانات والتحديثات التعليمية'), const SizedBox(height: 12),
