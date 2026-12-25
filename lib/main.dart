@@ -97,10 +97,37 @@ class NewsPage extends StatelessWidget {
     Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('أهلاً بيك 👋', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)), Text(name, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 25, fontWeight: FontWeight.w900))])), _TopAction(icon: Icons.notifications_none_rounded, onTap: () => showDialog(context: context, builder: (_) => const AlertDialog(title: Text('الإشعارات'), content: Text('ماكو إشعارات جديدة حالياً.')))), const SizedBox(width: 8), _TopAction(icon: darkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_outlined, onTap: () async { darkMode.value = !darkMode.value; await widgetPrefsSetDark(darkMode.value); })]),
     const SizedBox(height: 20),
     Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1C4262), Color(0xFF347FC0)]), borderRadius: BorderRadius.circular(25)), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Deutsch & Ausbildung', style: TextStyle(color: Colors.white70)), SizedBox(height: 9), Text('خطوتك الأولى نحو الألمانية ومستقبلك المهني', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, height: 1.4)), SizedBox(height: 13), Text('تعلّم • تطوّر • انطلق ✨', style: TextStyle(color: Colors.white70))])),
-    const SizedBox(height: 23), const _Heading(title: 'أخبار الطلاب', sub: 'الإعلانات والتحديثات التعليمية'), const SizedBox(height: 12),
-    const _NewsCard(icon: Icons.campaign_rounded, color: blue, tag: 'إعلان', title: 'مرحباً بك في مجتمع تعلّم الألمانية', body: 'تابع هذا القسم لمعرفة الإعلانات والأنشطة التعليمية الجديدة.', date: 'تحديث التطبيق'),
-    const SizedBox(height: 10), const _NewsCard(icon: Icons.menu_book_rounded, color: cyan, tag: 'تعلّم', title: 'ابدأ من الأساسيات', body: 'تعرّف على الحروف والتحيات والكلمات الألمانية اليومية خطوة بخطوة.', date: 'دروس اللغة'),
-    const SizedBox(height: 10), const _NewsCard(icon: Icons.work_outline_rounded, color: mint, tag: 'Ausbildung', title: 'اكتشف التخصصات المهنية', body: 'تصفّح مجالات التدريب المهني ومتطلبات كل مجال.', date: 'دليل مهني'),
+    const SizedBox(height: 23),
+    const _Heading(title: 'أخبار الطلاب', sub: 'مساحتك للكلام الحلو والتحفيز ✨'),
+    const SizedBox(height: 12),
+    Container(
+      padding: const EdgeInsets.all(19),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF173B59), Color(0xFF286D91), Color(0xFF397FC0)]),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: blue.withOpacity(.18), blurRadius: 22, offset: const Offset(0, 10))],
+      ),
+      child: Stack(children: [
+        Positioned(left: 0, top: 0, child: Icon(Icons.auto_awesome_rounded, color: Colors.white.withOpacity(.22), size: 35)),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(width: 38, height: 38, decoration: BoxDecoration(color: Colors.white.withOpacity(.15), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.favorite_rounded, color: Color(0xFFFFD58A), size: 21)),
+            const SizedBox(width: 10),
+            const Text('كلمة إلك اليوم', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 12)),
+          ]),
+          const SizedBox(height: 15),
+          const Text('لا تستصغر أي خطوة تسويها اليوم…', style: TextStyle(color: Colors.white, fontSize: 19, height: 1.5, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 7),
+          const Text('حتى لو تتعلم كلمة وحدة بالألماني، أو تقرأ معلومة جديدة عن التدريب المهني؛ إنت ديبني مستقبلك شويّة شويّة. استمر، ترى تعبك ما يضيع 💙', style: TextStyle(color: Colors.white.withOpacity(.86), fontSize: 13, height: 1.8)),
+        ]),
+      ]),
+    ),
+    const SizedBox(height: 11),
+    Row(children: [
+      Expanded(child: _MotivationMini(icon: Icons.school_rounded, color: cyan, title: 'شد حيلك بالدراسة', message: 'مو لازم تكون سريع، المهم لا توقف.')),
+      const SizedBox(width: 10),
+      Expanded(child: _MotivationMini(icon: Icons.rocket_launch_rounded, color: mint, title: 'مستقبلك يستاهل', message: 'كل يوم تتقدم بيه هو فوز إلك.')),
+    ]),
     const SizedBox(height: 20), const _Heading(title: 'أقسام التطبيق', sub: 'كلشي تحتاجه بمكان واحد'), const SizedBox(height: 12),
     const Row(children: [Expanded(child: _Quick(icon: Icons.translate, title: 'تعلّم اللغة', sub: 'دروس وتمارين', color: cyan)), SizedBox(width: 10), Expanded(child: _Quick(icon: Icons.work_outline, title: 'التدريب المهني', sub: 'تخصصات وفرص', color: mint))]),
   ]);
@@ -111,6 +138,31 @@ class _NewsCard extends StatelessWidget {
   const _NewsCard({required this.icon, required this.color, required this.tag, required this.title, required this.body, required this.date});
   @override Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(15), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Container(width: 44, height: 44, decoration: BoxDecoration(color: color.withOpacity(.11), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: color)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Text(tag, style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 11)), const Spacer(), Text(date, style: const TextStyle(color: Color(0xFFA1ACB7), fontSize: 10))]), const SizedBox(height: 5), Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w900, fontSize: 14)), const SizedBox(height: 4), Text(body, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.5, fontSize: 12))]))]));
 }
+
+class _MotivationMini extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final String title, message;
+  const _MotivationMini({required this.icon, required this.color, required this.title, required this.message});
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 135),
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surface,
+      borderRadius: BorderRadius.circular(19),
+      border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.8)),
+    ),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(width: 37, height: 37, decoration: BoxDecoration(color: color.withOpacity(.12), borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: color, size: 21)),
+      const SizedBox(height: 10),
+      Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w900, fontSize: 12)),
+      const SizedBox(height: 5),
+      Text(message, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11, height: 1.55)),
+    ]),
+  );
+}
+
 class _Quick extends StatelessWidget { final IconData icon; final String title, sub; final Color color; const _Quick({required this.icon, required this.title, required this.sub, required this.color}); @override Widget build(BuildContext context) => Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color, size: 25), const SizedBox(height: 9), Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w900, fontSize: 13)), Text(sub, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11))])); }
 
 class LanguagePage extends StatelessWidget {
