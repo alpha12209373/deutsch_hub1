@@ -19,16 +19,17 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("android/app/build.gradle.kts")
-          if not p.exists():
-              p = Path("android/app/build.gradle")
           s = p.read_text()
-          s, n = re.subn(r'applicationId\\s*=\\s*"[^"]+"', 'applicationId = "com.deutschakademie.learn2026"', s, count=1)
-          if n != 1:
-              raise SystemExit("Could not safely set applicationId")
-          p.write_text(s)
-          print("Application ID:", "com.deutschakademie.learn2026")
+          lines = s.splitlines()
+          matches = [i for i, line in enumerate(lines) if "applicationId" in line and "=" in line]
+          if len(matches) != 1:
+              raise SystemExit(f"Expected one applicationId assignment, found {len(matches)}")
+          i = matches[0]
+          indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+          lines[i] = indent + 'applicationId = "com.deutschakademie.learn2026"'
+          p.write_text("\\n".join(lines) + "\\n")
+          print("Application ID set to com.deutschakademie.learn2026")
           PY
       - name: Configure APK release signing
         run: |
