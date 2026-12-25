@@ -21,7 +21,7 @@ void main() async {
 class DeutschApp extends StatelessWidget {
   final SharedPreferences prefs;
   DeutschApp({super.key, required this.prefs});
-  @override Widget build(BuildContext context) => ValueListenableBuilder<bool>(valueListenable: darkMode, builder: (context, dark, _) => MaterialApp(debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung', themeMode: dark ? ThemeMode.dark : ThemeMode.light, theme: ThemeData(useMaterial3: true, scaffoldBackgroundColor: Colors.white, colorScheme: ColorScheme.fromSeed(seedColor: blue), fontFamily: 'Arial', appBarTheme: AppBarTheme(backgroundColor: Theme.of(context).colorScheme.surface, foregroundColor: navy, elevation: 0)), darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.dark), fontFamily: 'Arial'), home: Directionality(textDirection: TextDirection.rtl, child: LoginPage(prefs: prefs))));
+  @override Widget build(BuildContext context) => ValueListenableBuilder<bool>(valueListenable: darkMode, builder: (context, dark, _) => MaterialApp(debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung', themeMode: dark ? ThemeMode.dark : ThemeMode.light, theme: ThemeData(useMaterial3: true, scaffoldBackgroundColor: Colors.white, colorScheme: ColorScheme.fromSeed(seedColor: blue), fontFamily: 'Arial', appBarTheme: AppBarTheme(backgroundColor: Theme.of(context).colorScheme.surface, foregroundColor: navy, elevation: 0)), darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.dark), fontFamily: 'Arial'), home: Directionality(textDirection: TextDirection.rtl, child: FirebaseAuth.instance.currentUser != null ? AppShell(prefs: prefs) : LoginPage(prefs: prefs))));
 }
 
 class LoginPage extends StatelessWidget {
@@ -50,7 +50,7 @@ class LoginPage extends StatelessWidget {
           SizedBox(height:10),
           Text('تعلّم اللغة، واكتشف فرص التدريب المهني،\nوخلّي كل يوم يضيفلك شي جديد.',textAlign:TextAlign.center,style:TextStyle(color:muted,height:1.7,fontSize:14)),
           SizedBox(height:24),
-          Container(padding:EdgeInsets.all(17),decoration:BoxDecoration(color:surface,borderRadius:BorderRadius.circular(24),border:Border.all(color:Theme.of(context).colorScheme.outlineVariant),boxShadow:[BoxShadow(color:Colors.black.withOpacity(dark?.12:.045),blurRadius:25,offset:Offset(0,10))]),child:Column(children:[
+          Container(padding:EdgeInsets.all(17),decoration:BoxDecoration(color:surface,borderRadius:BorderRadius.circular(24),border:Border.all(color:Theme.of(context).colorScheme.outlineVariant),boxShadow:[BoxShadow(color:Colors.black.withOpacity(dark ? .12 : .045),blurRadius:25,offset:Offset(0,10))]),child:Column(children:[
             _Feature(icon:Icons.menu_book_rounded,color:blue,title:'تعلّم اللغة الألمانية',subtitle:'دروس ومستويات من A1 إلى B2'),
             SizedBox(height:16),
             _Feature(icon:Icons.workspace_premium_rounded,color:mint,title:'التدريب المهني Ausbildung',subtitle:'تخصصات ومعلومات تساعدك تفهم الطريق'),
