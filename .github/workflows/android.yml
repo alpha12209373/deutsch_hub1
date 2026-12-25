@@ -24,7 +24,7 @@ jobs:
           if not p.exists():
               p = Path("android/app/build.gradle")
           s = p.read_text()
-          s, n = re.subn(r'applicationId\\s*(?:=\\s*)?["\\'][^"\\']+["\\']', 'applicationId = "com.deutschakademie.learn2026"' if p.suffix == ".kts" else 'applicationId "com.deutschakademie.learn2026"', s, count=1)
+          s, n = re.subn(r'applicationId\\s*=\\s*"[^"]+"', 'applicationId = "com.deutschakademie.learn2026"', s, count=1)
           if n != 1:
               raise SystemExit("Could not safely set applicationId")
           p.write_text(s)
