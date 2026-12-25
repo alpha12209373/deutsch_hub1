@@ -19,3 +19,6 @@
 
 
 تم تجهيز فحص البناء لإزالة اختبار Flutter الافتراضي الذي ينشئه أمر إنشاء منصة Android.
+
+
+Build: Firebase Google sign-in and navigation fixes.
