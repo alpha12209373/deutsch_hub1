@@ -25,60 +25,24 @@ class DeutschApp extends StatelessWidget {
 }
 
 class LoginPage extends StatelessWidget {
-  final SharedPreferences prefs;
-  LoginPage({super.key, required this.prefs});
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-    valueListenable: darkMode,
-    builder: (context, dark, _) {
-      final surface = Theme.of(context).colorScheme.surface;
-      final foreground = Theme.of(context).colorScheme.onSurface;
-      final muted = Theme.of(context).colorScheme.onSurfaceVariant;
-      return Scaffold(body: Stack(children: [
-        Positioned(top: -95, left: -70, child: _GlowOrb(color: blue.withOpacity(dark ? .20 : .13), size: 250)),
-        Positioned(bottom: 30, right: -110, child: _GlowOrb(color: cyan.withOpacity(dark ? .16 : .12), size: 270)),
-        SafeArea(child: ListView(padding: EdgeInsets.fromLTRB(22,12,22,28), children: [
-          Row(children: [
-            Container(padding: EdgeInsets.symmetric(horizontal:13,vertical:9), decoration: BoxDecoration(color:surface,borderRadius:BorderRadius.circular(30),border:Border.all(color:Theme.of(context).colorScheme.outlineVariant)), child: Row(children:[Icon(Icons.language_rounded,color:blue,size:17),SizedBox(width:7),Text('Deutsch lernen',style:TextStyle(color:foreground,fontWeight:FontWeight.w800))])),
-            Spacer(),
-            IconButton.filledTonal(onPressed:() async {darkMode.value=!darkMode.value;await prefs.setBool('dark_mode',darkMode.value);},icon:Icon(dark?Icons.light_mode_rounded:Icons.dark_mode_rounded)),
-          ]),
-          SizedBox(height:25),
-          Center(child:Container(width:142,height:142,decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF183B63),Color(0xFF287FC0),Color(0xFF42B7B0)]),borderRadius:BorderRadius.circular(42),boxShadow:[BoxShadow(color:blue.withOpacity(.25),blurRadius:32,offset:Offset(0,14))]),child:Stack(alignment:Alignment.center,children:[Positioned(top:18,right:20,child:Icon(Icons.auto_awesome_rounded,color:Color(0xFFFFD78A),size:22)),Icon(Icons.menu_book_rounded,size:72,color:Colors.white),Positioned(bottom:18,left:19,child:Icon(Icons.translate_rounded,color:Color(0xFFBCEEF0),size:25))]))),
-          SizedBox(height:25),
-          Text('خلّي الألمانية\nخطوتك الجاية',textAlign:TextAlign.center,style:TextStyle(color:foreground,fontSize:29,height:1.3,fontWeight:FontWeight.w900)),
-          SizedBox(height:10),
-          Text('تعلّم اللغة، واكتشف فرص التدريب المهني،\nوخلّي كل يوم يضيفلك شي جديد.',textAlign:TextAlign.center,style:TextStyle(color:muted,height:1.7,fontSize:14)),
-          SizedBox(height:24),
-          Container(padding:EdgeInsets.all(17),decoration:BoxDecoration(color:surface,borderRadius:BorderRadius.circular(24),border:Border.all(color:Theme.of(context).colorScheme.outlineVariant),boxShadow:[BoxShadow(color:Colors.black.withOpacity(dark ? .12 : .045),blurRadius:25,offset:Offset(0,10))]),child:Column(children:[
-            _Feature(icon:Icons.menu_book_rounded,color:blue,title:'تعلّم اللغة الألمانية',subtitle:'دروس ومستويات من A1 إلى B2'),
-            SizedBox(height:16),
-            _Feature(icon:Icons.workspace_premium_rounded,color:mint,title:'التدريب المهني Ausbildung',subtitle:'تخصصات ومعلومات تساعدك تفهم الطريق'),
-            SizedBox(height:20),
-            SizedBox(height:58,width:double.infinity,child:FilledButton(
-              onPressed:() async {try {
-                final account=await GoogleSignIn(scopes:['email'],serverClientId:'1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com').signIn();
-                if(account==null)return;
-                final tokens=await account.authentication;
-                final credential=GoogleAuthProvider.credential(accessToken:tokens.accessToken,idToken:tokens.idToken);
-                final user=await FirebaseAuth.instance.signInWithCredential(credential);
-                await prefs.setString('student_name',user.user?.displayName??account.displayName??'صديقنا');
-                if(!context.mounted)return;
-                Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>AppShell(prefs:prefs)));
-              } catch(e) {if(!context.mounted)return;ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذّر تسجيل الدخول: $e')));}},
-              style:FilledButton.styleFrom(backgroundColor:Color(0xFF202124),foregroundColor:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(17))),
-              child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[_GoogleMark(),SizedBox(width:12),Text('المتابعة باستخدام Google',style:TextStyle(fontSize:16,fontWeight:FontWeight.w800))]),
-            )),
-            SizedBox(height:10),
-            SizedBox(height:49,width:double.infinity,child:OutlinedButton(onPressed:()=>Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>AppShell(prefs:prefs))),style:OutlinedButton.styleFrom(foregroundColor:foreground,side:BorderSide(color:Theme.of(context).colorScheme.outlineVariant),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16))),child:Text('استعراض التطبيق بدون تسجيل'))),
-          ])),
-          SizedBox(height:17),
-          Text('تعلّم اليوم، حتى تفتخر بخطوتك باچر ✨',textAlign:TextAlign.center,style:TextStyle(color:muted,fontSize:12,fontWeight:FontWeight.w600)),
-        ])),
-      ]));
-    },
-  );
+ final SharedPreferences prefs; LoginPage({super.key,required this.prefs});
+ @override Widget build(BuildContext context)=>ValueListenableBuilder<bool>(valueListenable:darkMode,builder:(context,dark,_){final cs=Theme.of(context).colorScheme;return Scaffold(body:Stack(children:[
+ Positioned(top:-100,left:-70,child:_GlowOrb(color:blue.withOpacity(.2),size:270)),Positioned(bottom:-90,right:-80,child:_GlowOrb(color:cyan.withOpacity(.18),size:250)),
+ SafeArea(child:ListView(padding:const EdgeInsets.all(20),children:[
+ Row(children:[const Icon(Icons.language,color:blue),Text(' Deutsch & Ausbildung',style:TextStyle(color:cs.onSurface,fontWeight:FontWeight.w900)),const Spacer(),IconButton.filledTonal(onPressed:()async{darkMode.value=!darkMode.value;await prefs.setBool('dark_mode',darkMode.value);},icon:Icon(dark?Icons.light_mode:Icons.dark_mode))]),
+ const SizedBox(height:20),Container(padding:const EdgeInsets.all(23),decoration:BoxDecoration(gradient:const LinearGradient(begin:Alignment.topRight,end:Alignment.bottomLeft,colors:[Color(0xFF071C35),Color(0xFF164C78),Color(0xFF168093)]),borderRadius:BorderRadius.circular(30),boxShadow:[BoxShadow(color:blue.withOpacity(.22),blurRadius:30,offset:const Offset(0,12))]),child:Column(children:[
+ Row(mainAxisAlignment:MainAxisAlignment.center,children:[_stripe(const Color(0xFF111111)),_stripe(const Color(0xFFDD2525)),_stripe(const Color(0xFFFFCE45))]),const SizedBox(height:18),Container(width:92,height:92,decoration:BoxDecoration(color:Colors.white.withOpacity(.13),borderRadius:BorderRadius.circular(27)),child:const Icon(Icons.school_rounded,color:Colors.white,size:55)),const SizedBox(height:17),const Text('Deutsch & Ausbildung',style:TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.w900)),const SizedBox(height:9),const Text('تعلّم الألمانية خطوة بخطوة،\nوافتح لنفسك آفاق التدريب المهني.',textAlign:TextAlign.center,style:TextStyle(color:Color(0xFFDCEEFF),height:1.7)),const SizedBox(height:16),const Text('🇩🇪  A1 • A2 • B1 • B2  |  Ausbildung',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w700,fontSize:12))
+ ])),
+ const SizedBox(height:23),Text('خلّ نبدي سوا 👋',textAlign:TextAlign.center,style:TextStyle(color:cs.onSurface,fontSize:25,fontWeight:FontWeight.w900)),const SizedBox(height:7),Text('سجّل دخولك حتى تحفظ تقدّمك ومحاضراتك.',textAlign:TextAlign.center,style:TextStyle(color:cs.onSurfaceVariant)),
+ const SizedBox(height:19),Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:cs.surface,borderRadius:BorderRadius.circular(25),border:Border.all(color:cs.outlineVariant),boxShadow:[BoxShadow(color:Colors.black.withOpacity(dark?.15:.05),blurRadius:22,offset:const Offset(0,9))]),child:Column(children:[
+ _loginFeature(context,Icons.menu_book,blue,'دروس ومستويات','اختار المستوى والمدرّس اللي يناسبك.'),const SizedBox(height:14),_loginFeature(context,Icons.workspace_premium,mint,'التدريب المهني','تعرّف على التخصصات الألمانية.'),const SizedBox(height:20),
+ SizedBox(height:57,width:double.infinity,child:FilledButton(onPressed:()async{try{final account=await GoogleSignIn(scopes:['email'],serverClientId:'1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com').signIn();if(account==null)return;final tokens=await account.authentication;final credential=GoogleAuthProvider.credential(accessToken:tokens.accessToken,idToken:tokens.idToken);final user=await FirebaseAuth.instance.signInWithCredential(credential);await prefs.setString('student_name',user.user?.displayName??account.displayName??'صديقنا');if(!context.mounted)return;Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>AppShell(prefs:prefs)));}catch(e){if(!context.mounted)return;ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('تعذّر تسجيل الدخول: $e')));}},style:FilledButton.styleFrom(backgroundColor:const Color(0xFF202124),foregroundColor:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18))),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[_GoogleMark(),const SizedBox(width:12),const Text('المتابعة باستخدام Google',style:TextStyle(fontWeight:FontWeight.w800))]))),
+ const SizedBox(height:10),SizedBox(height:49,width:double.infinity,child:OutlinedButton(onPressed:()=>Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>AppShell(prefs:prefs))),child:const Text('تصفّح التطبيق أولاً')))
+ ])),const SizedBox(height:16),Text('خطوة صغيرة اليوم… فرق كبير باچر ✨',textAlign:TextAlign.center,style:TextStyle(color:cs.onSurfaceVariant,fontSize:12))
+ ]))]));});
 }
+Widget _stripe(Color c)=>Container(width:38,height:7,margin:const EdgeInsets.symmetric(horizontal:2),decoration:BoxDecoration(color:c,borderRadius:BorderRadius.circular(5)));
+Widget _loginFeature(BuildContext c,IconData i,Color color,String title,String sub)=>Row(children:[Container(width:43,height:43,decoration:BoxDecoration(color:color.withOpacity(.12),borderRadius:BorderRadius.circular(14)),child:Icon(i,color:color)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:TextStyle(color:Theme.of(c).colorScheme.onSurface,fontWeight:FontWeight.w900)),const SizedBox(height:3),Text(sub,style:TextStyle(color:Theme.of(c).colorScheme.onSurfaceVariant,fontSize:12))]))]);
 class _GlowOrb extends StatelessWidget {
   final Color color; final double size;
   _GlowOrb({required this.color,required this.size});
@@ -202,53 +166,26 @@ class _MotivationMini extends StatelessWidget {
 class _Quick extends StatelessWidget { final IconData icon; final String title, sub; final Color color; _Quick({required this.icon, required this.title, required this.sub, required this.color}); @override Widget build(BuildContext context) => Container(padding: EdgeInsets.all(14), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color, size: 25), SizedBox(height: 9), Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w900, fontSize: 13)), Text(sub, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11))])); }
 
 class LanguagePage extends StatelessWidget {
-  LanguagePage({super.key});
-  @override Widget build(BuildContext context) {
-    final levels = [['A1','مبتدئ','الحروف والتعارف والتحيات',blue],['A2','أساسي','الحياة اليومية والتواصل',cyan],['B1','متوسط','المحادثة والعمل والدراسة',mint],['B2','فوق المتوسط','تواصل أكثر استقلالية',Color(0xFF9B86CF)]];
-    return ListView(padding: EdgeInsets.fromLTRB(19, 19, 19, 22), children: [
-      Text('تعلّم اللغة الألمانية', style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 23)), SizedBox(height: 6), Text('ابدأ من مستواك وتقدّم خطوة بخطوة', style: TextStyle(color: Color(0xFF81909F))),
-      SizedBox(height: 18), Container(padding: EdgeInsets.all(18), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(21)), child: Row(children: [Icon(Icons.headphones_rounded, color: cyan, size: 40), SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Deutsch jeden Tag', style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 16)), SizedBox(height: 4), Text('خصص عشر دقائق يومياً لتطوير لغتك.', style: TextStyle(color: Color(0xFF718796), fontSize: 12))]))])),
-      SizedBox(height: 22), Text('مستويات اللغة', style: TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.w900)), SizedBox(height: 11),
-      ...levels.map((l) => Padding(padding: EdgeInsets.only(bottom: 10), child: InkWell(borderRadius: BorderRadius.circular(18), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LevelPage(level: l[0] as String, title: l[1] as String))), child: Container(padding: EdgeInsets.all(15), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: border)), child: Row(children: [Container(width: 51, height: 51, alignment: Alignment.center, decoration: BoxDecoration(color: (l[3] as Color).withOpacity(.12), borderRadius: BorderRadius.circular(15)), child: Text(l[0] as String, style: TextStyle(color: l[3] as Color, fontWeight: FontWeight.w900, fontSize: 18))), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text((l[1] as String) + ' • ' + (l[0] as String), style: TextStyle(color: navy, fontWeight: FontWeight.w900)), SizedBox(height: 4), Text(l[2] as String, style: TextStyle(color: Color(0xFF81909F), fontSize: 12))])), Icon(Icons.chevron_left, color: blue)]))))),
-    ]);
-  }
+ LanguagePage({super.key});
+ @override Widget build(BuildContext context){final cs=Theme.of(context).colorScheme;final levels=[['A1','مبتدئ','الحروف والتعارف والتحيات',blue],['A2','أساسي','الحياة اليومية والتواصل',cyan],['B1','متوسط','المحادثة والعمل والدراسة',mint],['B2','فوق المتوسط','تواصل أكثر استقلالية',const Color(0xFF9B86CF)]];
+ return ListView(padding:const EdgeInsets.all(19),children:[Text('تعلّم اللغة الألمانية',style:TextStyle(color:cs.onSurface,fontSize:24,fontWeight:FontWeight.w900)),const SizedBox(height:6),Text('اختار مستواك، وبعدها اختار المدرّس اللي يناسبك.',style:TextStyle(color:cs.onSurfaceVariant)),const SizedBox(height:18),Container(padding:const EdgeInsets.all(17),decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF123B60),Color(0xFF197C91)]),borderRadius:BorderRadius.circular(22)),child:const Row(children:[Icon(Icons.headphones,color:Colors.white,size:38),SizedBox(width:12),Expanded(child:Text('محاضرة كل يوم تقرّبك من هدفك.',style:TextStyle(color:Colors.white,fontWeight:FontWeight.w800)))])),const SizedBox(height:22),_Heading(title:'مستويات اللغة',sub:'من البداية إلى المستوى المتقدم'),const SizedBox(height:12),
+ ...levels.map((l){final color=l[3] as Color;return Padding(padding:const EdgeInsets.only(bottom:11),child:Material(color:cs.surface,borderRadius:BorderRadius.circular(19),child:InkWell(borderRadius:BorderRadius.circular(19),onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LevelPage(level:l[0] as String,title:l[1] as String))),child:Container(padding:const EdgeInsets.all(15),decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),border:Border.all(color:cs.outlineVariant)),child:Row(children:[Container(width:54,height:54,alignment:Alignment.center,decoration:BoxDecoration(color:color.withOpacity(.13),borderRadius:BorderRadius.circular(15)),child:Text(l[0] as String,style:TextStyle(color:color,fontWeight:FontWeight.w900,fontSize:19))),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text((l[1] as String)+' • '+(l[0] as String),style:TextStyle(color:cs.onSurface,fontWeight:FontWeight.w900)),const SizedBox(height:4),Text(l[2] as String,style:TextStyle(color:cs.onSurfaceVariant,fontSize:12))])),Icon(Icons.chevron_left,color:color)])))));})
+ ]);}
 }
 class LevelPage extends StatelessWidget {
-  final String level, title;
-  LevelPage({super.key, required this.level, required this.title});
-  @override
-  Widget build(BuildContext context) {
-    final topics = level == 'A1'
-        ? [['الحروف والأصوات', 'Das Alphabet'], ['التحيات والتعارف', 'Begrüßung und Vorstellung'], ['الأرقام والعمر', 'Zahlen und Alter'], ['الأيام والوقت', 'Tage und Uhrzeit'], ['العائلة', 'Die Familie'], ['الطعام والشراب', 'Essen und Trinken']]
-        : [['مفردات المستوى', 'Wortschatz'], ['القواعد الأساسية', 'Grammatik'], ['الاستماع والمحادثة', 'Hören und Sprechen'], ['القراءة والكتابة', 'Lesen und Schreiben']];
-    return Scaffold(
-      appBar: AppBar(title: Text('المستوى ' + level)),
-      body: ListView(
-        padding: EdgeInsets.all(18),
-        children: [
-          Text(title + ' • ' + level, style: TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.w900)),
-          SizedBox(height: 7),
-          Text('اختار درس حتى تبدأ التعلّم.', style: TextStyle(color: Color(0xFF81909F))),
-          SizedBox(height: 15),
-          ...topics.asMap().entries.map((entry) {
-            return Card(
-              color: Theme.of(context).colorScheme.surface,
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: Color(0xFFEFF6FF),
-                  child: Text((entry.key + 1).toString(), style: TextStyle(color: blue, fontWeight: FontWeight.w900)),
-                ),
-                title: Text(entry.value[0], style: TextStyle(color: navy, fontWeight: FontWeight.bold)),
-                subtitle: Text(entry.value[1]),
-                trailing: Icon(Icons.chevron_left, color: blue),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LessonPage(title: entry.value[0], level: level))),
-              ),
-            );
-          }),
-        ],
-      ),
-    );
-  }
+ final String level,title;LevelPage({super.key,required this.level,required this.title});
+ @override Widget build(BuildContext context){final cs=Theme.of(context).colorScheme;final names=[['ضياء العبدالله','38','شرح متسلسل مع أمثلة وتطبيقات.',Icons.school,blue,true],['مدرّس القواعد','قريباً','قواعد اللغة بطريقة مبسطة.',Icons.auto_stories,cyan,false],['مدرّس المحادثة','قريباً','تدريب النطق والمواقف اليومية.',Icons.record_voice_over,mint,false],['مدرّس الاستماع','قريباً','تقوية فهم الكلام الألماني.',Icons.headphones,const Color(0xFF9B86CF),false],['مدرّس المفردات','قريباً','كلمات وتعبيرات كل يوم.',Icons.translate,const Color(0xFFD99A56),false]];
+ return Scaffold(appBar:AppBar(title:Text('مدرّسو مستوى '+level)),body:ListView(padding:const EdgeInsets.all(18),children:[Container(padding:const EdgeInsets.all(18),decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF102D4C),Color(0xFF1B7890)]),borderRadius:BorderRadius.all(Radius.circular(22))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('المستوى '+level,style:const TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.w900)),const SizedBox(height:6),Text(title+' • اختار المدرّس اللي ترتاح وياه',style:const TextStyle(color:Color(0xFFDCEEF7)))])),const SizedBox(height:20),_Heading(title:'اختار مدرّسك',sub:'اختار أسلوب الشرح المناسب إلك'),const SizedBox(height:12),
+ ...names.map((t){final color=t[4] as Color;final active=t[5] as bool;return Padding(padding:const EdgeInsets.only(bottom:10),child:Material(color:cs.surface,borderRadius:BorderRadius.circular(19),child:InkWell(onTap:active?()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>TeacherLecturesPage(level:level,teacher:t[0] as String,count:38))):null,child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),border:Border.all(color:cs.outlineVariant)),child:Row(children:[Container(width:50,height:50,decoration:BoxDecoration(color:color.withOpacity(.12),borderRadius:BorderRadius.circular(15)),child:Icon(t[3] as IconData,color:color)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(t[0] as String,style:TextStyle(color:cs.onSurface,fontWeight:FontWeight.w900)),const SizedBox(height:4),Text(t[2] as String,style:TextStyle(color:cs.onSurfaceVariant,fontSize:11)),const SizedBox(height:6),Text(active?'38 محاضرة متاحة':'المحتوى قريباً',style:TextStyle(color:active?mint:cs.onSurfaceVariant,fontSize:11,fontWeight:FontWeight.w800))])),Icon(active?Icons.chevron_left:Icons.lock_clock,color:active?blue:cs.onSurfaceVariant)])))));}),
+ Text('حالياً محاضرات ضياء العبدالله هي المتاحة، وباقي مسارات المدرّسين نضيف محتواها بالتدريج.',style:TextStyle(color:cs.onSurfaceVariant,fontSize:11,height:1.6))
+ ]));}
+}
+class TeacherLecturesPage extends StatelessWidget {
+ final String level,teacher;final int count;TeacherLecturesPage({super.key,required this.level,required this.teacher,required this.count});
+ @override Widget build(BuildContext context){final cs=Theme.of(context).colorScheme;final titles=['مقدمة المستوى وأهدافه','الحروف الألمانية وطريقة لفظها','الأصوات المركبة والنطق الصحيح','التحيات والتعارف','تقديم النفس والاسم','السؤال عن البلد واللغة','الأرقام من 0 إلى 20','العمر وتاريخ الميلاد','أيام الأسبوع','الأشهر والفصول','الساعة والوقت','أفراد العائلة','الحالة الاجتماعية','المهن والوظائف','الأماكن داخل المدينة','السؤال عن الاتجاهات','وسائل النقل','الطعام والشراب','في المطعم والمقهى','التسوق والأسعار','الألوان والصفات','أدوات التعريف der die das','الضمائر الشخصية','الفعل sein','الفعل haben','تصريف الأفعال المنتظمة','ترتيب الجملة الألمانية','أدوات الاستفهام','النفي nicht و kein','حروف الجر الأساسية','حالة Akkusativ','حالة Dativ تمهيدياً','الأفعال المنفصلة','كتابة رسالة قصيرة','قراءة نص بسيط','محادثة يومية','مراجعة شاملة وتمارين','اختبار نهاية المستوى'];
+ return Scaffold(appBar:AppBar(title:Text('محاضرات '+teacher)),body:ListView(padding:const EdgeInsets.all(18),children:[Container(padding:const EdgeInsets.all(18),decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF102D4C),Color(0xFF1B7890)]),borderRadius:BorderRadius.all(Radius.circular(22))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(teacher,style:const TextStyle(color:Colors.white,fontSize:21,fontWeight:FontWeight.w900)),const SizedBox(height:6),Text('المستوى '+level,style:const TextStyle(color:Color(0xFFDCEEF7))),const SizedBox(height:10),Text(count.toString()+' محاضرة',style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w800))])),const SizedBox(height:18),_Heading(title:'قائمة المحاضرات',sub:'38 محاضرة مرتبة بالتسلسل'),const SizedBox(height:10),
+ ...List.generate(count,(i)=>Padding(padding:const EdgeInsets.only(bottom:9),child:Material(color:cs.surface,borderRadius:BorderRadius.circular(16),child:InkWell(onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LessonPage(title:titles[i],level:level))),child:Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(borderRadius:BorderRadius.circular(16),border:Border.all(color:cs.outlineVariant)),child:Row(children:[Container(width:39,height:39,alignment:Alignment.center,decoration:BoxDecoration(color:blue.withOpacity(.11),borderRadius:BorderRadius.circular(12)),child:Text((i+1).toString(),style:const TextStyle(color:blue,fontWeight:FontWeight.w900))),const SizedBox(width:11),Expanded(child:Text(titles[i],style:TextStyle(color:cs.onSurface,fontWeight:FontWeight.w800,fontSize:13))),const Icon(Icons.play_circle_outline,color:blue)]))))),
+ ]));}
 }
 class LessonPage extends StatelessWidget {
   final String title, level;
