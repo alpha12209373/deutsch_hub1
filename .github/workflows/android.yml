@@ -13,6 +13,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+      # Keep the Android debug signing certificate stable between CI builds.
+      # Google Sign-In requires the Firebase Android OAuth SHA-1 to match this key.
+      - name: Restore stable Android signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: deutsch-ausbildung-android-debug-keystore-v1
       - name: Generate Android platform
         run: flutter create --platforms=android --org com.deutschakademie --project-name app .
       - name: Set fresh Android application ID
