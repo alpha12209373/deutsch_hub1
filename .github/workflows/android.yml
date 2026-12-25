@@ -172,6 +172,22 @@ jobs:
           s = p.read_text().replace('android:label="app"', 'android:label="Deutsch &amp; Ausbildung"')
           p.write_text(s)
           PY
+
+      - name: Download and bundle real German city photographs
+        run: |
+          mkdir -p assets/cities
+          curl -fL --retry 4 --retry-delay 2 -A "DeutschAusbildungApp/1.0" "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Berlin_-_Brandenburger_Tor.jpg/960px-Berlin_-_Brandenburger_Tor.jpg" -o assets/cities/berlin.jpg
+          curl -fL --retry 4 --retry-delay 2 -A "DeutschAusbildungApp/1.0" "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Hamburg_-_Elbphilharmonie.jpg/960px-Hamburg_-_Elbphilharmonie.jpg" -o assets/cities/hamburg.jpg
+          curl -fL --retry 4 --retry-delay 2 -A "DeutschAusbildungApp/1.0" "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/K%C3%B6lner_Dom_vom_Rhein_aus_gesehen.jpg/960px-K%C3%B6lner_Dom_vom_Rhein_aus_gesehen.jpg" -o assets/cities/cologne.jpg
+          curl -fL --retry 4 --retry-delay 2 -A "DeutschAusbildungApp/1.0" "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/New_Town_Hall_Munich_Germany.jpg/960px-New_Town_Hall_Munich_Germany.jpg" -o assets/cities/munich.jpg
+          file assets/cities/*.jpg
+          test "$(find assets/cities -name '*.jpg' -size +10k | wc -l)" -eq 4
+          cat > assets/cities/credits.txt <<'EOF'
+          Berlin: Fred Romero, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Berlin_-_Brandenburger_Tor.jpg
+          Hamburg: Fred Romero, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Hamburg_-_Elbphilharmonie.jpg
+          Cologne: TeKappa, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:K%C3%B6lner_Dom_vom_Rhein_aus_gesehen.jpg
+          Munich: Tspec7, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:New_Town_Hall_Munich_Germany.jpg
+          EOF
       - name: Install packages
         run: flutter pub get
       - name: Remove generated template test
