@@ -98,36 +98,42 @@ class NewsPage extends StatelessWidget {
     const SizedBox(height: 20),
     Container(padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF1C4262), Color(0xFF347FC0)]), borderRadius: BorderRadius.circular(25)), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Deutsch & Ausbildung', style: TextStyle(color: Colors.white70)), SizedBox(height: 9), Text('خطوتك الأولى نحو الألمانية ومستقبلك المهني', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, height: 1.4)), SizedBox(height: 13), Text('تعلّم • تطوّر • انطلق ✨', style: TextStyle(color: Colors.white70))])),
     const SizedBox(height: 23),
-    const _Heading(title: 'أخبار الطلاب', sub: 'مساحتك للكلام الحلو والتحفيز ✨'),
-    const SizedBox(height: 12),
     Container(
-      padding: const EdgeInsets.all(19),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF173B59), Color(0xFF286D91), Color(0xFF397FC0)]),
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: blue.withOpacity(.18), blurRadius: 22, offset: const Offset(0, 10))],
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(25),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.7)),
+        boxShadow: [BoxShadow(color: navy.withOpacity(.06), blurRadius: 22, offset: const Offset(0, 9))],
       ),
-      child: Stack(children: [
-        Positioned(left: 0, top: 0, child: Icon(Icons.auto_awesome_rounded, color: Colors.white.withOpacity(.22), size: 35)),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Container(width: 38, height: 38, decoration: BoxDecoration(color: Colors.white.withOpacity(.15), borderRadius: BorderRadius.circular(13)), child: const Icon(Icons.favorite_rounded, color: Color(0xFFFFD58A), size: 21)),
-            const SizedBox(width: 10),
-            const Text('كلمة إلك اليوم', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 12)),
-          ]),
-          const SizedBox(height: 15),
-          const Text('لا تستصغر أي خطوة تسويها اليوم…', style: TextStyle(color: Colors.white, fontSize: 19, height: 1.5, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 7),
-          Text('حتى لو تتعلم كلمة وحدة بالألماني، أو تقرأ معلومة جديدة عن التدريب المهني؛ إنت ديبني مستقبلك شويّة شويّة. استمر، ترى تعبك ما يضيع 💙', style: TextStyle(color: Colors.white.withOpacity(.86), fontSize: 13, height: 1.8)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: 43, height: 43, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF347FC0), Color(0xFF54B8C5)]), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.auto_awesome_rounded, color: Colors.white)),
+          const SizedBox(width: 11),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('مساحة إلك', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w700)),
+            Text('أخبار الطلاب', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 19, fontWeight: FontWeight.w900)),
+          ])),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: cyan.withOpacity(.12), borderRadius: BorderRadius.circular(20)), child: const Text('طاقة إيجابية ✨', style: TextStyle(color: cyan, fontSize: 10, fontWeight: FontWeight.w800))),
+        ]),
+        const SizedBox(height: 16),
+        Container(width: double.infinity, padding: const EdgeInsets.all(17), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF173B59), Color(0xFF286D91), Color(0xFF397FC0)]), borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('كلمة إلك اليوم 💙', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 9),
+          const Text('لا تنتظر تصير جاهز 100%… ابدأ من هسه!', style: TextStyle(color: Colors.white, fontSize: 19, height: 1.45, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          Text('كلمة ألمانية جديدة، درس صغير، أو معلومة عن Ausbildung… كل خطوة تسويها اليوم تقرّبك من الشي اللي تطمحله. لا تقارن نفسك بغيرك، قارن نفسك بأمس.', style: TextStyle(color: Colors.white.withOpacity(.88), fontSize: 12, height: 1.8)),
+          const SizedBox(height: 12),
+          Row(children: [const Icon(Icons.favorite_rounded, color: Color(0xFFFFD58A), size: 16), const SizedBox(width: 6), const Text('شد حيلك، إنت كدّها!', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12))]),
+        ])),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: _MotivationMini(icon: Icons.menu_book_rounded, color: blue, title: 'خطوة كل يوم', message: 'حتى القليل إذا تداوم عليه يصنع فرق كبير.')),
+          const SizedBox(width: 10),
+          Expanded(child: _MotivationMini(icon: Icons.rocket_launch_rounded, color: mint, title: 'لا توقف', message: 'تعب اليوم هو فخر باچر، كمّل طريقك.')),
         ]),
       ]),
     ),
-    const SizedBox(height: 11),
-    Row(children: [
-      Expanded(child: _MotivationMini(icon: Icons.school_rounded, color: cyan, title: 'شد حيلك بالدراسة', message: 'مو لازم تكون سريع، المهم لا توقف.')),
-      const SizedBox(width: 10),
-      Expanded(child: _MotivationMini(icon: Icons.rocket_launch_rounded, color: mint, title: 'مستقبلك يستاهل', message: 'كل يوم تتقدم بيه هو فوز إلك.')),
-    ]),
     const SizedBox(height: 20), const _Heading(title: 'أقسام التطبيق', sub: 'كلشي تحتاجه بمكان واحد'), const SizedBox(height: 12),
     const Row(children: [Expanded(child: _Quick(icon: Icons.translate, title: 'تعلّم اللغة', sub: 'دروس وتمارين', color: cyan)), SizedBox(width: 10), Expanded(child: _Quick(icon: Icons.work_outline, title: 'التدريب المهني', sub: 'تخصصات وفرص', color: mint))]),
   ]);
