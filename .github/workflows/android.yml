@@ -27,9 +27,44 @@ jobs:
               raise SystemExit(f"Expected one applicationId assignment, found {len(matches)}")
           i = matches[0]
           indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
-          lines[i] = indent + 'applicationId = "com.deutschakademie.learn2026"'
+          lines[i] = indent + 'applicationId = "com.deutschakademie.app"'
           p.write_text("\n".join(lines) + "\n")
-          print("Application ID set to com.deutschakademie.learn2026")
+          print("Application ID set to com.deutschakademie.app")
+          PY
+      - name: Configure Firebase Android plugin
+        run: |
+          mkdir -p android/app
+          cat > android/app/google-services.json <<'JSON'
+          {
+            "project_info": {
+              "project_number": "1094083482631",
+              "project_id": "learnigerman",
+              "storage_bucket": "learnigerman.firebasestorage.app"
+            },
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id": "1:1094083482631:android:ea815d8b0497aadb9106a2",
+                "android_client_info": {"package_name": "com.deutschakademie.app"}
+              },
+              "oauth_client": [
+                {"client_id": "1094083482631-fr425qu3h6c0iqda09n03t8cvpd692hh.apps.googleusercontent.com", "client_type": 1, "android_info": {"package_name": "com.deutschakademie.app", "certificate_hash": "f634798b130833e9d3e14d4a75a4e030f70ea47b"}},
+                {"client_id": "1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com", "client_type": 3}
+              ],
+              "api_key": [{"current_key": "AIzaSyDun8E3GQrhVNFVXISvZ3vJxHqdNoQgrgY"}],
+              "services": {"appinvite_service": {"other_platform_oauth_client": [{"client_id": "1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com", "client_type": 3}]}}
+            }],
+            "configuration_version": "1"
+          }
+          JSON
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/settings.gradle.kts")
+          s = p.read_text()
+          s = s.replace('id("org.jetbrains.kotlin.android") version', 'id("com.google.gms.google-services") version "4.4.2" apply false\\nid("org.jetbrains.kotlin.android") version')
+          p.write_text(s)
+          p = Path("android/app/build.gradle.kts")
+          s = p.read_text().replace('id("dev.flutter.flutter-gradle-plugin")', 'id("dev.flutter.flutter-gradle-plugin")\\n    id("com.google.gms.google-services")')
+          p.write_text(s)
           PY
       - name: Configure APK release signing
         run: |
