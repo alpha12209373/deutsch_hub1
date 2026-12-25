@@ -57,7 +57,7 @@ jobs:
                 "android_client_info": {"package_name": "com.deutschakademie.app"}
               },
               "oauth_client": [
-                {"client_id": "1094083482631-fr425qu3h6c0iqda09n03t8cvpd692hh.apps.googleusercontent.com", "client_type": 1, "android_info": {"package_name": "com.deutschakademie.app", "certificate_hash": "f634798b130833e9d3e14d4a75a4e030f70ea47b"}},
+                {"client_id": "1094083482631-1t0pq7s5jrocu9qv01gb3jg7mlcgq3h2.apps.googleusercontent.com", "client_type": 1, "android_info": {"package_name": "com.deutschakademie.app", "certificate_hash": "514076b016e35edb1d174795c643016f5f6e420a"}},
                 {"client_id": "1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com", "client_type": 3}
               ],
               "api_key": [{"current_key": "AIzaSyDun8E3GQrhVNFVXISvZ3vJxHqdNoQgrgY"}],
@@ -117,20 +117,18 @@ jobs:
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="108dp" android:height="108dp"
               android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#0876D8" android:pathData="M9,69 C20,91 39,98 57,93 C78,88 94,72 99,54 C91,73 75,81 57,82 C39,83 24,76 16,61 Z"/>
-              <path android:fillColor="#18B7B1" android:pathData="M15,75 C28,94 54,99 75,88 C87,82 96,70 100,57 C92,75 78,84 62,86 C43,89 27,82 15,68 Z"/>
-              <path android:fillColor="#102B55" android:pathData="M19,49 L51,36 L87,48 L54,61 Z"/>
-              <path android:fillColor="#0A1D3D" android:pathData="M51,61 L87,48 L87,54 L54,68 L19,55 L19,49 Z"/>
-              <path android:fillColor="#FFFFFF" android:pathData="M17,57 C29,54 42,57 53,65 C65,56 78,54 91,57 L91,82 C77,78 64,81 53,91 C42,81 29,78 17,82 Z"/>
-              <path android:fillColor="#DDEBFA" android:pathData="M53,65 L53,91 C42,81 29,78 17,82 L17,57 C29,54 42,57 53,65 Z"/>
-              <path android:fillColor="#FFFFFF" android:pathData="M53,65 C64,57 78,54 91,57 L91,82 C77,78 64,81 53,91 Z"/>
-              <path android:fillColor="#0B2D5B" android:pathData="M53,66 L53,88 L51,86 L51,65 Z"/>
-              <path android:fillColor="#0B2D5B" android:pathData="M30,67 L45,71 L45,74 L30,70 Z M62,71 L79,66 L79,69 L62,74 Z"/>
-              <path android:fillColor="#0B2D5B" android:pathData="M13,33 L52,20 L94,33 L54,47 Z"/>
-              <path android:fillColor="#123E7A" android:pathData="M13,33 L54,47 L94,33 L54,53 Z"/>
-              <path android:fillColor="#E8A93B" android:pathData="M52,24 L55,25 L54,47 L51,47 Z M50,45 C45,47 46,54 53,56 C60,54 60,47 55,45 Z"/>
-              <path android:fillColor="#0876D8" android:pathData="M72,14 C82,10 91,14 94,21 C97,29 91,36 83,36 L78,42 L78,34 C69,31 66,20 72,14 Z"/>
-              <path android:fillColor="#FFFFFF" android:pathData="M76,21 L89,21 L89,24 L76,24 Z M76,27 L86,27 L86,30 L76,30 Z"/>
+              <path android:fillColor="#102B55" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#126FC4" android:pathData="M7,74 C22,95 43,101 64,94 C83,88 98,72 102,54 C92,77 74,88 55,88 C35,88 19,79 10,62 Z"/>
+              <path android:fillColor="#18B7B1" android:pathData="M9,82 C27,100 54,102 76,90 C90,82 99,68 102,55 C92,77 76,88 57,91 C38,94 20,86 9,74 Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M15,55 C29,50 42,54 54,64 C66,54 80,50 94,55 L94,82 C78,77 65,81 54,91 C42,81 29,77 15,82 Z"/>
+              <path android:fillColor="#DCEBFA" android:pathData="M15,55 C29,50 42,54 54,64 L54,91 C42,81 29,77 15,82 Z"/>
+              <path android:fillColor="#0D2B55" android:pathData="M53,64 L55,64 L55,90 L53,90 Z"/>
+              <path android:fillColor="#0D2B55" android:pathData="M25,65 L44,70 L44,73 L25,68 Z M64,70 L84,64 L84,67 L64,73 Z"/>
+              <path android:fillColor="#061B38" android:pathData="M11,35 L53,20 L97,35 L55,51 Z"/>
+              <path android:fillColor="#17477D" android:pathData="M11,35 L55,51 L97,35 L55,57 Z"/>
+              <path android:fillColor="#F2B84B" android:pathData="M53,25 L56,26 L55,49 L52,49 Z M51,47 C45,49 46,56 54,58 C62,56 62,49 56,47 Z"/>
+              <path android:fillColor="#0876D8" android:pathData="M72,13 C82,9 93,14 95,23 C97,32 89,39 80,38 L75,44 L75,36 C67,32 65,19 72,13 Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M74,21 L88,21 L88,24 L74,24 Z M74,28 L84,28 L84,31 L74,31 Z"/>
           </vector>
           EOF
           cat > android/app/src/main/res/mipmap-anydpi/ic_launcher.xml <<'EOF'
