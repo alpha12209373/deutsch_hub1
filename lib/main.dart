@@ -87,9 +87,9 @@ class LoginPage extends StatelessWidget {
                ]),
              ),
              const SizedBox(height: 19),
-             const Text('مستقبلك يبدأ\\nبخطوة ألمانية.', style: TextStyle(color: Colors.white, fontSize: 37, height: 1.22, fontWeight: FontWeight.w900, letterSpacing: -.6)),
+             const Text('مستقبلك يبدأ\nبخطوة ألمانية.', style: TextStyle(color: Colors.white, fontSize: 37, height: 1.22, fontWeight: FontWeight.w900, letterSpacing: -.6)),
              const SizedBox(height: 13),
-             const Text('تعلّم اللغة من الصفر، اكتشف المدن الألمانية،\\nواستعد لطريقك المهني بثقة.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 14, height: 1.85)),
+             const Text('تعلّم اللغة من الصفر، اكتشف المدن الألمانية،\nواستعد لطريقك المهني بثقة.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 14, height: 1.85)),
              const SizedBox(height: 27),
              Wrap(spacing: 8, runSpacing: 8, children: [
                _loginPill(Icons.translate_rounded, 'A1 — B2'),
@@ -248,10 +248,10 @@ class _CityCarouselState extends State<CityCarousel> {
   Timer? timer;
   int current = 0;
   final cities = const [
-    {'name':'برلين','latin':'BERLIN','tag':'قلب ألمانيا النابض','fact':'بوابة براندنبورغ ومعالم تاريخية وثقافية مميزة.','image':'assets/cities/berlin.jpg'},
-    {'name':'هامبورغ','latin':'HAMBURG','tag':'مدينة الميناء الجميلة','fact':'مدينة بحرية تشتهر بالميناء وقاعة إلبفيلهارموني الموسيقية.','image':'assets/cities/hamburg.jpg'},
-    {'name':'كولن','latin':'COLOGNE','tag':'سحر الراين والكاتدرائية','fact':'كاتدرائية كولن الشهيرة وإطلالات نهر الراين.','image':'assets/cities/cologne.jpg'},
-    {'name':'ميونخ','latin':'MUNICH','tag':'أناقة بافاريا','fact':'ساحة مارين بلاتس ومبانيها التاريخية وأجواؤها البافارية.','image':'assets/cities/munich.jpg'},
+    {'name':'برلين','latin':'BERLIN','tag':'قلب ألمانيا النابض','fact':'بوابة براندنبورغ ومعالم تاريخية وثقافية مميزة.','credit':'Fred Romero • CC BY 2.0','image':'assets/cities/berlin.jpg'},
+    {'name':'هامبورغ','latin':'HAMBURG','tag':'مدينة الميناء الجميلة','fact':'مدينة بحرية تشتهر بالميناء وقاعة إلبفيلهارموني الموسيقية.','credit':'Fred Romero • CC BY 2.0','image':'assets/cities/hamburg.jpg'},
+    {'name':'كولن','latin':'COLOGNE','tag':'سحر الراين والكاتدرائية','fact':'كاتدرائية كولن الشهيرة وإطلالات نهر الراين.','credit':'TeKappa • CC BY-SA 4.0','image':'assets/cities/cologne.jpg'},
+    {'name':'ميونخ','latin':'MUNICH','tag':'أناقة بافاريا','fact':'ساحة مارين بلاتس ومبانيها التاريخية وأجواؤها البافارية.','credit':'Tspec7 • CC BY-SA 3.0','image':'assets/cities/munich.jpg'},
   ];
   @override void initState() {
     super.initState();
@@ -291,6 +291,7 @@ class CityDetailPage extends StatelessWidget {
     const SizedBox(height:18),Text(city['name']!,style:TextStyle(color:Theme.of(context).colorScheme.onSurface,fontSize:27,fontWeight:FontWeight.w900)),
     const SizedBox(height:7),Text(city['tag']!,style:TextStyle(color:blue,fontWeight:FontWeight.w800)),
     const SizedBox(height:14),Text(city['fact']!,style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontSize:15,height:1.8)),
+    const SizedBox(height:8),Text('الصورة: '+(city['credit'] ?? 'Wikimedia Commons'),style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontSize:10)),
     const SizedBox(height:18),Container(padding:const EdgeInsets.all(16),decoration:BoxDecoration(color:Theme.of(context).colorScheme.surface,borderRadius:BorderRadius.circular(18),border:Border.all(color:Theme.of(context).colorScheme.outlineVariant)),child:const Text('تعلّم اسم المدينة بالألمانية، وحاول تستخدمها بجملة قصيرة. كل كلمة جديدة تقرّبك من فهم الحياة بألمانيا! ✨',style:TextStyle(height:1.8)))
   ]));
 }
