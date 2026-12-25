@@ -5,6 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: deutsch-ausbildung-android-release
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest
