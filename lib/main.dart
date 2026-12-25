@@ -54,12 +54,6 @@ class _GoogleMark extends StatelessWidget {
   @override Widget build(BuildContext context)=>Container(width:30,height:30,alignment:Alignment.center,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(8)),child:ShaderMask(shaderCallback:(bounds)=>LinearGradient(colors:[Color(0xFF4285F4),Color(0xFF34A853),Color(0xFFFBBC05),Color(0xFFEA4335),Color(0xFF4285F4)],stops:[0,.28,.52,.76,1]).createShader(bounds),child:Text('G',style:TextStyle(color:Colors.white,fontSize:23,fontWeight:FontWeight.w900))));
 }
 
-class _Feature extends StatelessWidget {
-  final IconData icon; final Color color; final String title, subtitle;
-  _Feature({required this.icon, required this.color, required this.title, required this.subtitle});
-  @override Widget build(BuildContext context) => Row(children: [Container(width: 48, height: 48, decoration: BoxDecoration(color: color.withOpacity(.10), borderRadius: BorderRadius.circular(15)), child: Icon(icon, color: color)), SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: TextStyle(color: navy, fontWeight: FontWeight.w800)), SizedBox(height: 3), Text(subtitle, style: TextStyle(color: Color(0xFF8190A0), fontSize: 12))]))]);
-}
-
 class AppShell extends StatefulWidget {
   final SharedPreferences prefs;
   AppShell({super.key, required this.prefs});
