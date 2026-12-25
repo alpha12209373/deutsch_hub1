@@ -173,12 +173,27 @@ class LanguagePage extends StatelessWidget {
  ]);}
 }
 class LevelPage extends StatelessWidget {
- final String level,title;LevelPage({super.key,required this.level,required this.title});
- @override Widget build(BuildContext context){final cs=Theme.of(context).colorScheme;final names=[['ضياء العبدالله','38','شرح متسلسل مع أمثلة وتطبيقات.',Icons.school,blue,true],['مدرّس القواعد','قريباً','قواعد اللغة بطريقة مبسطة.',Icons.auto_stories,cyan,false],['مدرّس المحادثة','قريباً','تدريب النطق والمواقف اليومية.',Icons.record_voice_over,mint,false],['مدرّس الاستماع','قريباً','تقوية فهم الكلام الألماني.',Icons.headphones,const Color(0xFF9B86CF),false],['مدرّس المفردات','قريباً','كلمات وتعبيرات كل يوم.',Icons.translate,const Color(0xFFD99A56),false]];
- return Scaffold(appBar:AppBar(title:Text('مدرّسو مستوى '+level)),body:ListView(padding:const EdgeInsets.all(18),children:[Container(padding:const EdgeInsets.all(18),decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF102D4C),Color(0xFF1B7890)]),borderRadius:BorderRadius.all(Radius.circular(22))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('المستوى '+level,style:const TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.w900)),const SizedBox(height:6),Text(title+' • اختار المدرّس اللي ترتاح وياه',style:const TextStyle(color:Color(0xFFDCEEF7)))])),const SizedBox(height:20),_Heading(title:'اختار مدرّسك',sub:'اختار أسلوب الشرح المناسب إلك'),const SizedBox(height:12),
- ...names.map((t){final color=t[4] as Color;final active=t[5] as bool;return Padding(padding:const EdgeInsets.only(bottom:10),child:Material(color:cs.surface,borderRadius:BorderRadius.circular(19),child:InkWell(onTap:active?()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>TeacherLecturesPage(level:level,teacher:t[0] as String,count:38))):null,child:Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(borderRadius:BorderRadius.circular(19),border:Border.all(color:cs.outlineVariant)),child:Row(children:[Container(width:50,height:50,decoration:BoxDecoration(color:color.withOpacity(.12),borderRadius:BorderRadius.circular(15)),child:Icon(t[3] as IconData,color:color)),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(t[0] as String,style:TextStyle(color:cs.onSurface,fontWeight:FontWeight.w900)),const SizedBox(height:4),Text(t[2] as String,style:TextStyle(color:cs.onSurfaceVariant,fontSize:11)),const SizedBox(height:6),Text(active?'38 محاضرة متاحة':'المحتوى قريباً',style:TextStyle(color:active?mint:cs.onSurfaceVariant,fontSize:11,fontWeight:FontWeight.w800))])),Icon(active?Icons.chevron_left:Icons.lock_clock,color:active?blue:cs.onSurfaceVariant)])))));}),
+ final String level,title;
+ LevelPage({super.key,required this.level,required this.title});
+ @override Widget build(BuildContext context){
+ final cs=Theme.of(context).colorScheme;
+ final names=[['ضياء العبدالله','38 محاضرة','شرح متسلسل مع أمثلة وتطبيقات.',Icons.school,blue,true],['مدرّس القواعد','قريباً','قواعد اللغة بطريقة مبسطة.',Icons.auto_stories,cyan,false],['مدرّس المحادثة','قريباً','تدريب النطق والمواقف اليومية.',Icons.record_voice_over,mint,false],['مدرّس الاستماع','قريباً','تقوية فهم الكلام الألماني.',Icons.headphones,const Color(0xFF9B86CF),false],['مدرّس المفردات','قريباً','كلمات وتعبيرات كل يوم.',Icons.translate,const Color(0xFFD99A56),false]];
+ return Scaffold(appBar:AppBar(title:Text('مدرّسو مستوى '+level)),body:ListView(padding:const EdgeInsets.all(18),children:[
+ Container(padding:const EdgeInsets.all(18),decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF102D4C),Color(0xFF1B7890)]),borderRadius:BorderRadius.all(Radius.circular(22))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('المستوى '+level,style:const TextStyle(color:Colors.white,fontSize:25,fontWeight:FontWeight.w900)),const SizedBox(height:6),Text(title+' • اختار المدرّس اللي ترتاح وياه',style:const TextStyle(color:Color(0xFFDCEEF7)))])),
+ const SizedBox(height:20),_Heading(title:'اختار مدرّسك',sub:'اختار أسلوب الشرح المناسب إلك'),const SizedBox(height:12),
+ ...names.map((t){
+ final color=t[4] as Color;final active=t[5] as bool;
+ return Padding(padding:const EdgeInsets.only(bottom:10),child:Card(color:cs.surface,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18),side:BorderSide(color:cs.outlineVariant)),child:ListTile(
+ leading:CircleAvatar(backgroundColor:color.withOpacity(.13),child:Icon(t[3] as IconData,color:color)),
+ title:Text(t[0] as String,style:TextStyle(color:cs.onSurface,fontWeight:FontWeight.w900)),
+ subtitle:Text((t[2] as String)+'\n'+(t[1] as String),style:TextStyle(color:cs.onSurfaceVariant,height:1.5)),
+ isThreeLine:true,trailing:Icon(active?Icons.chevron_left:Icons.lock_clock,color:active?blue:cs.onSurfaceVariant),
+ onTap:active?()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>TeacherLecturesPage(level:level,teacher:t[0] as String,count:38))):null
+ )));
+ }),
  Text('حالياً محاضرات ضياء العبدالله هي المتاحة، وباقي مسارات المدرّسين نضيف محتواها بالتدريج.',style:TextStyle(color:cs.onSurfaceVariant,fontSize:11,height:1.6))
- ]));}
+ ]));
+ }
 }
 class TeacherLecturesPage extends StatelessWidget {
  final String level,teacher;final int count;TeacherLecturesPage({super.key,required this.level,required this.teacher,required this.count});
