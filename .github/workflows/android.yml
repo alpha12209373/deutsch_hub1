@@ -110,7 +110,7 @@ jobs:
               }
           }
           EOF
-      - name: Create clean white Deutsch & Ausbildung launcher icons
+      - name: Create elegant Germany-study launcher icon
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
@@ -118,17 +118,24 @@ jobs:
           cat > assets/app_icon.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
             <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
-            <rect x="12" y="12" width="488" height="488" rx="102" fill="none" stroke="#E8EDF3" stroke-width="8"/>
-            <path d="M256 135 L390 185 L390 204 L256 254 L122 204 L122 185Z" fill="#183B63"/>
-            <path d="M167 218 L167 285 Q256 327 345 285 L345 218 L256 260Z" fill="#245B91"/>
-            <path d="M190 283 L190 326 Q256 354 322 326 L322 283" fill="none" stroke="#183B63" stroke-width="12" stroke-linecap="round"/>
-            <path d="M390 197 L390 290" stroke="#183B63" stroke-width="10" stroke-linecap="round"/>
-            <circle cx="390" cy="302" r="13" fill="#D7A84B"/>
-            <path d="M112 362 Q180 330 256 365 Q332 330 400 362 L400 415 Q330 385 256 420 Q182 385 112 415Z" fill="#FFFFFF" stroke="#183B63" stroke-width="13" stroke-linejoin="round"/>
-            <path d="M256 365 L256 419" stroke="#183B63" stroke-width="9"/>
-            <path d="M139 371 Q191 354 229 374 M139 391 Q191 374 229 394 M283 374 Q321 354 373 371 M283 394 Q321 374 373 391" fill="none" stroke="#B8C7D8" stroke-width="7" stroke-linecap="round"/>
-            <path d="M256 96 L256 116" stroke="#D7A84B" stroke-width="9" stroke-linecap="round"/>
-            <circle cx="256" cy="79" r="9" fill="#D7A84B"/>
+            <rect x="13" y="13" width="486" height="486" rx="100" fill="none" stroke="#E9EDF2" stroke-width="7"/>
+            <circle cx="256" cy="248" r="166" fill="#F8FAFC"/>
+            <circle cx="256" cy="248" r="145" fill="none" stroke="#E5EAF0" stroke-width="3"/>
+            <path d="M158 271 L354 271 L344 291 L168 291Z" fill="#172D46"/>
+            <path d="M176 207 L336 207 L336 223 L176 223Z" fill="#172D46"/>
+            <path d="M150 204 L256 164 L362 204Z" fill="#172D46"/>
+            <path d="M184 224 L199 224 L199 270 L184 270Z M218 224 L233 224 L233 270 L218 270Z M251 224 L266 224 L266 270 L251 270Z M284 224 L299 224 L299 270 L284 270Z M317 224 L332 224 L332 270 L317 270Z" fill="#172D46"/>
+            <path d="M163 292 L349 292 L349 303 L163 303Z" fill="#172D46"/>
+            <path d="M256 127 L256 151" stroke="#D6A33D" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="256" cy="113" r="9" fill="#D6A33D"/>
+            <path d="M114 350 C145 326 176 322 207 335" fill="none" stroke="#D6A33D" stroke-width="10" stroke-linecap="round"/>
+            <path d="M193 317 L216 339 L189 350" fill="none" stroke="#D6A33D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M114 365 C150 394 194 409 256 409 C318 409 362 394 398 365" fill="none" stroke="#DDE4EC" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="398" cy="365" r="12" fill="#D62932"/>
+            <path d="M398 365 L398 388" stroke="#D62932" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="398" cy="365" r="4" fill="#FFFFFF"/>
+            <path d="M372 142 L390 132 L408 142 L390 152Z" fill="#D62932"/>
+            <path d="M390 152 L390 170" stroke="#D6A33D" stroke-width="6" stroke-linecap="round"/>
           </svg>
           SVG
           magick -background none assets/app_icon.svg -resize 512x512 assets/app_icon.png
