@@ -89,7 +89,7 @@ class _LoginPageState extends State<LoginPage> {
        const Text('أهلاً بيك من جديد 👋', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.3, fontWeight: FontWeight.w900)),
        const SizedBox(height: 10),
        const Text('سجّل دخولك بحساب Google حتى تكمّل تعلّمك وتحفظ تقدّمك ودروسك.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 13, height: 1.8)),
-       const SizedBox(height: 30),
+       const SizedBox(height: 52),
        ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: Container(
          padding: const EdgeInsets.all(22),
          decoration: BoxDecoration(color: const Color(0xFF10283B).withOpacity(.88), borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withOpacity(.18)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.22), blurRadius: 32, offset: const Offset(0, 15))]),
