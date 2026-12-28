@@ -25,119 +25,133 @@ class DeutschApp extends StatelessWidget {
   @override Widget build(BuildContext context) => ValueListenableBuilder<bool>(valueListenable: darkMode, builder: (context, dark, _) => MaterialApp(debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung', themeMode: dark ? ThemeMode.dark : ThemeMode.light, theme: ThemeData(useMaterial3: true, scaffoldBackgroundColor: Colors.white, colorScheme: ColorScheme.fromSeed(seedColor: blue), fontFamily: 'Arial', appBarTheme: AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: navy, elevation: 0)), darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorScheme: ColorScheme.fromSeed(seedColor: blue, brightness: Brightness.dark), fontFamily: 'Arial'), home: Directionality(textDirection: TextDirection.rtl, child: FirebaseAuth.instance.currentUser != null ? AppShell(prefs: prefs) : LoginPage(prefs: prefs))));
 }
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
  final SharedPreferences prefs;
- LoginPage({super.key, required this.prefs});
+ const LoginPage({super.key, required this.prefs});
+ @override State<LoginPage> createState() => _LoginPageState();
+}
 
- Future<void> _googleLogin(BuildContext context) async {
+class _LoginPageState extends State<LoginPage> {
+ final _email = TextEditingController();
+ final _password = TextEditingController();
+ bool _busy = false;
+ bool _hidePassword = true;
+ bool _createAccount = false;
+
+ @override void dispose() { _email.dispose(); _password.dispose(); super.dispose(); }
+
+ Future<void> _submit() async {
+   final email = _email.text.trim();
+   final password = _password.text;
+   if (email.isEmpty || !email.contains('@')) {
+     _message('اكتب بريد إلكتروني صحيح.');
+     return;
+   }
+   if (password.length < 6) {
+     _message('كلمة المرور لازم تكون 6 أحرف أو أكثر.');
+     return;
+   }
+   setState(() => _busy = true);
    try {
-     final account = await GoogleSignIn(scopes: ['email'], serverClientId: '1094083482631-m9mfes06thrn1iloin6njibfu1ject7m.apps.googleusercontent.com').signIn();
-     if (account == null) return;
-     final tokens = await account.authentication;
-     final credential = GoogleAuthProvider.credential(accessToken: tokens.accessToken, idToken: tokens.idToken);
-     final user = await FirebaseAuth.instance.signInWithCredential(credential);
-     await prefs.setString('student_name', user.user?.displayName ?? account.displayName ?? 'صديقنا');
-     if (!context.mounted) return;
-     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: prefs)));
+     UserCredential credential;
+     if (_createAccount) {
+       credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: email, password: password);
+     } else {
+       credential = await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
+     }
+     await widget.prefs.setString('student_name', credential.user?.displayName?.trim().isNotEmpty == true ? credential.user!.displayName! : email.split('@').first);
+     if (!mounted) return;
+     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: widget.prefs)));
+   } on FirebaseAuthException catch (e) {
+     final msg = switch (e.code) {
+       'user-not-found' => 'ماكو حساب بهذا البريد. تأكد من البريد أو أنشئ حساب جديد.',
+       'wrong-password' || 'invalid-credential' => 'البريد أو كلمة المرور غير صحيحة.',
+       'email-already-in-use' => 'هذا البريد مستخدم من قبل. جرّب تسجيل الدخول.',
+       'weak-password' => 'كلمة المرور ضعيفة. اختار كلمة أقوى.',
+       'invalid-email' => 'صيغة البريد الإلكتروني غير صحيحة.',
+       'too-many-requests' => 'محاولات هواية. انتظر شوية وجرب مرة ثانية.',
+       'operation-not-allowed' => 'تسجيل البريد وكلمة المرور مو مفعّل بفايربيس بعد.',
+       _ => 'تعذّر تسجيل الدخول: ${e.message ?? e.code}',
+     };
+     _message(msg);
    } catch (e) {
-     if (!context.mounted) return;
-     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذّر تسجيل الدخول: $e')));
+     _message('صار خطأ، حاول مرة ثانية.');
+   } finally {
+     if (mounted) setState(() => _busy = false);
    }
  }
 
- @override
- Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-   valueListenable: darkMode,
-   builder: (context, dark, _) {
-     return Scaffold(
-       backgroundColor: const Color(0xFF071321),
-       body: Stack(children: [
-         Positioned.fill(child: Image.asset('assets/cities/berlin.jpg', fit: BoxFit.cover)),
-         Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
-           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-             colors: [const Color(0xFF06101D).withOpacity(.55), const Color(0xFF06101D).withOpacity(.72), const Color(0xFF06101D).withOpacity(.98)],
-             stops: const [0, .43, 1]),
-         ))),
-         Positioned(top: -90, left: -80, child: _GlowOrb(color: const Color(0xFF42B9D0).withOpacity(.25), size: 250)),
-         SafeArea(child: ListView(
-           padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
-           children: [
-             Row(children: [
-               Container(width: 48, height: 48, decoration: BoxDecoration(
-                 color: Colors.white.withOpacity(.12), borderRadius: BorderRadius.circular(16),
-                 border: Border.all(color: Colors.white.withOpacity(.22))),
-                 child: const Icon(Icons.auto_stories_rounded, color: Colors.white, size: 27)),
-               const SizedBox(width: 11),
-               const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                 Text('DEUTSCH', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 2.2)),
-                 Text('& AUSBILDUNG', style: TextStyle(color: Color(0xFF9EDCE5), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2.1)),
-               ])),
-               Material(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14), child: IconButton(
-                 onPressed: () async { darkMode.value = !darkMode.value; await prefs.setBool('dark_mode', darkMode.value); },
-                 icon: Icon(dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: Colors.white))),
-             ]),
-             const SizedBox(height: 74),
-             Container(
-               padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-               decoration: BoxDecoration(color: const Color(0xFF65C5C4).withOpacity(.16), borderRadius: BorderRadius.circular(30),
-                 border: Border.all(color: const Color(0xFF8BE0DC).withOpacity(.35))),
-               child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                 Icon(Icons.public_rounded, color: Color(0xFF9CE7DF), size: 16), SizedBox(width: 7),
-                 Text('DEIN WEG BEGINNT HIER', style: TextStyle(color: Color(0xFFB8F0E8), fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-               ]),
-             ),
-             const SizedBox(height: 19),
-             const Text('مستقبلك يبدأ\nبخطوة ألمانية.', style: TextStyle(color: Colors.white, fontSize: 37, height: 1.22, fontWeight: FontWeight.w900, letterSpacing: -.6)),
-             const SizedBox(height: 13),
-             const Text('تعلّم اللغة من الصفر، اكتشف المدن الألمانية،\nواستعد لطريقك المهني بثقة.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 14, height: 1.85)),
-             const SizedBox(height: 27),
-             Wrap(spacing: 8, runSpacing: 8, children: [
-               _loginPill(Icons.translate_rounded, 'A1 — B2'),
-               _loginPill(Icons.school_rounded, 'Ausbildung'),
-               _loginPill(Icons.location_city_rounded, 'Deutschland'),
-             ]),
-             const SizedBox(height: 42),
-             ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(
-               filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-               child: Container(
-                 padding: const EdgeInsets.all(21),
-                 decoration: BoxDecoration(color: const Color(0xFF10283B).withOpacity(.84),
-                   borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withOpacity(.18)),
-                   boxShadow: [BoxShadow(color: Colors.black.withOpacity(.22), blurRadius: 32, offset: const Offset(0, 15))]),
-                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                   const Text('أهلاً بيك بطريقك الجديد', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
-                   const SizedBox(height: 6),
-                   const Text('سجّل دخولك واحفظ تقدّمك ودروسك بكل سهولة.', style: TextStyle(color: Color(0xFFB8C9D6), fontSize: 12, height: 1.6)),
-                   const SizedBox(height: 19),
-                   SizedBox(height: 58, width: double.infinity, child: FilledButton(
-                     onPressed: () => _googleLogin(context),
-                     style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF14283A),
-                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                       _GoogleMark(), const SizedBox(width: 12),
-                       const Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
-                     ]))),
-                   const SizedBox(height: 11),
-                   SizedBox(height: 50, width: double.infinity, child: OutlinedButton(
-                     onPressed: () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: prefs))),
-                     style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: Colors.white.withOpacity(.25)),
-                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
-                     child: const Text('استكشف التطبيق أولاً', style: TextStyle(fontWeight: FontWeight.w800)))),
-                 ]),
-               ),
-             )),
-             const SizedBox(height: 18),
-             const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-               Icon(Icons.lock_outline_rounded, color: Color(0xFF9DB2C2), size: 13), SizedBox(width: 6),
-               Text('تسجيل آمن • تقدّمك محفوظ • تعلّم على راحتك', style: TextStyle(color: Color(0xFF9DB2C2), fontSize: 10)),
-             ]),
-           ],
-         )),
+ Future<void> _resetPassword() async {
+   final email = _email.text.trim();
+   if (email.isEmpty || !email.contains('@')) { _message('اكتب بريدك الإلكتروني أولاً.'); return; }
+   try {
+     await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+     _message('دزّينا رابط تغيير كلمة المرور إلى بريدك.');
+   } on FirebaseAuthException catch (e) {
+     _message(e.code == 'user-not-found' ? 'ماكو حساب بهذا البريد.' : 'ما قدرنا نرسل رابط الاستعادة.');
+   }
+ }
+
+ void _message(String value) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
+
+ @override Widget build(BuildContext context) => Scaffold(
+   backgroundColor: const Color(0xFF071321),
+   body: Stack(children: [
+     Positioned.fill(child: Image.asset('assets/cities/berlin.jpg', fit: BoxFit.cover)),
+     Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF06101D).withOpacity(.58), const Color(0xFF06101D).withOpacity(.78), const Color(0xFF06101D).withOpacity(.99)], stops: const [0, .42, 1])))),
+     Positioned(top: -90, left: -80, child: _GlowOrb(color: const Color(0xFFB69A72).withOpacity(.22), size: 250)),
+     SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(22, 18, 22, 28), children: [
+       Row(children: [
+         ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset('assets/app_icon.png', width: 52, height: 52, fit: BoxFit.cover)),
+         const SizedBox(width: 12),
+         const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+           Text('DEUTSCH', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 2.2)),
+           Text('& AUSBILDUNG', style: TextStyle(color: Color(0xFFE2C48C), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2.1)),
+         ])),
+         Material(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14), child: IconButton(onPressed: () async { darkMode.value = !darkMode.value; await widget.prefs.setBool('dark_mode', darkMode.value); }, icon: Icon(darkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: Colors.white))),
        ]),
-     );
-   },
+       const SizedBox(height: 48),
+       const Text('أهلاً بيك من جديد 👋', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.3, fontWeight: FontWeight.w900)),
+       const SizedBox(height: 9),
+       const Text('سجّل دخولك حتى تكمّل تعلّمك وتحفظ تقدّمك ودروسك.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 13, height: 1.8)),
+       const SizedBox(height: 27),
+       ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: Container(
+         padding: const EdgeInsets.all(21),
+         decoration: BoxDecoration(color: const Color(0xFF10283B).withOpacity(.88), borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withOpacity(.18)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.22), blurRadius: 32, offset: const Offset(0, 15))]),
+         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+           Text(_createAccount ? 'إنشاء حساب جديد' : 'تسجيل الدخول', style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
+           const SizedBox(height: 6),
+           Text(_createAccount ? 'أنشئ حسابك وابدأ رحلتك ويانه.' : 'أدخل بريدك الإلكتروني وكلمة المرور.', style: const TextStyle(color: Color(0xFFB8C9D6), fontSize: 12)),
+           const SizedBox(height: 20),
+           const Text('البريد الإلكتروني', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+           const SizedBox(height: 8),
+           Directionality(textDirection: TextDirection.ltr, child: TextField(controller: _email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email], style: const TextStyle(color: Colors.white), decoration: _fieldDecoration('name@example.com', Icons.mail_outline_rounded))),
+           const SizedBox(height: 16),
+           const Text('كلمة المرور', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
+           const SizedBox(height: 8),
+           Directionality(textDirection: TextDirection.ltr, child: TextField(controller: _password, obscureText: _hidePassword, autofillHints: const [AutofillHints.password], onSubmitted: (_) => _busy ? null : _submit(), style: const TextStyle(color: Colors.white), decoration: _fieldDecoration('••••••••', Icons.lock_outline_rounded).copyWith(suffixIcon: IconButton(onPressed: () => setState(() => _hidePassword = !_hidePassword), icon: Icon(_hidePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: Colors.white70))))),
+           if (!_createAccount) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: _busy ? null : _resetPassword, child: const Text('نسيت كلمة المرور؟', style: TextStyle(color: Color(0xFFE2C48C), fontSize: 12)))),
+           const SizedBox(height: 9),
+           SizedBox(height: 56, width: double.infinity, child: FilledButton(onPressed: _busy ? null : _submit, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE2C48C), foregroundColor: const Color(0xFF14283A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))), child: _busy ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF14283A))) : Text(_createAccount ? 'إنشاء الحساب' : 'تسجيل الدخول', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)))),
+           const SizedBox(height: 12),
+           Center(child: TextButton(onPressed: _busy ? null : () => setState(() => _createAccount = !_createAccount), child: Text(_createAccount ? 'عندك حساب؟ سجّل دخولك' : 'ما عندك حساب؟ أنشئ حساب جديد', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)))),
+         ]),
+       ))),
+       const SizedBox(height: 18),
+       const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_outline_rounded, color: Color(0xFF9DB2C2), size: 13), SizedBox(width: 6), Text('تسجيل آمن • تقدّمك محفوظ • تعلّم على راحتك', style: TextStyle(color: Color(0xFF9DB2C2), fontSize: 10))]),
+     ])),
+   ]),
+ );
+
+ InputDecoration _fieldDecoration(String hint, IconData icon) => InputDecoration(
+   hintText: hint, hintStyle: const TextStyle(color: Color(0xFF8FA3B5), fontSize: 13),
+   prefixIcon: Icon(icon, color: const Color(0xFFE2C48C), size: 20),
+   filled: true, fillColor: Colors.white.withOpacity(.09),
+   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: Colors.white.withOpacity(.13))),
+   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFE2C48C), width: 1.5)),
  );
 }
+
 Widget _loginPill(IconData icon, String label) => Container(
  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
  decoration: BoxDecoration(color: Colors.white.withOpacity(.12), borderRadius: BorderRadius.circular(14),
