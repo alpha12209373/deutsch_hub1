@@ -48,7 +48,7 @@ class _LoginPageState extends State<LoginPage> {
        idToken: googleAuth.idToken,
      );
      final result = await FirebaseAuth.instance.signInWithCredential(credential);
-     final accountName = result.user?.displayName?.trim() ?? googleUser.displayName.trim();
+     final accountName = (result.user?.displayName ?? googleUser.displayName ?? '').trim();
      await widget.prefs.setString('student_name',
        accountName.isNotEmpty ? accountName : 'صديقنا');
      if (!mounted) return;
