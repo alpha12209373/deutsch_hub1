@@ -9,7 +9,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 final ValueNotifier<bool> darkMode = ValueNotifier(false);
 
 Color get navy => darkMode.value ? const Color(0xFFEAF1F8) : const Color(0xFF18324B);
-const blue = Color(0xFF397FD5), cyan = Color(0xFF54B8C5), mint = Color(0xFF64B69A), bg = Color(0xFFF7FAFC), border = Color(0xFFE8EEF3);
+const blue = Color(0xFF748B72), cyan = Color(0xFFB69A72), mint = Color(0xFF789889), bg = Color(0xFFF7FAFC), border = Color(0xFFE8EEF3);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -196,7 +196,7 @@ class NewsPage extends StatelessWidget {
     SizedBox(height: 20),
     CityCarousel(),
     SizedBox(height: 18),
-    Container(padding: EdgeInsets.all(20), decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF1C4262), Color(0xFF347FC0)]), borderRadius: BorderRadius.circular(25)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Deutsch & Ausbildung', style: TextStyle(color: Colors.white70)), SizedBox(height: 9), Text('خطوتك الأولى نحو الألمانية ومستقبلك المهني', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, height: 1.4)), SizedBox(height: 13), Text('تعلّم • تطوّر • انطلق ✨', style: TextStyle(color: Colors.white70))])),
+    Container(padding: EdgeInsets.all(20), decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF243C35), Color(0xFF6F8771)]), borderRadius: BorderRadius.circular(25)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Deutsch & Ausbildung', style: TextStyle(color: Colors.white70)), SizedBox(height: 9), Text('خطوتك الأولى نحو الألمانية ومستقبلك المهني', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900, height: 1.4)), SizedBox(height: 13), Text('تعلّم • تطوّر • انطلق ✨', style: TextStyle(color: Colors.white70))])),
     SizedBox(height: 23),
     Container(
       padding: EdgeInsets.all(18),
@@ -208,7 +208,7 @@ class NewsPage extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Container(width: 43, height: 43, decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF347FC0), Color(0xFF54B8C5)]), borderRadius: BorderRadius.circular(15)), child: Icon(Icons.auto_awesome_rounded, color: Colors.white)),
+          Container(width: 43, height: 43, decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF6F8771), Color(0xFFB69A72)]), borderRadius: BorderRadius.circular(15)), child: Icon(Icons.auto_awesome_rounded, color: Colors.white)),
           SizedBox(width: 11),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('مساحة إلك', style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11, fontWeight: FontWeight.w700)),
@@ -217,7 +217,7 @@ class NewsPage extends StatelessWidget {
           Container(padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6), decoration: BoxDecoration(color: cyan.withOpacity(.12), borderRadius: BorderRadius.circular(20)), child: Text('طاقة إيجابية ✨', style: TextStyle(color: cyan, fontSize: 10, fontWeight: FontWeight.w800))),
         ]),
         SizedBox(height: 16),
-        Container(width: double.infinity, padding: EdgeInsets.all(17), decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF173B59), Color(0xFF286D91), Color(0xFF397FC0)]), borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(width: double.infinity, padding: EdgeInsets.all(17), decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF253D35), Color(0xFF526F60), Color(0xFF82947A)]), borderRadius: BorderRadius.circular(20)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('كلمة إلك اليوم 💙', style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w700)),
           SizedBox(height: 9),
           Text('لا تنتظر تصير جاهز 100%… ابدأ من هسه!', style: TextStyle(color: Colors.white, fontSize: 19, height: 1.45, fontWeight: FontWeight.w900)),
@@ -247,6 +247,7 @@ class _CityCarouselState extends State<CityCarousel> {
   final PageController controller = PageController(viewportFraction: .91);
   Timer? timer;
   int current = 0;
+  int direction = 1;
   final cities = const [
     {'name':'برلين','latin':'BERLIN','tag':'قلب ألمانيا النابض','fact':'بوابة براندنبورغ ومعالم تاريخية وثقافية مميزة.','credit':'Fred Romero • CC BY 2.0','image':'assets/cities/berlin.jpg'},
     {'name':'هامبورغ','latin':'HAMBURG','tag':'مدينة الميناء الجميلة','fact':'مدينة بحرية تشتهر بالميناء وقاعة إلبفيلهارموني الموسيقية.','credit':'Fred Romero • CC BY 2.0','image':'assets/cities/hamburg.jpg'},
@@ -256,9 +257,13 @@ class _CityCarouselState extends State<CityCarousel> {
   @override void initState() {
     super.initState();
     timer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (!mounted) return;
-      current = (current + 1) % cities.length;
-      controller.animateToPage(current, duration: const Duration(milliseconds: 750), curve: Curves.easeInOutCubic);
+      if (!mounted || !controller.hasClients) return;
+      var next = current + direction;
+      if (next >= cities.length || next < 0) {
+        direction = -direction;
+        next = current + direction;
+      }
+      controller.animateToPage(next, duration: const Duration(milliseconds: 850), curve: Curves.easeInOutCubic);
     });
   }
   @override void dispose() { timer?.cancel(); controller.dispose(); super.dispose(); }
@@ -267,12 +272,12 @@ class _CityCarouselState extends State<CityCarousel> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children:[Expanded(child:Text('اكتشف ألمانيا 🇩🇪',style:TextStyle(color:cs.onSurface,fontSize:19,fontWeight:FontWeight.w900))),Text('مدن تستاهل تنعرف',style:TextStyle(color:cs.onSurfaceVariant,fontSize:11))]),
       const SizedBox(height:11),
-      SizedBox(height:205,child:PageView.builder(controller:controller,itemCount:cities.length,onPageChanged:(i)=>setState(()=>current=i),itemBuilder:(context,index){
+      SizedBox(height:205,child:PageView.builder(controller:controller,itemCount:cities.length,onPageChanged:(i)=>setState(() { current=i; if (current == cities.length - 1) direction=-1; else if (current == 0) direction=1; }),itemBuilder:(context,index){
         final city=cities[index];
         return Padding(padding:const EdgeInsets.only(left:8),child:GestureDetector(
           onTap:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>CityDetailPage(city:city))),
           child:ClipRRect(borderRadius:BorderRadius.circular(24),child:Stack(fit:StackFit.expand,children:[
-            Image.asset(city['image']!,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF163B5A),Color(0xFF27869A)])),child:const Center(child:Icon(Icons.location_city_rounded,color:Colors.white54,size:75)))),
+            Image.asset(city['image']!,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF263F36),Color(0xFF718875)])),child:const Center(child:Icon(Icons.location_city_rounded,color:Colors.white54,size:75)))),
             DecoratedBox(decoration:BoxDecoration(gradient:LinearGradient(begin:Alignment.topCenter,end:Alignment.bottomCenter,colors:[Colors.black.withOpacity(.04),Colors.black.withOpacity(.78)]))),
             Positioned(top:14,right:15,child:Container(padding:const EdgeInsets.symmetric(horizontal:11,vertical:6),decoration:BoxDecoration(color:Colors.black.withOpacity(.34),borderRadius:BorderRadius.circular(30),border:Border.all(color:Colors.white24)),child:Text(city['latin']!,style:const TextStyle(color:Colors.white,fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.4)))),
             Positioned(right:17,left:16,bottom:17,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(city['name']!,style:const TextStyle(color:Colors.white,fontSize:27,fontWeight:FontWeight.w900)),const SizedBox(height:3),Text(city['tag']!,style:const TextStyle(color:Colors.white,fontWeight:FontWeight.w700)),const SizedBox(height:8),Row(children:[const Icon(Icons.touch_app_rounded,color:Color(0xFFFFD58A),size:16),const SizedBox(width:5),const Text('اضغط واكتشف المدينة',style:TextStyle(color:Colors.white70,fontSize:11))])]))
@@ -287,7 +292,7 @@ class CityDetailPage extends StatelessWidget {
   final Map<String,String> city;
   const CityDetailPage({super.key,required this.city});
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text('اكتشف '+city['name']!)),body:ListView(padding:const EdgeInsets.all(18),children:[
-    ClipRRect(borderRadius:BorderRadius.circular(24),child:Image.asset(city['image']!,height:225,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(height:225,color:const Color(0xFF173B59),child:const Icon(Icons.location_city,color:Colors.white,size:70)))),
+    ClipRRect(borderRadius:BorderRadius.circular(24),child:Image.asset(city['image']!,height:225,fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(height:225,color:const Color(0xFF253D35),child:const Icon(Icons.location_city,color:Colors.white,size:70)))),
     const SizedBox(height:18),Text(city['name']!,style:TextStyle(color:Theme.of(context).colorScheme.onSurface,fontSize:27,fontWeight:FontWeight.w900)),
     const SizedBox(height:7),Text(city['tag']!,style:TextStyle(color:blue,fontWeight:FontWeight.w800)),
     const SizedBox(height:14),Text(city['fact']!,style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant,fontSize:15,height:1.8)),
