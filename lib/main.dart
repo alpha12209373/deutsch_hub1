@@ -75,43 +75,97 @@ class _LoginPageState extends State<LoginPage> {
      Positioned.fill(child: Image.asset('assets/cities/berlin.jpg', fit: BoxFit.cover)),
      Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF06101D).withOpacity(.28), const Color(0xFF06101D).withOpacity(.42), const Color(0xFF06101D).withOpacity(.68)], stops: const [0, .42, 1])))),
      Positioned(top: -90, left: -80, child: _GlowOrb(color: const Color(0xFFB69A72).withOpacity(.22), size: 250)),
-     SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(22, 18, 22, 28), children: [
-       Row(children: [
-         ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset('assets/app_icon.png', width: 52, height: 52, fit: BoxFit.cover)),
-         const SizedBox(width: 12),
-         const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-           Text('DEUTSCH', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 2.2)),
-           Text('& AUSBILDUNG', style: TextStyle(color: Color(0xFFE2C48C), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2.1)),
-         ])),
-         Material(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14), child: IconButton(onPressed: () async { darkMode.value = !darkMode.value; await widget.prefs.setBool('dark_mode', darkMode.value); }, icon: Icon(darkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: Colors.white))),
-       ]),
-       const SizedBox(height: 58),
-       const Text('أهلاً بيك من جديد 👋', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.3, fontWeight: FontWeight.w900)),
-       const SizedBox(height: 10),
-       const Text('سجّل دخولك بحساب Google حتى تكمّل تعلّمك وتحفظ تقدّمك ودروسك.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 13, height: 1.8)),
-       const SizedBox(height: 310),
-       Padding(
-         padding: const EdgeInsets.symmetric(horizontal: 22),
-         child: SizedBox(height: 64, width: double.infinity, child: FilledButton(
-           onPressed: _busy ? null : _signInWithGoogle,
-           style: FilledButton.styleFrom(
-             backgroundColor: Colors.white,
-             foregroundColor: const Color(0xFF1D2935),
-             elevation: 8,
-             shadowColor: Colors.black.withOpacity(.28),
-             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+     SafeArea(child: Padding(
+       padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
+       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+         Row(children: [
+           ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset('assets/app_icon.png', width: 52, height: 52, fit: BoxFit.cover)),
+           const SizedBox(width: 12),
+           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+             Text('DEUTSCH', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 2.2)),
+             Text('& AUSBILDUNG', style: TextStyle(color: Color(0xFFE2C48C), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2.1)),
+           ])),
+           Material(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14), child: IconButton(onPressed: () async { darkMode.value = !darkMode.value; await widget.prefs.setBool('dark_mode', darkMode.value); }, icon: Icon(darkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: Colors.white))),
+         ]),
+         const SizedBox(height: 38),
+         const Text('أهلاً بيك من جديد 👋', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.3, fontWeight: FontWeight.w900)),
+         const SizedBox(height: 10),
+         const Text('سجّل دخولك بحساب Google حتى تكمّل تعلّمك وتحفظ تقدّمك ودروسك.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 13, height: 1.8)),
+         const Spacer(),
+         const _LoginDecor(),
+         const Spacer(),
+         Padding(
+           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+           child: Container(
+             padding: const EdgeInsets.all(5),
+             decoration: BoxDecoration(
+               color: Colors.white.withOpacity(.13),
+               borderRadius: BorderRadius.circular(25),
+               border: Border.all(color: Colors.white.withOpacity(.38), width: 1.2),
+               boxShadow: [BoxShadow(color: Colors.black.withOpacity(.22), blurRadius: 28, offset: const Offset(0, 12))],
+             ),
+             child: SizedBox(height: 62, width: double.infinity, child: FilledButton(
+               onPressed: _busy ? null : _signInWithGoogle,
+               style: FilledButton.styleFrom(
+                 backgroundColor: Colors.white,
+                 foregroundColor: const Color(0xFF1D2935),
+                 elevation: 0,
+                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+               ),
+               child: _busy
+                 ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF1D2935)))
+                 : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                     const _GoogleMark(),
+                     const SizedBox(width: 12),
+                     const Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+                   ]),
+             )),
            ),
-           child: _busy
-             ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF1D2935)))
-             : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                 const _GoogleMark(),
-                 const SizedBox(width: 12),
-                 const Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
-               ]),
-         )),
-       ),
-     ])),
+         ),
+       ]),
+     )),
    ]),
+ );
+}
+
+class _LoginDecor extends StatelessWidget {
+ const _LoginDecor();
+ @override Widget build(BuildContext context) => SizedBox(
+   height: 220,
+   child: Stack(alignment: Alignment.center, children: [
+     Container(
+       width: 190, height: 190,
+       decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFE2C48C).withOpacity(.28), width: 1.2)),
+     ),
+     Container(
+       width: 148, height: 148,
+       decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(.07), border: Border.all(color: Colors.white.withOpacity(.18)), boxShadow: [BoxShadow(color: const Color(0xFF8CA99B).withOpacity(.18), blurRadius: 45, spreadRadius: 8)]),
+       child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+         Icon(Icons.auto_stories_rounded, color: Color(0xFFE2C48C), size: 43),
+         SizedBox(height: 9),
+         Text('LERNEN', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 12)),
+         SizedBox(height: 3),
+         Text('WACHSEN • ERFOLG', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 7, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
+       ]),
+     ),
+     Positioned(top: 12, right: 22, child: _DecorChip(icon: Icons.translate_rounded, label: 'Deutsch', rotate: -.08)),
+     Positioned(bottom: 17, left: 13, child: _DecorChip(icon: Icons.school_rounded, label: 'Ausbildung', rotate: .06)),
+     Positioned(top: 34, left: 25, child: Icon(Icons.star_rounded, color: const Color(0xFFE2C48C).withOpacity(.85), size: 20)),
+     Positioned(bottom: 31, right: 32, child: Icon(Icons.auto_awesome_rounded, color: Colors.white.withOpacity(.8), size: 19)),
+   ]),
+ );
+}
+
+class _DecorChip extends StatelessWidget {
+ final IconData icon; final String label; final double rotate;
+ const _DecorChip({required this.icon, required this.label, required this.rotate});
+ @override Widget build(BuildContext context) => Transform.rotate(
+   angle: rotate,
+   child: Container(
+     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+     decoration: BoxDecoration(color: const Color(0xFF172B3A).withOpacity(.78), borderRadius: BorderRadius.circular(15), border: Border.all(color: Colors.white.withOpacity(.2)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.18), blurRadius: 15, offset: const Offset(0, 6))]),
+     child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: const Color(0xFFE2C48C), size: 16), const SizedBox(width: 7), Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11))]),
+   ),
  );
 }
 
