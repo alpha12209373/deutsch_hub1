@@ -31,63 +31,39 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
- final _email = TextEditingController();
- final _password = TextEditingController();
  bool _busy = false;
- bool _hidePassword = true;
- bool _createAccount = false;
 
- @override void dispose() { _email.dispose(); _password.dispose(); super.dispose(); }
-
- Future<void> _submit() async {
-   final email = _email.text.trim();
-   final password = _password.text;
-   if (email.isEmpty || !email.contains('@')) {
-     _message('اكتب بريد إلكتروني صحيح.');
-     return;
-   }
-   if (password.length < 6) {
-     _message('كلمة المرور لازم تكون 6 أحرف أو أكثر.');
-     return;
-   }
+ Future<void> _signInWithGoogle() async {
    setState(() => _busy = true);
    try {
-     UserCredential credential;
-     if (_createAccount) {
-       credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: email, password: password);
-     } else {
-       credential = await FirebaseAuth.instance.signInWithEmailAndPassword(email: email, password: password);
+     final googleUser = await GoogleSignIn().signIn();
+     if (googleUser == null) {
+       if (mounted) setState(() => _busy = false);
+       return;
      }
-     await widget.prefs.setString('student_name', credential.user?.displayName?.trim().isNotEmpty == true ? credential.user!.displayName! : email.split('@').first);
+     final googleAuth = await googleUser.authentication;
+     final credential = GoogleAuthProvider.credential(
+       accessToken: googleAuth.accessToken,
+       idToken: googleAuth.idToken,
+     );
+     final result = await FirebaseAuth.instance.signInWithCredential(credential);
+     final displayName = result.user?.displayName?.trim();
+     final email = result.user?.email ?? '';
+     await widget.prefs.setString('student_name',
+       displayName != null && displayName.isNotEmpty ? displayName : email.split('@').first);
      if (!mounted) return;
      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: widget.prefs)));
    } on FirebaseAuthException catch (e) {
-     final msg = switch (e.code) {
-       'user-not-found' => 'ماكو حساب بهذا البريد. تأكد من البريد أو أنشئ حساب جديد.',
-       'wrong-password' || 'invalid-credential' => 'البريد أو كلمة المرور غير صحيحة.',
-       'email-already-in-use' => 'هذا البريد مستخدم من قبل. جرّب تسجيل الدخول.',
-       'weak-password' => 'كلمة المرور ضعيفة. اختار كلمة أقوى.',
-       'invalid-email' => 'صيغة البريد الإلكتروني غير صحيحة.',
-       'too-many-requests' => 'محاولات هواية. انتظر شوية وجرب مرة ثانية.',
-       'operation-not-allowed' => 'تسجيل البريد وكلمة المرور مو مفعّل بفايربيس بعد.',
+     _message(switch (e.code) {
+       'account-exists-with-different-credential' => 'هذا البريد مرتبط بطريقة تسجيل ثانية.',
+       'operation-not-allowed' => 'تسجيل Google مو مفعّل بفايربيس. فعّله من Authentication.',
+       'invalid-credential' => 'تعذّر التحقق من حساب Google. حاول مرة ثانية.',
        _ => 'تعذّر تسجيل الدخول: ${e.message ?? e.code}',
-     };
-     _message(msg);
+     });
    } catch (e) {
-     _message('صار خطأ، حاول مرة ثانية.');
+     _message('ما تم تسجيل الدخول. تأكد من الإنترنت وحاول مرة ثانية.');
    } finally {
      if (mounted) setState(() => _busy = false);
-   }
- }
-
- Future<void> _resetPassword() async {
-   final email = _email.text.trim();
-   if (email.isEmpty || !email.contains('@')) { _message('اكتب بريدك الإلكتروني أولاً.'); return; }
-   try {
-     await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
-     _message('دزّينا رابط تغيير كلمة المرور إلى بريدك.');
-   } on FirebaseAuthException catch (e) {
-     _message(e.code == 'user-not-found' ? 'ماكو حساب بهذا البريد.' : 'ما قدرنا نرسل رابط الاستعادة.');
    }
  }
 
@@ -109,46 +85,42 @@ class _LoginPageState extends State<LoginPage> {
          ])),
          Material(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14), child: IconButton(onPressed: () async { darkMode.value = !darkMode.value; await widget.prefs.setBool('dark_mode', darkMode.value); }, icon: Icon(darkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: Colors.white))),
        ]),
-       const SizedBox(height: 48),
+       const SizedBox(height: 58),
        const Text('أهلاً بيك من جديد 👋', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.3, fontWeight: FontWeight.w900)),
-       const SizedBox(height: 9),
-       const Text('سجّل دخولك حتى تكمّل تعلّمك وتحفظ تقدّمك ودروسك.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 13, height: 1.8)),
-       const SizedBox(height: 27),
+       const SizedBox(height: 10),
+       const Text('سجّل دخولك بحساب Google حتى تكمّل تعلّمك وتحفظ تقدّمك ودروسك.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 13, height: 1.8)),
+       const SizedBox(height: 30),
        ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: Container(
-         padding: const EdgeInsets.all(21),
+         padding: const EdgeInsets.all(22),
          decoration: BoxDecoration(color: const Color(0xFF10283B).withOpacity(.88), borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withOpacity(.18)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.22), blurRadius: 32, offset: const Offset(0, 15))]),
          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-           Text(_createAccount ? 'إنشاء حساب جديد' : 'تسجيل الدخول', style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
-           const SizedBox(height: 6),
-           Text(_createAccount ? 'أنشئ حسابك وابدأ رحلتك ويانه.' : 'أدخل بريدك الإلكتروني وكلمة المرور.', style: const TextStyle(color: Color(0xFFB8C9D6), fontSize: 12)),
-           const SizedBox(height: 20),
-           const Text('البريد الإلكتروني', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
-           const SizedBox(height: 8),
-           Directionality(textDirection: TextDirection.ltr, child: TextField(controller: _email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email], style: const TextStyle(color: Colors.white), decoration: _fieldDecoration('name@example.com', Icons.mail_outline_rounded))),
-           const SizedBox(height: 16),
-           const Text('كلمة المرور', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12)),
-           const SizedBox(height: 8),
-           Directionality(textDirection: TextDirection.ltr, child: TextField(controller: _password, obscureText: _hidePassword, autofillHints: const [AutofillHints.password], onSubmitted: (_) => _busy ? null : _submit(), style: const TextStyle(color: Colors.white), decoration: _fieldDecoration('••••••••', Icons.lock_outline_rounded).copyWith(suffixIcon: IconButton(onPressed: () => setState(() => _hidePassword = !_hidePassword), icon: Icon(_hidePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: Colors.white70))))),
-           if (!_createAccount) Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: _busy ? null : _resetPassword, child: const Text('نسيت كلمة المرور؟', style: TextStyle(color: Color(0xFFE2C48C), fontSize: 12)))),
-           const SizedBox(height: 9),
-           SizedBox(height: 56, width: double.infinity, child: FilledButton(onPressed: _busy ? null : _submit, style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE2C48C), foregroundColor: const Color(0xFF14283A), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))), child: _busy ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF14283A))) : Text(_createAccount ? 'إنشاء الحساب' : 'تسجيل الدخول', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900)))),
-           const SizedBox(height: 12),
-           Center(child: TextButton(onPressed: _busy ? null : () => setState(() => _createAccount = !_createAccount), child: Text(_createAccount ? 'عندك حساب؟ سجّل دخولك' : 'ما عندك حساب؟ أنشئ حساب جديد', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)))),
+           const Text('تسجيل الدخول', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
+           const SizedBox(height: 7),
+           const Text('اختار حساب Google الخاص بيك للدخول مباشرة.', style: TextStyle(color: Color(0xFFB8C9D6), fontSize: 12, height: 1.6)),
+           const SizedBox(height: 23),
+           SizedBox(height: 57, width: double.infinity, child: FilledButton(
+             onPressed: _busy ? null : _signInWithGoogle,
+             style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF1D2935), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
+             child: _busy
+               ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF1D2935)))
+               : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                   const _GoogleMark(),
+                   const SizedBox(width: 12),
+                   const Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
+                 ]),
+           )),
+           const SizedBox(height: 15),
+           const Center(child: Text('دخول آمن • حسابك يحفظ تقدّمك ودروسك', style: TextStyle(color: Color(0xFF9DB2C2), fontSize: 10))),
          ]),
        ))),
-       const SizedBox(height: 18),
-       const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.lock_outline_rounded, color: Color(0xFF9DB2C2), size: 13), SizedBox(width: 6), Text('تسجيل آمن • تقدّمك محفوظ • تعلّم على راحتك', style: TextStyle(color: Color(0xFF9DB2C2), fontSize: 10))]),
      ])),
    ]),
  );
+}
 
- InputDecoration _fieldDecoration(String hint, IconData icon) => InputDecoration(
-   hintText: hint, hintStyle: const TextStyle(color: Color(0xFF8FA3B5), fontSize: 13),
-   prefixIcon: Icon(icon, color: const Color(0xFFE2C48C), size: 20),
-   filled: true, fillColor: Colors.white.withOpacity(.09),
-   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide(color: Colors.white.withOpacity(.13))),
-   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFE2C48C), width: 1.5)),
- );
+class _GoogleMark extends StatelessWidget {
+ const _GoogleMark();
+ @override Widget build(BuildContext context) => const Text('G', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: Color(0xFF4285F4)));
 }
 
 class _GlowOrb extends StatelessWidget {
