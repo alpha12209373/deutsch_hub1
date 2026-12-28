@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 final ValueNotifier<bool> darkMode = ValueNotifier(false);
 
@@ -152,25 +151,10 @@ class _LoginPageState extends State<LoginPage> {
  );
 }
 
-Widget _loginPill(IconData icon, String label) => Container(
- padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
- decoration: BoxDecoration(color: Colors.white.withOpacity(.12), borderRadius: BorderRadius.circular(14),
-   border: Border.all(color: Colors.white.withOpacity(.16))),
- child: Row(mainAxisSize: MainAxisSize.min, children: [
-   Icon(icon, color: const Color(0xFF9BE2DF), size: 14), const SizedBox(width: 5),
-   Text(label, style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
- ]),
-);
-
 class _GlowOrb extends StatelessWidget {
   final Color color; final double size;
   _GlowOrb({required this.color,required this.size});
   @override Widget build(BuildContext context)=>IgnorePointer(child:Container(width:size,height:size,decoration:BoxDecoration(shape:BoxShape.circle,boxShadow:[BoxShadow(color:color,blurRadius:70,spreadRadius:25)])));
-}
-
-class _GoogleMark extends StatelessWidget {
-  _GoogleMark();
-  @override Widget build(BuildContext context)=>Container(width:30,height:30,alignment:Alignment.center,decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(8)),child:ShaderMask(shaderCallback:(bounds)=>LinearGradient(colors:[Color(0xFF4285F4),Color(0xFF34A853),Color(0xFFFBBC05),Color(0xFFEA4335),Color(0xFF4285F4)],stops:[0,.28,.52,.76,1]).createShader(bounds),child:Text('G',style:TextStyle(color:Colors.white,fontSize:23,fontWeight:FontWeight.w900))));
 }
 
 class AppShell extends StatefulWidget {
