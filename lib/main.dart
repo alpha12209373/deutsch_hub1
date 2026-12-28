@@ -73,7 +73,7 @@ class _LoginPageState extends State<LoginPage> {
    backgroundColor: const Color(0xFF071321),
    body: Stack(children: [
      Positioned.fill(child: Image.asset('assets/cities/berlin.jpg', fit: BoxFit.cover)),
-     Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF06101D).withOpacity(.58), const Color(0xFF06101D).withOpacity(.78), const Color(0xFF06101D).withOpacity(.99)], stops: const [0, .42, 1])))),
+     Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF06101D).withOpacity(.28), const Color(0xFF06101D).withOpacity(.42), const Color(0xFF06101D).withOpacity(.68)], stops: const [0, .42, 1])))),
      Positioned(top: -90, left: -80, child: _GlowOrb(color: const Color(0xFFB69A72).withOpacity(.22), size: 250)),
      SafeArea(child: ListView(padding: const EdgeInsets.fromLTRB(22, 18, 22, 28), children: [
        Row(children: [
@@ -89,7 +89,7 @@ class _LoginPageState extends State<LoginPage> {
        const Text('أهلاً بيك من جديد 👋', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.3, fontWeight: FontWeight.w900)),
        const SizedBox(height: 10),
        const Text('سجّل دخولك بحساب Google حتى تكمّل تعلّمك وتحفظ تقدّمك ودروسك.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 13, height: 1.8)),
-       const SizedBox(height: 175),
+       const SizedBox(height: 310),
        Padding(
          padding: const EdgeInsets.symmetric(horizontal: 22),
          child: SizedBox(height: 64, width: double.infinity, child: FilledButton(
