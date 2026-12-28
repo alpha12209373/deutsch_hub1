@@ -48,10 +48,9 @@ class _LoginPageState extends State<LoginPage> {
        idToken: googleAuth.idToken,
      );
      final result = await FirebaseAuth.instance.signInWithCredential(credential);
-     final displayName = result.user?.displayName?.trim();
-     final email = result.user?.email ?? '';
+     final email = result.user?.email?.trim() ?? '';
      await widget.prefs.setString('student_name',
-       displayName != null && displayName.isNotEmpty ? displayName : email.split('@').first);
+       email.isNotEmpty ? email : 'صديقنا');
      if (!mounted) return;
      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: widget.prefs)));
    } on FirebaseAuthException catch (e) {
@@ -98,7 +97,7 @@ class _LoginPageState extends State<LoginPage> {
            const Text('تسجيل الدخول', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
            const SizedBox(height: 7),
            const Text('اختار حساب Google الخاص بيك للدخول مباشرة.', style: TextStyle(color: Color(0xFFB8C9D6), fontSize: 12, height: 1.6)),
-           const SizedBox(height: 23),
+           const SizedBox(height: 39),
            SizedBox(height: 57, width: double.infinity, child: FilledButton(
              onPressed: _busy ? null : _signInWithGoogle,
              style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF1D2935), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
@@ -241,7 +240,7 @@ class _CityCarouselState extends State<CityCarousel> {
   @override Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children:[Expanded(child:Text('اكتشف ألمانيا 🇩🇪',style:TextStyle(color:cs.onSurface,fontSize:19,fontWeight:FontWeight.w900))),Text('مدن تستاهل تنعرف',style:TextStyle(color:cs.onSurfaceVariant,fontSize:11))]),
+      Row(children:[Expanded(child:Text('اكتشف ألمانيا',style:TextStyle(color:cs.onSurface,fontSize:19,fontWeight:FontWeight.w900))),Text('مدن تستاهل تنعرف',style:TextStyle(color:cs.onSurfaceVariant,fontSize:11))]),
       const SizedBox(height:11),
       SizedBox(height:205,child:PageView.builder(controller:controller,itemCount:cities.length,onPageChanged:(i)=>setState(() { current=i; if (current == cities.length - 1) direction=-1; else if (current == 0) direction=1; }),itemBuilder:(context,index){
         final city=cities[index];
