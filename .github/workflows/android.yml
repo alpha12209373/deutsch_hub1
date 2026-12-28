@@ -118,24 +118,17 @@ jobs:
           cat > assets/app_icon.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
             <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
-            <rect x="13" y="13" width="486" height="486" rx="100" fill="none" stroke="#E9EDF2" stroke-width="7"/>
-            <circle cx="256" cy="248" r="166" fill="#F8FAFC"/>
-            <circle cx="256" cy="248" r="145" fill="none" stroke="#E5EAF0" stroke-width="3"/>
-            <path d="M158 271 L354 271 L344 291 L168 291Z" fill="#172D46"/>
-            <path d="M176 207 L336 207 L336 223 L176 223Z" fill="#172D46"/>
-            <path d="M150 204 L256 164 L362 204Z" fill="#172D46"/>
-            <path d="M184 224 L199 224 L199 270 L184 270Z M218 224 L233 224 L233 270 L218 270Z M251 224 L266 224 L266 270 L251 270Z M284 224 L299 224 L299 270 L284 270Z M317 224 L332 224 L332 270 L317 270Z" fill="#172D46"/>
-            <path d="M163 292 L349 292 L349 303 L163 303Z" fill="#172D46"/>
-            <path d="M256 127 L256 151" stroke="#D6A33D" stroke-width="9" stroke-linecap="round"/>
-            <circle cx="256" cy="113" r="9" fill="#D6A33D"/>
-            <path d="M114 350 C145 326 176 322 207 335" fill="none" stroke="#D6A33D" stroke-width="10" stroke-linecap="round"/>
-            <path d="M193 317 L216 339 L189 350" fill="none" stroke="#D6A33D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M114 365 C150 394 194 409 256 409 C318 409 362 394 398 365" fill="none" stroke="#DDE4EC" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="398" cy="365" r="12" fill="#D62932"/>
-            <path d="M398 365 L398 388" stroke="#D62932" stroke-width="7" stroke-linecap="round"/>
-            <circle cx="398" cy="365" r="4" fill="#FFFFFF"/>
-            <path d="M372 142 L390 132 L408 142 L390 152Z" fill="#D62932"/>
-            <path d="M390 152 L390 170" stroke="#D6A33D" stroke-width="6" stroke-linecap="round"/>
+            <rect x="13" y="13" width="486" height="486" rx="100" fill="none" stroke="#ECECEC" stroke-width="5"/>
+            <path d="M153 205 L359 205 L359 219 L153 219Z" fill="#111111"/>
+            <path d="M139 201 L373 201 L256 161Z" fill="#111111"/>
+            <path d="M163 221 L349 221 L349 231 L163 231Z" fill="#111111"/>
+            <path d="M174 232 L190 232 L190 333 L174 333Z M211 232 L227 232 L227 333 L211 333Z M248 232 L264 232 L264 333 L248 333Z M285 232 L301 232 L301 333 L285 333Z M322 232 L338 232 L338 333 L322 333Z" fill="#111111"/>
+            <path d="M163 333 L349 333 L349 345 L163 345Z" fill="#111111"/>
+            <path d="M240 160 L240 143 L256 126 L272 143 L272 160Z" fill="#111111"/>
+            <circle cx="256" cy="119" r="7" fill="#111111"/>
+            <path d="M106 357 C163 392 220 394 278 380 C337 366 383 376 414 402 C361 389 327 403 277 416 C213 433 151 415 106 357Z" fill="#111111"/>
+            <path d="M106 369 C163 404 220 406 278 392 C337 378 383 388 414 414 C361 401 327 415 277 428 C213 445 151 427 106 369Z" fill="#D71920"/>
+            <path d="M106 381 C163 416 220 418 278 404 C337 390 383 400 414 426 C361 413 327 427 277 440 C213 457 151 439 106 381Z" fill="#F2C500"/>
           </svg>
           SVG
           magick -background none assets/app_icon.svg -resize 512x512 assets/app_icon.png
