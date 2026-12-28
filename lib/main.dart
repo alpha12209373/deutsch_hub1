@@ -89,30 +89,27 @@ class _LoginPageState extends State<LoginPage> {
        const Text('أهلاً بيك من جديد 👋', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.3, fontWeight: FontWeight.w900)),
        const SizedBox(height: 10),
        const Text('سجّل دخولك بحساب Google حتى تكمّل تعلّمك وتحفظ تقدّمك ودروسك.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 13, height: 1.8)),
-       const SizedBox(height: 52),
-       ClipRRect(borderRadius: BorderRadius.circular(28), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18), child: Container(
-         padding: const EdgeInsets.all(22),
-         decoration: BoxDecoration(color: const Color(0xFF10283B).withOpacity(.88), borderRadius: BorderRadius.circular(28), border: Border.all(color: Colors.white.withOpacity(.18)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.22), blurRadius: 32, offset: const Offset(0, 15))]),
-         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-           const Text('تسجيل الدخول', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900)),
-           const SizedBox(height: 7),
-           const Text('اختار حساب Google الخاص بيك للدخول مباشرة.', style: TextStyle(color: Color(0xFFB8C9D6), fontSize: 12, height: 1.6)),
-           const SizedBox(height: 55),
-           SizedBox(height: 57, width: double.infinity, child: FilledButton(
-             onPressed: _busy ? null : _signInWithGoogle,
-             style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF1D2935), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17))),
-             child: _busy
-               ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF1D2935)))
-               : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                   const _GoogleMark(),
-                   const SizedBox(width: 12),
-                   const Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900)),
-                 ]),
-           )),
-           const SizedBox(height: 15),
-           const Center(child: Text('دخول آمن • حسابك يحفظ تقدّمك ودروسك', style: TextStyle(color: Color(0xFF9DB2C2), fontSize: 10))),
-         ]),
-       ))),
+       const SizedBox(height: 175),
+       Padding(
+         padding: const EdgeInsets.symmetric(horizontal: 22),
+         child: SizedBox(height: 64, width: double.infinity, child: FilledButton(
+           onPressed: _busy ? null : _signInWithGoogle,
+           style: FilledButton.styleFrom(
+             backgroundColor: Colors.white,
+             foregroundColor: const Color(0xFF1D2935),
+             elevation: 8,
+             shadowColor: Colors.black.withOpacity(.28),
+             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+           ),
+           child: _busy
+             ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF1D2935)))
+             : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                 const _GoogleMark(),
+                 const SizedBox(width: 12),
+                 const Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
+               ]),
+         )),
+       ),
      ])),
    ]),
  );
