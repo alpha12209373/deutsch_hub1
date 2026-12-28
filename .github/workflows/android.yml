@@ -1,4 +1,5 @@
 name: Build Deutsch & Ausbildung Android APK
+# Rebuild after login and welcome-header layout update
 on:
   push:
     branches: [main]
