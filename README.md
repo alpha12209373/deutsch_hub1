@@ -22,3 +22,6 @@
 
 
 Build: Firebase Google sign-in and navigation fixes.
+
+
+Launcher icon refresh: minimal white app icon with navy book and graduation cap.
