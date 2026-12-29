@@ -189,9 +189,8 @@ class _AppShellState extends State<AppShell> {
   int tab = 0;
   @override Widget build(BuildContext context) => Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     body: SafeArea(child: IndexedStack(index: tab, children: [NewsPage(name: widget.prefs.getString('student_name') ?? 'صديقنا'), LanguagePage(), AusbildungPage()])),
-    bottomNavigationBar: SafeArea(top: false, maintainBottomViewPadding: true, minimum: EdgeInsets.fromLTRB(15, 6, 15, 18), child: ClipRRect(borderRadius: BorderRadius.circular(26), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22), child: Container(
-      padding: EdgeInsets.symmetric(horizontal: 7, vertical: 8),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface.withOpacity(.28), borderRadius: BorderRadius.circular(26), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.48), width: 1.2), boxShadow: [BoxShadow(color: navy.withOpacity(.10), blurRadius: 25, offset: Offset(0, 8))]),
+    bottomNavigationBar: SafeArea(top: false, maintainBottomViewPadding: true, minimum: EdgeInsets.fromLTRB(18, 4, 18, 17), child: ClipRRect(borderRadius: BorderRadius.circular(24), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: 2, vertical: 5),
       child: Row(children: [
         _Nav(icon: Icons.home_rounded, label: 'الرئيسية', active: tab == 0, color: blue, tap: () => setState(() => tab = 0)),
         _Nav(icon: Icons.translate_rounded, label: 'تعلّم اللغة', active: tab == 1, color: cyan, tap: () => setState(() => tab = 1)),
