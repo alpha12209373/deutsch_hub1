@@ -188,13 +188,14 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int tab = 0;
   @override Widget build(BuildContext context) => Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    body: SafeArea(child: IndexedStack(index: tab, children: [NewsPage(name: widget.prefs.getString('student_name') ?? 'صديقنا'), LanguagePage(), AusbildungPage()])),
+    body: SafeArea(child: IndexedStack(index: tab, children: [NewsPage(name: widget.prefs.getString('student_name') ?? 'صديقنا'), LanguagePage(), AusbildungPage(), SettingsPage(prefs: widget.prefs)])),
     bottomNavigationBar: SafeArea(top: false, maintainBottomViewPadding: true, minimum: EdgeInsets.fromLTRB(18, 4, 18, 17), child: ClipRRect(borderRadius: BorderRadius.circular(24), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: Padding(
       padding: EdgeInsets.symmetric(horizontal: 2, vertical: 5),
       child: Row(children: [
         _Nav(icon: Icons.home_rounded, label: 'الرئيسية', active: tab == 0, color: blue, tap: () => setState(() => tab = 0)),
         _Nav(icon: Icons.translate_rounded, label: 'تعلّم اللغة', active: tab == 1, color: cyan, tap: () => setState(() => tab = 1)),
         _Nav(icon: Icons.work_outline_rounded, label: 'التدريب المهني', active: tab == 2, color: mint, tap: () => setState(() => tab = 2)),
+        _Nav(icon: Icons.tune_rounded, label: 'الإعدادات', active: tab == 3, color: cyan, tap: () => setState(() => tab = 3)),
       ]),
     )))));
 }
@@ -405,6 +406,157 @@ class LessonPage extends StatelessWidget {
   @override Widget build(BuildContext context) {
     final phrases = [['Hallo!','مرحباً'],['Guten Morgen!','صباح الخير'],['Wie heißt du?','ما اسمك؟'],['Ich heiße Ahmed.','اسمي أحمد.'],['Danke schön.','شكراً جزيلاً'],['Bitte!','عفواً / تفضل'],['Auf Wiedersehen!','إلى اللقاء']];
     return Scaffold(appBar: AppBar(title: Text('درس ' + level)), body: ListView(padding: EdgeInsets.all(19), children: [Text(title, style: TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.w900)), SizedBox(height: 7), Text('اقرأ الجملة الألمانية وحاول تكررها بصوتك.', style: TextStyle(color: Color(0xFF81909F))), SizedBox(height: 16), ...phrases.map((p) => Container(margin: EdgeInsets.only(bottom: 9), padding: EdgeInsets.all(15), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: border)), child: Row(children: [Icon(Icons.volume_up_rounded, color: cyan), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p[0], style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 17)), SizedBox(height: 4), Text(p[1], style: TextStyle(color: Color(0xFF81909F)))]))]))), Text('هذا محتوى تمهيدي، وستُضاف وحدات وتمارين أكثر لكل مستوى.', style: TextStyle(color: Color(0xFF8998A7), fontSize: 12))]));
+  }
+}
+
+
+class SettingsPage extends StatefulWidget {
+  final SharedPreferences prefs;
+  const SettingsPage({super.key, required this.prefs});
+  @override State<SettingsPage> createState() => _SettingsPageState();
+}
+class _SettingsPageState extends State<SettingsPage> {
+  late bool notifications;
+  late bool reduceMotion;
+  late double fontScale;
+  @override void initState() {
+    super.initState();
+    notifications = widget.prefs.getBool('notifications_enabled') ?? true;
+    reduceMotion = widget.prefs.getBool('reduce_motion') ?? false;
+    fontScale = widget.prefs.getDouble('font_scale') ?? 1.0;
+  }
+  Future<void> _saveBool(String key, bool value) async {
+    await widget.prefs.setBool(key, value);
+    if (mounted) setState(() {});
+  }
+  void _glassDialog(String title, String message) {
+    showDialog(context: context, builder: (ctx) => AlertDialog(
+      backgroundColor: Theme.of(ctx).colorScheme.surface.withOpacity(.96),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+      content: Text(message, style: const TextStyle(height: 1.7)),
+      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('تمام'))],
+    ));
+  }
+  Widget _section(String title, List<Widget> children) => Padding(
+    padding: const EdgeInsets.only(bottom: 18),
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Padding(padding: const EdgeInsets.only(right: 5, bottom: 9), child: Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w900))),
+      ClipRRect(borderRadius: BorderRadius.circular(22), child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface.withOpacity(.68),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.55)),
+          ),
+          child: Column(children: children),
+        ),
+      )),
+    ]),
+  );
+  Widget _tile(IconData icon, String title, String subtitle, VoidCallback onTap, {Color? color, Widget? trailing}) => ListTile(
+    contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+    leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: (color ?? mint).withOpacity(.13), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: color ?? mint)),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+    subtitle: subtitle.isEmpty ? null : Text(subtitle, style: const TextStyle(fontSize: 11, height: 1.5)),
+    trailing: trailing ?? const Icon(Icons.chevron_left_rounded, size: 20),
+    onTap: onTap,
+  );
+  @override Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ListView(padding: const EdgeInsets.fromLTRB(19, 20, 19, 30), children: [
+      Row(children: [
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('خلّي تجربتك على ذوقك', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
+          Text('الإعدادات', style: TextStyle(color: cs.onSurface, fontSize: 27, fontWeight: FontWeight.w900)),
+        ])),
+        Container(width: 52, height: 52, decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18),
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF789889), Color(0xFFB69A72)]),
+          boxShadow: [BoxShadow(color: mint.withOpacity(.22), blurRadius: 18, offset: const Offset(0, 7))],
+        ), child: const Icon(Icons.tune_rounded, color: Colors.white, size: 27)),
+      ]),
+      const SizedBox(height: 18),
+      ClipRRect(borderRadius: BorderRadius.circular(25), child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [mint.withOpacity(.20), cyan.withOpacity(.10)]),
+            borderRadius: BorderRadius.circular(25),
+            border: Border.all(color: cs.outlineVariant.withOpacity(.55)),
+          ),
+          child: Row(children: [
+            ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset('assets/app_icon.png', width: 58, height: 58, fit: BoxFit.cover)),
+            const SizedBox(width: 13),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Deutsch & Ausbildung', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+              SizedBox(height: 4),
+              Text('تعلّم الألمانية، واصنع خطوتك الجاية.', style: TextStyle(fontSize: 11, height: 1.5)),
+            ])),
+            const Icon(Icons.verified_rounded, color: mint, size: 22),
+          ]),
+        ),
+      )),
+      const SizedBox(height: 21),
+      _section('المظهر والتخصيص', [
+        SwitchListTile(
+          secondary: const Icon(Icons.dark_mode_rounded, color: mint),
+          title: const Text('الوضع الليلي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+          subtitle: const Text('بدّل بين المظهر الفاتح والداكن', style: TextStyle(fontSize: 11)),
+          value: darkMode.value,
+          onChanged: (v) async { darkMode.value = v; await widget.prefs.setBool('dark_mode', v); if (mounted) setState(() {}); },
+        ),
+        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+        ListTile(
+          leading: const Icon(Icons.format_size_rounded, color: mint),
+          title: const Text('حجم الخط', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+          subtitle: Slider(value: fontScale, min: .85, max: 1.2, divisions: 7, label: (fontScale * 100).round().toString() + '%', onChanged: (v) async { setState(() => fontScale = v); await widget.prefs.setDouble('font_scale', v); }),
+        ),
+        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+        SwitchListTile(
+          secondary: const Icon(Icons.motion_photos_off_rounded, color: mint),
+          title: const Text('تقليل الحركة', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+          subtitle: const Text('خيار لتقليل المؤثرات المتحركة', style: TextStyle(fontSize: 11)),
+          value: reduceMotion,
+          onChanged: (v) async { setState(() => reduceMotion = v); await _saveBool('reduce_motion', v); },
+        ),
+      ]),
+      _section('التنبيهات والتطبيق', [
+        SwitchListTile(
+          secondary: const Icon(Icons.notifications_active_outlined, color: cyan),
+          title: const Text('الإشعارات', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+          subtitle: const Text('تفضيل استقبال التنبيهات داخل التطبيق', style: TextStyle(fontSize: 11)),
+          value: notifications,
+          onChanged: (v) async { setState(() => notifications = v); await _saveBool('notifications_enabled', v); },
+        ),
+        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+        _tile(Icons.apps_rounded, 'أيقونة التطبيق', 'تم تحديث الأيقونة في هذا الإصدار', () => _glassDialog('أيقونة التطبيق', 'الأيقونة الجديدة صارت مفعّلة بهذا الإصدار. تغييرها من داخل التطبيق يحتاج دعم أيقونات بديلة من نظام أندرويد، ونضيفه بإصدار لاحق.'), color: cyan),
+        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+        _tile(Icons.workspace_premium_rounded, 'Deutsch Premium', 'ميزات إضافية وتجربة أكثر تخصيصاً', () => _glassDialog('Deutsch Premium', 'قسم Premium جاهز للتعريف بالميزات. الاشتراك والدفع غير مفعّلين حالياً، وما راح نعرض عليك شراء قبل ربط نظام دفع رسمي.'), color: const Color(0xFFD0A85D)),
+        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+        _tile(Icons.info_outline_rounded, 'حول التطبيق', 'الإصدار 1.0.2 • Deutsch & Ausbildung', () => _glassDialog('حول التطبيق', 'Deutsch & Ausbildung يساعدك تتعلم اللغة الألمانية وتتعرف على مجالات التدريب المهني Ausbildung.\nالإصدار: 1.0.2'), color: blue),
+        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+        _tile(Icons.privacy_tip_outlined, 'الخصوصية', 'معلومات عامة عن بيانات حسابك', () => _glassDialog('الخصوصية', 'يُستخدم حساب Google لتسجيل الدخول وحفظ هوية الحساب. لا تشارك كلمة المرور أو رموز التحقق مع أي شخص.'), color: mint),
+      ]),
+      _section('الحساب', [
+        _tile(Icons.logout_rounded, 'تسجيل الخروج', 'الخروج من حساب Google على هذا التطبيق', () async {
+          final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+            title: const Text('تسجيل الخروج؟'),
+            content: const Text('راح ترجع لصفحة تسجيل الدخول.'),
+            actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('خروج'))],
+          ));
+          if (ok == true && mounted) {
+            await GoogleSignIn().signOut();
+            await FirebaseAuth.instance.signOut();
+            if (!mounted) return;
+            Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginPage(prefs: widget.prefs)), (_) => false);
+          }
+        }, color: const Color(0xFFC87979)),
+      ]),
+      const Center(child: Padding(padding: EdgeInsets.only(top: 3), child: Text('صُمّم حتى تكون رحلتك بالتعلّم أسهل ✨', style: TextStyle(fontSize: 11, color: Colors.grey)))),
+    ]);
   }
 }
 
