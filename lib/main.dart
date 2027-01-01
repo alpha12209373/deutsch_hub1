@@ -674,7 +674,7 @@ class _PremiumPageState extends State<PremiumPage> with SingleTickerProviderStat
         _feature(Icons.palette_outlined, 'ثيمات وألوان خاصة', 'ألوان وخلفيات زجاجية إضافية لتخصيص شكل التطبيق.'),
         _feature(Icons.quiz_outlined, 'تدريبات واختبارات موسّعة', 'اختبارات مفردات وقواعد ومراجعة تثبّت الألماني.'),
         _feature(Icons.insights_rounded, 'متابعة تقدّمك', 'إحصائيات للدروس والإنجازات وسلسلة أيام التعلّم.'),
-        Container(padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: const Color(0x662D2052)ContainerLow, borderRadius: BorderRadius.circular(16)),
+        Container(padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: const Color(0x552D2052), borderRadius: BorderRadius.circular(16)),
           child: Text('تنبيه: هاي المميزات ضمن خطة Premium المقترحة، ونفعّل كل ميزة داخل التطبيق بعد إكمال برمجتها. كود الأسبوع الحالي للاختبار المحلي فقط.',
             style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11, height: 1.6))),
         const SizedBox(height: 21),
