@@ -180,6 +180,31 @@ class _GlowOrb extends StatelessWidget {
   @override Widget build(BuildContext context)=>IgnorePointer(child:Container(width:size,height:size,decoration:BoxDecoration(shape:BoxShape.circle,boxShadow:[BoxShadow(color:color,blurRadius:70,spreadRadius:25)])));
 }
 
+class Glass extends StatelessWidget {
+  const Glass({super.key, required this.child, this.tint = Colors.white});
+  final Widget child;
+  final Color tint;
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(24),
+    child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white.withOpacity(.35), width: 1.2),
+          gradient: LinearGradient(
+            begin: Alignment.topRight,
+            end: Alignment.bottomLeft,
+            colors: [tint.withOpacity(.24), tint.withOpacity(.05)],
+          ),
+        ),
+        child: Material(type: MaterialType.transparency, child: child),
+      ),
+    ),
+  );
+}
+
 class AppShell extends StatefulWidget {
   final SharedPreferences prefs;
   AppShell({super.key, required this.prefs});
@@ -483,17 +508,8 @@ class _SettingsPageState extends State<SettingsPage> {
     padding: const EdgeInsets.only(bottom: 18),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Padding(padding: const EdgeInsets.only(right: 5, bottom: 9),
-        child: Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w900))),
-      ClipRRect(borderRadius: BorderRadius.circular(22), child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withOpacity(.76),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.55))),
-          child: Column(children: children),
-        ),
-      )),
+        child: Text(title, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w900))),
+      Glass(child: Column(children: children)),
     ]),
   );
   Widget _tile(IconData icon, String title, String subtitle, VoidCallback onTap, {Color? color, Widget? trailing}) => ListTile(
@@ -507,20 +523,16 @@ class _SettingsPageState extends State<SettingsPage> {
     onTap: onTap,
   );
   Widget _stat(String value, String label, IconData icon) => Expanded(
-    child: ClipRRect(borderRadius: BorderRadius.circular(19), child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
-        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface.withOpacity(.72),
-          borderRadius: BorderRadius.circular(19), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.6))),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, color: cyan, size: 20), const SizedBox(width: 8),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 19, fontWeight: FontWeight.w900)),
-            Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
-          ]),
+    child: Glass(child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Icon(icon, color: const Color(0xFFFFCE45), size: 20),
+        const SizedBox(width: 8),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(value, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 10)),
         ]),
-      ),
+      ]),
     )),
   );
   Widget _badge(IconData icon) => Container(width: 40, height: 40,
@@ -529,11 +541,14 @@ class _SettingsPageState extends State<SettingsPage> {
     child: Icon(icon, color: mint, size: 21));
 
   @override Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Stack(children: [
-      Positioned(top: -65, right: -65, child: _orb(230, const Color(0xFFB56B69).withOpacity(darkMode.value ? .10 : .12))),
-      Positioned(top: 310, left: -105, child: _orb(250, const Color(0xFFD0A85D).withOpacity(.10))),
-      Positioned(bottom: -85, right: -35, child: _orb(220, const Color(0xFF7189B8).withOpacity(.10))),
+    final cs = ColorScheme.fromSeed(seedColor: const Color(0xFFFFCE45), brightness: Brightness.dark);
+    return Theme(
+      data: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorScheme: cs, scaffoldBackgroundColor: const Color(0xFF141229)),
+      child: Stack(children: [
+      const Positioned.fill(child: ColoredBox(color: Color(0xFF141229))),
+      Positioned(top: -60, right: -50, child: _orb(260, const Color(0xFFE0353B))),
+      Positioned(top: 300, left: -90, child: _orb(240, const Color(0xFFFFCE45))),
+      Positioned(bottom: -60, right: -30, child: _orb(220, const Color(0xFF6B4EE6))),
       ListView(padding: const EdgeInsets.fromLTRB(19,20,19,32), children: [
         Row(children: [
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -670,7 +685,7 @@ class _SettingsPageState extends State<SettingsPage> {
         Center(child: Padding(padding: const EdgeInsets.only(top: 3),
           child: Text('صُمّم حتى تكون رحلتك بالتعلّم أسهل ✨', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)))),
       ]),
-    ]);
+    ]));
   }
   Widget _orb(double size, Color color) => Container(width: size, height: size,
     decoration: BoxDecoration(color: color, shape: BoxShape.circle));
