@@ -223,234 +223,9 @@ class AppShell extends StatefulWidget {
 }
 class _AppShellState extends State<AppShell> {
   int tab = 0;
-  @override Widget build(BuildContext context) import 'dart:ui';
-import 'dart:async';
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-final ValueNotifier<bool> darkMode = ValueNotifier(false);
-
-Color get navy => const Color(0xFF25213A);
-const blue = Color(0xFF8067D8), cyan = Color(0xFF9A83E8), mint = Color(0xFF668E83), bg = Color(0xFFF7F6FB), border = Color(0xFFE5E0F0);
-const glassBase = Color(0xFFF4F1FA), glassEdge = Color(0xFFD8CFF0), accentIndigo = Color(0xFF8067D8);
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
-  final prefs = await SharedPreferences.getInstance();
-  darkMode.value = prefs.getBool('dark_mode') ?? false;
-  runApp(DeutschApp(prefs: prefs));
-}
-
-class DeutschApp extends StatelessWidget {
-  final SharedPreferences prefs;
-  DeutschApp({super.key, required this.prefs});
-  @override Widget build(BuildContext context) => ValueListenableBuilder<bool>(valueListenable: darkMode, builder: (context, dark, _) => MaterialApp(debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung', themeMode: dark ? ThemeMode.dark : ThemeMode.light, theme: ThemeData(useMaterial3: true, brightness: Brightness.light, scaffoldBackgroundColor: const Color(0xFFF7F6FB), canvasColor: const Color(0xFFF7F6FB), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.light, surface: const Color(0xFFF3F0F9), background: const Color(0xFFF7F6FB)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFF25213A), elevation: 0), cardTheme: CardThemeData(color: const Color(0xFFF3F0F9), elevation: 1, surfaceTintColor: Colors.transparent, shadowColor: Color(0x18000000))), darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, scaffoldBackgroundColor: const Color(0xFFF7F6FB), canvasColor: const Color(0xFFF7F6FB), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.dark, surface: const Color(0xFF241A3C), background: const Color(0xFFF7F6FB)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFFE8E2FF), elevation: 0), cardTheme: CardThemeData(color: const Color(0xFF30254B), elevation: 0, surfaceTintColor: Colors.transparent, shadowColor: Colors.transparent)), home: Directionality(textDirection: TextDirection.rtl, child: FirebaseAuth.instance.currentUser != null ? AppShell(prefs: prefs) : LoginPage(prefs: prefs))));
-}
-
-class LoginPage extends StatefulWidget {
- final SharedPreferences prefs;
- const LoginPage({super.key, required this.prefs});
- @override State<LoginPage> createState() => _LoginPageState();
-}
-
-class _LoginPageState extends State<LoginPage> {
- bool _busy = false;
-
- Future<void> _signInWithGoogle() async {
-   setState(() => _busy = true);
-   try {
-     final googleUser = await GoogleSignIn().signIn();
-     if (googleUser == null) {
-       if (mounted) setState(() => _busy = false);
-       return;
-     }
-     final googleAuth = await googleUser.authentication;
-     final credential = GoogleAuthProvider.credential(
-       accessToken: googleAuth.accessToken,
-       idToken: googleAuth.idToken,
-     );
-     final result = await FirebaseAuth.instance.signInWithCredential(credential);
-     final accountName = (result.user?.displayName ?? googleUser.displayName ?? '').trim();
-     await widget.prefs.setString('student_name',
-       accountName.isNotEmpty ? accountName : 'صديقنا');
-     if (!mounted) return;
-     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => AppShell(prefs: widget.prefs)));
-   } on FirebaseAuthException catch (e) {
-     _message(switch (e.code) {
-       'account-exists-with-different-credential' => 'هذا البريد مرتبط بطريقة تسجيل ثانية.',
-       'operation-not-allowed' => 'تسجيل Google مو مفعّل بفايربيس. فعّله من Authentication.',
-       'invalid-credential' => 'تعذّر التحقق من حساب Google. حاول مرة ثانية.',
-       _ => 'تعذّر تسجيل الدخول: ${e.message ?? e.code}',
-     });
-   } catch (e) {
-     _message('ما تم تسجيل الدخول. تأكد من الإنترنت وحاول مرة ثانية.');
-   } finally {
-     if (mounted) setState(() => _busy = false);
-   }
- }
-
- void _message(String value) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
-
- @override Widget build(BuildContext context) => Scaffold(
-   backgroundColor: const Color(0xFFF7F6FB),
-   body: Stack(children: [
-     Positioned.fill(child: Image.asset('assets/cities/berlin.jpg', fit: BoxFit.cover)),
-     Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFFF7F6FB).withOpacity(.28), const Color(0xFFEDEAF5).withOpacity(.42), const Color(0xFFEDEAF5).withOpacity(.68)], stops: const [0, .42, 1])))),
-     Positioned(top: -90, left: -80, child: _GlowOrb(color: const Color(0xFFB49CFF).withOpacity(.22), size: 250)),
-     SafeArea(child: Padding(
-       padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
-       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-         Row(children: [
-           ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset('assets/app_icon.png', width: 52, height: 52, fit: BoxFit.cover)),
-           const SizedBox(width: 12),
-           const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-             Text('DEUTSCH', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w900, letterSpacing: 2.2)),
-             Text('& AUSBILDUNG', style: TextStyle(color: Color(0xFFE2C48C), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 2.1)),
-           ])),
-           Material(color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(14), child: IconButton(onPressed: () async { darkMode.value = !darkMode.value; await widget.prefs.setBool('dark_mode', darkMode.value); }, icon: Icon(darkMode.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: Colors.white))),
-         ]),
-         const SizedBox(height: 38),
-         const Text('أهلاً بيك من جديد 👋', style: TextStyle(color: Colors.white, fontSize: 29, height: 1.3, fontWeight: FontWeight.w900)),
-         const SizedBox(height: 10),
-         const Text('سجّل دخولك بحساب Google حتى تكمّل تعلّمك وتحفظ تقدّمك ودروسك.', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 13, height: 1.8)),
-         const Spacer(),
-         const _LoginDecor(),
-         const Spacer(),
-         Padding(
-           padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-           child: Container(
-             padding: const EdgeInsets.all(5),
-             decoration: BoxDecoration(
-               color: Colors.white.withOpacity(.13),
-               borderRadius: BorderRadius.circular(25),
-               border: Border.all(color: Colors.white.withOpacity(.38), width: 1.2),
-               boxShadow: [BoxShadow(color: Colors.black.withOpacity(.22), blurRadius: 28, offset: const Offset(0, 12))],
-             ),
-             child: SizedBox(height: 62, width: double.infinity, child: FilledButton(
-               onPressed: _busy ? null : _signInWithGoogle,
-               style: FilledButton.styleFrom(
-                 backgroundColor: const Color(0xFF5D49A6),
-                 foregroundColor: const Color(0xFFF0EBFF),
-                 elevation: 0,
-                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-               ),
-               child: _busy
-                 ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFFF0EBFF)))
-                 : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                     const _GoogleMark(),
-                     const SizedBox(width: 12),
-                     const Text('المتابعة باستخدام Google', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900)),
-                   ]),
-             )),
-           ),
-         ),
-       ]),
-     )),
-   ]),
- );
-}
-
-class _LoginDecor extends StatelessWidget {
- const _LoginDecor();
- @override Widget build(BuildContext context) => SizedBox(
-   height: 220,
-   child: Stack(alignment: Alignment.center, children: [
-     Container(
-       width: 190, height: 190,
-       decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFC7B8FF).withOpacity(.28), width: 1.2)),
-     ),
-     Container(
-       width: 148, height: 148,
-       decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(.07), border: Border.all(color: Colors.white.withOpacity(.18)), boxShadow: [BoxShadow(color: const Color(0xFF8CA99B).withOpacity(.18), blurRadius: 45, spreadRadius: 8)]),
-       child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-         Icon(Icons.auto_stories_rounded, color: Color(0xFFE2C48C), size: 43),
-         SizedBox(height: 9),
-         Text('LERNEN', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 12)),
-         SizedBox(height: 3),
-         Text('WACHSEN • ERFOLG', style: TextStyle(color: Color(0xFFD5E1EA), fontSize: 7, letterSpacing: 1.1, fontWeight: FontWeight.w700)),
-       ]),
-     ),
-     Positioned(top: 12, right: 22, child: _DecorChip(icon: Icons.translate_rounded, label: 'Deutsch', rotate: -.08)),
-     Positioned(bottom: 17, left: 13, child: _DecorChip(icon: Icons.school_rounded, label: 'Ausbildung', rotate: .06)),
-     Positioned(top: 34, left: 25, child: Icon(Icons.star_rounded, color: const Color(0xFFE2C48C).withOpacity(.85), size: 20)),
-     Positioned(bottom: 31, right: 32, child: Icon(Icons.auto_awesome_rounded, color: Colors.white.withOpacity(.8), size: 19)),
-   ]),
- );
-}
-
-class _DecorChip extends StatelessWidget {
- final IconData icon; final String label; final double rotate;
- const _DecorChip({required this.icon, required this.label, required this.rotate});
- @override Widget build(BuildContext context) => Transform.rotate(
-   angle: rotate,
-   child: Container(
-     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-     decoration: BoxDecoration(color: const Color(0xFF2A2050).withOpacity(.78), borderRadius: BorderRadius.circular(15), border: Border.all(color: Colors.white.withOpacity(.2)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.18), blurRadius: 15, offset: const Offset(0, 6))]),
-     child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: const Color(0xFFE2C48C), size: 16), const SizedBox(width: 7), Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 11))]),
-   ),
- );
-}
-
-class _GoogleMark extends StatelessWidget {
- const _GoogleMark();
- @override Widget build(BuildContext context) => const Text('G', style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: Color(0xFF4285F4)));
-}
-
-class _GlowOrb extends StatelessWidget {
-  final Color color; final double size;
-  _GlowOrb({required this.color,required this.size});
-  @override Widget build(BuildContext context)=>IgnorePointer(child:Container(width:size,height:size,decoration:BoxDecoration(shape:BoxShape.circle,boxShadow:[BoxShadow(color:color,blurRadius:70,spreadRadius:25)])));
-}
-
-class Glass extends StatelessWidget {
-  const Glass({super.key, required this.child, this.tint = accentIndigo});
-  final Widget child;
-  final Color tint;
-  @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(24),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: glassEdge.withOpacity(.48), width: 1.2),
-          gradient: LinearGradient(
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
-            colors: [tint.withOpacity(.38), const Color(0xFFEAE5F5).withOpacity(.22)],
-          ),
-        ),
-        child: Material(type: MaterialType.transparency, child: child),
-      ),
-    ),
-  );
-}
-
-
-// Shared frosted-glass surface styling for every translucent panel.
-BoxDecoration glassPanelDecoration({double opacity = .34, double radius = 20}) => BoxDecoration(
-  color: const Color(0xFF8A74D6).withOpacity(opacity),
-  borderRadius: BorderRadius.circular(radius),
-  border: Border.all(color: const Color(0xFFC7B8FF).withOpacity(.30), width: 1),
-  boxShadow: [BoxShadow(color: const Color(0xFF8B72FF).withOpacity(.08), blurRadius: 22, spreadRadius: 1)],
-);
-
-class AppShell extends StatefulWidget {
-  final SharedPreferences prefs;
-  AppShell({super.key, required this.prefs});
-  @override State<AppShell> createState() => _AppShellState();
-}
-class _AppShellState extends State<AppShell> {
-  int tab = 0;
   @override Widget build(BuildContext context) => Scaffold(
     extendBody: true,
-    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    backgroundColor: Colors.transparent,
     body: SafeArea(child: IndexedStack(index: tab, children: [
       NewsPage(name: widget.prefs.getString('student_name') ?? 'صديقنا'),
       LanguagePage(),
@@ -460,9 +235,9 @@ class _AppShellState extends State<AppShell> {
     bottomNavigationBar: SafeArea(
       top: false,
       maintainBottomViewPadding: true,
-      minimum: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      minimum: const EdgeInsets.fromLTRB(20, 0, 20, 18),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
@@ -472,35 +247,11 @@ class _AppShellState extends State<AppShell> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: darkMode.value
-                    ? [
-                        const Color(0xCC30264B),
-                        const Color(0xAA211B38),
-                      ]
-                    : [
-                        const Color(0xCCFFFFFF),
-                        const Color(0xA6F0EAFB),
-                      ],
+                colors: [Colors.white.withOpacity(.22), const Color(0xFFB9A8F2).withOpacity(.13)],
               ),
-              borderRadius: BorderRadius.circular(30),
-              border: Border.all(
-                color: darkMode.value
-                    ? Colors.white.withOpacity(.20)
-                    : const Color(0xFF9A83E8).withOpacity(.30),
-                width: 1.15,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF8067D8).withOpacity(.13),
-                  blurRadius: 26,
-                  offset: const Offset(0, 10),
-                ),
-                BoxShadow(
-                  color: Colors.black.withOpacity(darkMode.value ? .18 : .045),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
-                ),
-              ],
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: Colors.white.withOpacity(.32), width: 1.1),
+              boxShadow: [BoxShadow(color: const Color(0xFF5D49A6).withOpacity(.13), blurRadius: 24, offset: const Offset(0, 9))],
             ),
             child: Row(children: [
               _Nav(icon: Icons.home_rounded, label: 'الرئيسية', active: tab == 0, color: blue, tap: () => setState(() => tab = 0)),
