@@ -109,13 +109,13 @@ class _LoginPageState extends State<LoginPage> {
              child: SizedBox(height: 62, width: double.infinity, child: FilledButton(
                onPressed: _busy ? null : _signInWithGoogle,
                style: FilledButton.styleFrom(
-                 backgroundColor: Colors.white,
-                 foregroundColor: const Color(0xFF1D2935),
+                 backgroundColor: const Color(0xFF5D49A6),
+                 foregroundColor: const Color(0xFFF0EBFF),
                  elevation: 0,
                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                ),
                child: _busy
-                 ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF1D2935)))
+                 ? const SizedBox(width: 23, height: 23, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFFF0EBFF)))
                  : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                      const _GoogleMark(),
                      const SizedBox(width: 12),
