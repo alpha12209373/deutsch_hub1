@@ -534,7 +534,7 @@ class _SettingsPageState extends State<SettingsPage> {
         Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
         _tile(Icons.apps_rounded, 'أيقونة التطبيق', 'تم تحديث الأيقونة في هذا الإصدار', () => _glassDialog('أيقونة التطبيق', 'الأيقونة الجديدة صارت مفعّلة بهذا الإصدار. تغييرها من داخل التطبيق يحتاج دعم أيقونات بديلة من نظام أندرويد، ونضيفه بإصدار لاحق.'), color: cyan),
         Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-        _tile(Icons.workspace_premium_rounded, 'Deutsch Premium', 'ميزات إضافية وتجربة أكثر تخصيصاً', () => _glassDialog('Deutsch Premium', 'قسم Premium جاهز للتعريف بالميزات. الاشتراك والدفع غير مفعّلين حالياً، وما راح نعرض عليك شراء قبل ربط نظام دفع رسمي.'), color: const Color(0xFFD0A85D)),
+        _tile(Icons.workspace_premium_rounded, 'Deutsch Premium', 'جرّب المميزات المدفوعة لمدة أسبوع', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PremiumPage(prefs: widget.prefs))), color: const Color(0xFFD0A85D)),
         Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
         _tile(Icons.info_outline_rounded, 'حول التطبيق', 'الإصدار 1.0.2 • Deutsch & Ausbildung', () => _glassDialog('حول التطبيق', 'Deutsch & Ausbildung يساعدك تتعلم اللغة الألمانية وتتعرف على مجالات التدريب المهني Ausbildung.\nالإصدار: 1.0.2'), color: blue),
         Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
@@ -559,6 +559,77 @@ class _SettingsPageState extends State<SettingsPage> {
     ]);
   }
 }
+
+
+class PremiumPage extends StatefulWidget {
+  final SharedPreferences prefs;
+  const PremiumPage({super.key, required this.prefs});
+  @override State<PremiumPage> createState() => _PremiumPageState();
+}
+class _PremiumPageState extends State<PremiumPage> {
+  final _code = TextEditingController();
+  bool _busy = false;
+  static const _testCode = 'DEUTSCH-7D-TEST';
+  int get _expiry => widget.prefs.getInt('premium_test_expiry') ?? 0;
+  bool get _active => DateTime.now().millisecondsSinceEpoch < _expiry;
+  String get _remaining {
+    if (!_active) return 'غير مفعّل';
+    final days = ((_expiry - DateTime.now().millisecondsSinceEpoch) / Duration.millisecondsPerDay).ceil();
+    return 'متبقي $days يوم';
+  }
+  Future<void> _activate() async {
+    final entered = _code.text.trim().toUpperCase();
+    if (entered != _testCode) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الكود غير صحيح. جرّب كود الاختبار المعروض بالصفحة.')));
+      return;
+    }
+    if (_active) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('التجربة مفعّلة بالفعل.')));
+      return;
+    }
+    setState(() => _busy = true);
+    final until = DateTime.now().add(const Duration(days: 7)).millisecondsSinceEpoch;
+    await widget.prefs.setInt('premium_test_expiry', until);
+    if (mounted) {
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('مبروك! تفعلت تجربة Premium لمدة 7 أيام 🎉')));
+    }
+  }
+  @override void dispose() { _code.dispose(); super.dispose(); }
+  @override Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(appBar: AppBar(title: const Text('Deutsch Premium')),
+      body: ListView(padding: const EdgeInsets.all(19), children: [
+        Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF183B32), Color(0xFF78613D)]), borderRadius: BorderRadius.circular(25)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Icon(Icons.workspace_premium_rounded, color: Color(0xFFFFD88A), size: 42),
+          const SizedBox(height: 12),
+          const Text('افتح تجربتك الكاملة ✨', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 8),
+          const Text('جرّب مميزات Premium لمدة أسبوع باستخدام كود الاختبار.', style: TextStyle(color: Colors.white70, height: 1.6)),
+          const SizedBox(height: 16),
+          Text(_active ? 'Premium مفعّل • $_remaining' : 'حالة الاشتراك: غير مفعّل', style: const TextStyle(color: Color(0xFFFFD88A), fontWeight: FontWeight.w900)),
+        ])),
+        const SizedBox(height: 20),
+        Text('مميزات Premium', style: TextStyle(color: cs.onSurface, fontSize: 19, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 10),
+        _premiumFeature(Icons.palette_outlined, 'أيقونات التطبيق المميزة', 'أربع تصاميم إضافية بجانب الأيقونتين المجانيتين.'),
+        _premiumFeature(Icons.auto_awesome_rounded, 'تخصيص متقدم', 'خيارات إضافية للمظهر وتجربة استخدام أوسع.'),
+        _premiumFeature(Icons.school_outlined, 'تجربة تعلّم موسّعة', 'مساحة مخصصة لمميزات الدروس والتدريب القادمة.'),
+        const SizedBox(height: 20),
+        Text('كود تجربة الأسبوع', style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 8),
+        const SelectableText(_testCode, style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.1, color: mint)),
+        const SizedBox(height: 10),
+        TextField(controller: _code, textCapitalization: TextCapitalization.characters, decoration: InputDecoration(hintText: 'أدخل كود Premium', prefixIcon: const Icon(Icons.key_rounded), border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))),
+        const SizedBox(height: 12),
+        SizedBox(height: 52, child: FilledButton.icon(onPressed: _busy || _active ? null : _activate, icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.lock_open_rounded), label: Text(_active ? 'التجربة مفعّلة' : 'تفعيل تجربة 7 أيام'))),
+        const SizedBox(height: 12),
+        Text('ملاحظة: هذا كود تجريبي مؤقت داخل التطبيق للاختبار فقط، وليس نظام اشتراك آمن أو كوداً عاماً صالحاً للبيع. يمكن إعادة ضبطه بمسح بيانات التطبيق.', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11, height: 1.6)),
+      ]));
+  }
+  Widget _premiumFeature(IconData icon, String title, String subtitle) => Card(margin: const EdgeInsets.only(bottom: 9), color: Theme.of(context).colorScheme.surfaceContainerLow, child: ListTile(leading: Icon(icon, color: const Color(0xFFB69A72)), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)), subtitle: Text(subtitle)));
+}
+
 
 class AusbildungPage extends StatelessWidget {
   AusbildungPage({super.key});
