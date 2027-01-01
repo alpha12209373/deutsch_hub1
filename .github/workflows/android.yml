@@ -118,18 +118,23 @@ jobs:
           mkdir -p assets android/app/src/main/res/drawable-nodpi android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
           cat > assets/app_icon.svg <<'SVG'
           <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-            <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
-            <rect x="13" y="13" width="486" height="486" rx="100" fill="none" stroke="#ECECEC" stroke-width="5"/>
-            <path d="M153 205 L359 205 L359 219 L153 219Z" fill="#111111"/>
-            <path d="M139 201 L373 201 L256 161Z" fill="#111111"/>
-            <path d="M163 221 L349 221 L349 231 L163 231Z" fill="#111111"/>
-            <path d="M174 232 L190 232 L190 333 L174 333Z M211 232 L227 232 L227 333 L211 333Z M248 232 L264 232 L264 333 L248 333Z M285 232 L301 232 L301 333 L285 333Z M322 232 L338 232 L338 333 L322 333Z" fill="#111111"/>
-            <path d="M163 333 L349 333 L349 345 L163 345Z" fill="#111111"/>
-            <path d="M240 160 L240 143 L256 126 L272 143 L272 160Z" fill="#111111"/>
-            <circle cx="256" cy="119" r="7" fill="#111111"/>
-            <path d="M106 357 C163 392 220 394 278 380 C337 366 383 376 414 402 C361 389 327 403 277 416 C213 433 151 415 106 357Z" fill="#111111"/>
-            <path d="M106 369 C163 404 220 406 278 392 C337 378 383 388 414 414 C361 401 327 415 277 428 C213 445 151 427 106 369Z" fill="#D71920"/>
-            <path d="M106 381 C163 416 220 418 278 404 C337 390 383 400 414 426 C361 413 327 427 277 440 C213 457 151 439 106 381Z" fill="#F2C500"/>
+            <defs>
+              <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173C35"/><stop offset=".52" stop-color="#071B1A"/><stop offset="1" stop-color="#102D2B"/></linearGradient>
+              <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#A9D7C6" stop-opacity=".18"/></linearGradient>
+              <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F5D58B"/><stop offset="1" stop-color="#B58B45"/></linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="116" fill="#061310"/>
+            <rect x="18" y="18" width="476" height="476" rx="102" fill="url(#glass)" stroke="#9CCDBB" stroke-opacity=".72" stroke-width="5"/>
+            <path d="M42 125 Q170 18 330 44 Q440 58 472 126" fill="none" stroke="url(#shine)" stroke-width="15" stroke-linecap="round" opacity=".5"/>
+            <path d="M112 156 Q112 112 156 112 H355 Q400 112 400 157 V292 Q400 337 355 337 H224 L145 397 L160 337 H156 Q112 337 112 292Z" fill="#DDEDE8" fill-opacity=".08" stroke="url(#shine)" stroke-width="13" stroke-linejoin="round"/>
+            <path d="M160 242 Q208 224 256 244 Q304 224 352 242 V297 Q304 280 256 300 Q208 280 160 297Z" fill="#F4F8F6" fill-opacity=".95" stroke="#D5E9E1" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M256 244 V299" stroke="#7C9F91" stroke-width="5" stroke-linecap="round"/>
+            <path d="M160 228 Q208 211 256 232 Q304 211 352 228" fill="none" stroke="#FFFFFF" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+            <path d="M185 194 Q220 177 256 190 Q292 177 327 194" fill="none" stroke="#111A18" stroke-width="18" stroke-linecap="round"/>
+            <path d="M202 186 Q228 174 256 184 Q284 174 310 186" fill="none" stroke="#D71920" stroke-width="17" stroke-linecap="round"/>
+            <path d="M219 178 Q237 171 256 178 Q275 171 293 178" fill="none" stroke="url(#gold)" stroke-width="15" stroke-linecap="round"/>
+            <path d="M48 420 Q148 476 256 442 Q365 407 464 438" fill="none" stroke="#B5D9CA" stroke-opacity=".35" stroke-width="4"/>
+            <path d="M52 78 Q105 32 173 36" fill="none" stroke="url(#gold)" stroke-width="5" stroke-linecap="round" opacity=".85"/>
           </svg>
           SVG
           magick -background none assets/app_icon.svg -resize 512x512 assets/app_icon.png
