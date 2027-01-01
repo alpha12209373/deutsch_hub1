@@ -7,11 +7,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-final ValueNotifier<bool> darkMode = ValueNotifier(true);
+final ValueNotifier<bool> darkMode = ValueNotifier(false);
 
-Color get navy => const Color(0xFFE8E2FF);
-const blue = Color(0xFF9B86FF), cyan = Color(0xFFB49CFF), mint = Color(0xFF7F72D8), bg = Color(0xFF100D24), border = Color(0xFF51447C);
-const glassBase = Color(0xFF21183F), glassEdge = Color(0xFFB9A8FF), accentIndigo = Color(0xFF7963E8);
+Color get navy => const Color(0xFF25213A);
+const blue = Color(0xFF8067D8), cyan = Color(0xFF9A83E8), mint = Color(0xFF668E83), bg = Color(0xFFF7F6FB), border = Color(0xFFE5E0F0);
+const glassBase = Color(0xFFF4F1FA), glassEdge = Color(0xFFD8CFF0), accentIndigo = Color(0xFF8067D8);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +24,7 @@ void main() async {
 class DeutschApp extends StatelessWidget {
   final SharedPreferences prefs;
   DeutschApp({super.key, required this.prefs});
-  @override Widget build(BuildContext context) => ValueListenableBuilder<bool>(valueListenable: darkMode, builder: (context, dark, _) => MaterialApp(debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung', themeMode: ThemeMode.dark, theme: ThemeData(useMaterial3: true, brightness: Brightness.dark, scaffoldBackgroundColor: const Color(0xFF100D24), canvasColor: const Color(0xFF100D24), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.dark, surface: const Color(0x662D2052), background: const Color(0xFF100D24)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFFE8E2FF), elevation: 0), cardTheme: CardThemeData(color: const Color(0x552D2052), elevation: 0, surfaceTintColor: Colors.transparent, shadowColor: Colors.transparent)), darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, scaffoldBackgroundColor: const Color(0xFF100D24), canvasColor: const Color(0xFF100D24), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.dark, surface: const Color(0x662D2052), background: const Color(0xFF100D24)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFFE8E2FF), elevation: 0), cardTheme: CardThemeData(color: const Color(0x552D2052), elevation: 0, surfaceTintColor: Colors.transparent, shadowColor: Colors.transparent)), home: Directionality(textDirection: TextDirection.rtl, child: FirebaseAuth.instance.currentUser != null ? AppShell(prefs: prefs) : LoginPage(prefs: prefs))));
+  @override Widget build(BuildContext context) => ValueListenableBuilder<bool>(valueListenable: darkMode, builder: (context, dark, _) => MaterialApp(debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung', themeMode: dark ? ThemeMode.dark : ThemeMode.light, theme: ThemeData(useMaterial3: true, brightness: Brightness.light, scaffoldBackgroundColor: const Color(0xFFF7F6FB), canvasColor: const Color(0xFFF7F6FB), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.light, surface: const Color(0xFFF3F0F9), background: const Color(0xFFF7F6FB)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFF25213A), elevation: 0), cardTheme: CardThemeData(color: const Color(0xFFF3F0F9), elevation: 1, surfaceTintColor: Colors.transparent, shadowColor: Color(0x18000000))), darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, scaffoldBackgroundColor: const Color(0xFFF7F6FB), canvasColor: const Color(0xFFF7F6FB), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.dark, surface: const Color(0xFF241A3C), background: const Color(0xFFF7F6FB)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFFE8E2FF), elevation: 0), cardTheme: CardThemeData(color: const Color(0xFF30254B), elevation: 0, surfaceTintColor: Colors.transparent, shadowColor: Colors.transparent)), home: Directionality(textDirection: TextDirection.rtl, child: FirebaseAuth.instance.currentUser != null ? AppShell(prefs: prefs) : LoginPage(prefs: prefs))));
 }
 
 class LoginPage extends StatefulWidget {
@@ -72,10 +72,10 @@ class _LoginPageState extends State<LoginPage> {
  void _message(String value) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
 
  @override Widget build(BuildContext context) => Scaffold(
-   backgroundColor: const Color(0xFF100D24),
+   backgroundColor: const Color(0xFFF7F6FB),
    body: Stack(children: [
      Positioned.fill(child: Image.asset('assets/cities/berlin.jpg', fit: BoxFit.cover)),
-     Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF100D24).withOpacity(.28), const Color(0xFF06101D).withOpacity(.42), const Color(0xFF06101D).withOpacity(.68)], stops: const [0, .42, 1])))),
+     Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFFF7F6FB).withOpacity(.28), const Color(0xFFEDEAF5).withOpacity(.42), const Color(0xFFEDEAF5).withOpacity(.68)], stops: const [0, .42, 1])))),
      Positioned(top: -90, left: -80, child: _GlowOrb(color: const Color(0xFFB49CFF).withOpacity(.22), size: 250)),
      SafeArea(child: Padding(
        padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
@@ -198,7 +198,7 @@ class Glass extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [tint.withOpacity(.38), const Color(0xFF241A49).withOpacity(.22)],
+            colors: [tint.withOpacity(.38), const Color(0xFFEAE5F5).withOpacity(.22)],
           ),
         ),
         child: Material(type: MaterialType.transparency, child: child),
@@ -210,7 +210,7 @@ class Glass extends StatelessWidget {
 
 // Shared frosted-glass surface styling for every translucent panel.
 BoxDecoration glassPanelDecoration({double opacity = .34, double radius = 20}) => BoxDecoration(
-  color: const Color(0xFF6F55C8).withOpacity(opacity),
+  color: const Color(0xFF8A74D6).withOpacity(opacity),
   borderRadius: BorderRadius.circular(radius),
   border: Border.all(color: const Color(0xFFC7B8FF).withOpacity(.30), width: 1),
   boxShadow: [BoxShadow(color: const Color(0xFF8B72FF).withOpacity(.08), blurRadius: 22, spreadRadius: 1)],
@@ -238,7 +238,7 @@ class _AppShellState extends State<AppShell> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0x552B2052),
+              color: const Color(0xFFF0EDF8),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: glassEdge.withOpacity(.38), width: 1),
             ),
@@ -314,7 +314,7 @@ class SongsPage extends StatelessWidget {
           return Padding(
             padding: const EdgeInsets.only(bottom: 9),
             child: Material(
-              color: const Color(0x552D2052),
+              color: const Color(0xFFF0EDF8),
               borderRadius: BorderRadius.circular(19),
               child: InkWell(
                 borderRadius: BorderRadius.circular(19),
@@ -347,10 +347,10 @@ class SongsPage extends StatelessWidget {
 class _Nav extends StatelessWidget {
   final IconData icon; final String label; final bool active; final Color color; final VoidCallback tap;
   _Nav({required this.icon, required this.label, required this.active, required this.color, required this.tap});
-  @override Widget build(BuildContext context) => Expanded(child: InkWell(onTap: tap, borderRadius: BorderRadius.circular(20), child: AnimatedContainer(duration: Duration(milliseconds: 220), padding: EdgeInsets.symmetric(vertical: 10, horizontal: 3), decoration: BoxDecoration(color: active ? color.withOpacity(.12) : Colors.transparent, borderRadius: BorderRadius.circular(19)), child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: active ? color : Color(0xFFB8ADD9), size: 23), SizedBox(height: 4), Text(label, maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: active ? FontWeight.w900 : FontWeight.w600, color: active ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurfaceVariant))]))));
+  @override Widget build(BuildContext context) => Expanded(child: InkWell(onTap: tap, borderRadius: BorderRadius.circular(20), child: AnimatedContainer(duration: Duration(milliseconds: 220), padding: EdgeInsets.symmetric(vertical: 10, horizontal: 3), decoration: BoxDecoration(color: active ? color.withOpacity(.12) : Colors.transparent, borderRadius: BorderRadius.circular(19)), child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(icon, color: active ? color : Color(0xFF625D72), size: 23), SizedBox(height: 4), Text(label, maxLines: 1, style: TextStyle(fontSize: 10.5, fontWeight: active ? FontWeight.w900 : FontWeight.w600, color: active ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurfaceVariant))]))));
 }
 
-class _TopAction extends StatelessWidget { final IconData icon; final VoidCallback onTap; _TopAction({required this.icon, required this.onTap}); @override Widget build(BuildContext context) => Material(color: const Color(0x552D2052), borderRadius: BorderRadius.circular(14), child: InkWell(onTap: onTap, child: SizedBox(width: 43, height: 43, child: Icon(icon, color: Theme.of(context).colorScheme.onSurface)))); }
+class _TopAction extends StatelessWidget { final IconData icon; final VoidCallback onTap; _TopAction({required this.icon, required this.onTap}); @override Widget build(BuildContext context) => Material(color: const Color(0xFFF0EDF8), borderRadius: BorderRadius.circular(14), child: InkWell(onTap: onTap, child: SizedBox(width: 43, height: 43, child: Icon(icon, color: Theme.of(context).colorScheme.onSurface)))); }
 
 Future<void> widgetPrefsSetDark(bool value) async { final p = await SharedPreferences.getInstance(); await p.setBool('dark_mode', value); }
 
@@ -367,7 +367,7 @@ class NewsPage extends StatelessWidget {
     Container(
       padding: EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0x662D2052),
+        color: const Color(0xFFF3F0F9),
         borderRadius: BorderRadius.circular(25),
         border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.7)),
         boxShadow: [BoxShadow(color: navy.withOpacity(.06), blurRadius: 22, offset: Offset(0, 9))],
@@ -479,7 +479,7 @@ class _MotivationMini extends StatelessWidget {
     constraints: BoxConstraints(minHeight: 135),
     padding: EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0x662D2052),
+      color: const Color(0xFFF3F0F9),
       borderRadius: BorderRadius.circular(19),
       border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.8)),
     ),
@@ -493,7 +493,7 @@ class _MotivationMini extends StatelessWidget {
   );
 }
 
-class _Quick extends StatelessWidget { final IconData icon; final String title, sub; final Color color; _Quick({required this.icon, required this.title, required this.sub, required this.color}); @override Widget build(BuildContext context) => Container(padding: EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0x662D2052), borderRadius: BorderRadius.circular(18), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color, size: 25), SizedBox(height: 9), Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w900, fontSize: 13)), Text(sub, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11))])); }
+class _Quick extends StatelessWidget { final IconData icon; final String title, sub; final Color color; _Quick({required this.icon, required this.title, required this.sub, required this.color}); @override Widget build(BuildContext context) => Container(padding: EdgeInsets.all(14), decoration: BoxDecoration(color: const Color(0xFFF3F0F9), borderRadius: BorderRadius.circular(18), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color, size: 25), SizedBox(height: 9), Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w900, fontSize: 13)), Text(sub, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 11))])); }
 
 class LanguagePage extends StatelessWidget {
  LanguagePage({super.key});
@@ -550,7 +550,7 @@ class LessonPage extends StatelessWidget {
   LessonPage({super.key, required this.title, required this.level});
   @override Widget build(BuildContext context) {
     final phrases = [['Hallo!','مرحباً'],['Guten Morgen!','صباح الخير'],['Wie heißt du?','ما اسمك؟'],['Ich heiße Ahmed.','اسمي أحمد.'],['Danke schön.','شكراً جزيلاً'],['Bitte!','عفواً / تفضل'],['Auf Wiedersehen!','إلى اللقاء']];
-    return Scaffold(appBar: AppBar(title: Text('درس ' + level)), body: ListView(padding: EdgeInsets.all(19), children: [Text(title, style: TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.w900)), SizedBox(height: 7), Text('اقرأ الجملة الألمانية وحاول تكررها بصوتك.', style: TextStyle(color: Color(0xFFB8ADD9))), SizedBox(height: 16), ...phrases.map((p) => Container(margin: EdgeInsets.only(bottom: 9), padding: EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0x662D2052), borderRadius: BorderRadius.circular(17), border: Border.all(color: border)), child: Row(children: [Icon(Icons.volume_up_rounded, color: cyan), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p[0], style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 17)), SizedBox(height: 4), Text(p[1], style: TextStyle(color: Color(0xFF81909F)))]))]))), Text('هذا محتوى تمهيدي، وستُضاف وحدات وتمارين أكثر لكل مستوى.', style: TextStyle(color: Color(0xFFB8ADD9), fontSize: 12))]));
+    return Scaffold(appBar: AppBar(title: Text('درس ' + level)), body: ListView(padding: EdgeInsets.all(19), children: [Text(title, style: TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.w900)), SizedBox(height: 7), Text('اقرأ الجملة الألمانية وحاول تكررها بصوتك.', style: TextStyle(color: Color(0xFF625D72))), SizedBox(height: 16), ...phrases.map((p) => Container(margin: EdgeInsets.only(bottom: 9), padding: EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFFF3F0F9), borderRadius: BorderRadius.circular(17), border: Border.all(color: border)), child: Row(children: [Icon(Icons.volume_up_rounded, color: cyan), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p[0], style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 17)), SizedBox(height: 4), Text(p[1], style: TextStyle(color: Color(0xFF777386)))]))]))), Text('هذا محتوى تمهيدي، وستُضاف وحدات وتمارين أكثر لكل مستوى.', style: TextStyle(color: Color(0xFF625D72), fontSize: 12))]));
   }
 }
 
@@ -619,7 +619,7 @@ class _PremiumPageState extends State<PremiumPage> with SingleTickerProviderStat
   Widget _feature(IconData icon, String title, String detail) {
     final cs = Theme.of(context).colorScheme;
     return Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(13),
-      decoration: BoxDecoration(color: const Color(0x662D2052), borderRadius: BorderRadius.circular(18),
+      decoration: BoxDecoration(color: const Color(0xFFF3F0F9), borderRadius: BorderRadius.circular(18),
         border: Border.all(color: cs.outlineVariant.withOpacity(.6))),
       child: Row(children: [
         Container(width: 43, height: 43, decoration: BoxDecoration(color: const Color(0xFFB89A5C).withOpacity(.13),
@@ -674,11 +674,11 @@ class _PremiumPageState extends State<PremiumPage> with SingleTickerProviderStat
         _feature(Icons.palette_outlined, 'ثيمات وألوان خاصة', 'ألوان وخلفيات زجاجية إضافية لتخصيص شكل التطبيق.'),
         _feature(Icons.quiz_outlined, 'تدريبات واختبارات موسّعة', 'اختبارات مفردات وقواعد ومراجعة تثبّت الألماني.'),
         _feature(Icons.insights_rounded, 'متابعة تقدّمك', 'إحصائيات للدروس والإنجازات وسلسلة أيام التعلّم.'),
-        Container(padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: const Color(0x552D2052), borderRadius: BorderRadius.circular(16)),
+        Container(padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: const Color(0xFFF0EDF8), borderRadius: BorderRadius.circular(16)),
           child: Text('تنبيه: هاي المميزات ضمن خطة Premium المقترحة، ونفعّل كل ميزة داخل التطبيق بعد إكمال برمجتها. كود الأسبوع الحالي للاختبار المحلي فقط.',
             style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11, height: 1.6))),
         const SizedBox(height: 21),
-        Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: const Color(0x662D2052),
+        Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: const Color(0xFFF3F0F9),
           borderRadius: BorderRadius.circular(22), border: Border.all(color: cs.outlineVariant.withOpacity(.7))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('عندك كود تفعيل؟', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
@@ -687,7 +687,7 @@ class _PremiumPageState extends State<PremiumPage> with SingleTickerProviderStat
             const SizedBox(height: 13),
             TextField(controller: _code, enabled: !_busy && !_active, textCapitalization: TextCapitalization.characters,
               autocorrect: false, decoration: InputDecoration(hintText: 'DEUTSCH-XXXX-XXXX',
-                prefixIcon: const Icon(Icons.key_rounded), filled: true, fillColor: const Color(0x552D2052),
+                prefixIcon: const Icon(Icons.key_rounded), filled: true, fillColor: const Color(0xFFF0EDF8),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none))),
             const SizedBox(height: 12),
             SizedBox(width: double.infinity, height: 52, child: FilledButton(
@@ -726,11 +726,11 @@ class AusbildungPage extends StatelessWidget {
       ['Koch/Köchin','الطبخ وفنون الطعام','تحضير الطعام والعمل ضمن المطابخ المهنية.',Icons.restaurant_menu_rounded,Color(0xFFD99A56)],
     ];
     return ListView(padding: EdgeInsets.fromLTRB(19, 19, 19, 22), children: [
-      Text('التدريب المهني Ausbildung', style: TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.w900)), SizedBox(height: 6), Text('تعرّف على نظام التدريب المهني المزدوج في ألمانيا.', style: TextStyle(color: Color(0xFF81909F))),
-      SizedBox(height: 17), Container(padding: EdgeInsets.all(18), decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0x775D49A6), const Color(0x552D2052)]), borderRadius: BorderRadius.circular(21)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.workspace_premium_outlined, color: mint, size: 35), SizedBox(height: 8), Text('شنو هو Ausbildung؟', style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 18)), SizedBox(height: 6), Text('هو تدريب مهني يجمع عادةً بين التعلّم النظري في مدرسة مهنية والتطبيق العملي داخل شركة أو مؤسسة. تختلف الشروط والمدة والراتب حسب المهنة والعقد.', style: TextStyle(color: Color(0xFFB8ADD9), height: 1.6, fontSize: 13))])),
+      Text('التدريب المهني Ausbildung', style: TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.w900)), SizedBox(height: 6), Text('تعرّف على نظام التدريب المهني المزدوج في ألمانيا.', style: TextStyle(color: Color(0xFF777386))),
+      SizedBox(height: 17), Container(padding: EdgeInsets.all(18), decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0x775D49A6), const Color(0xFFF0EDF8)]), borderRadius: BorderRadius.circular(21)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.workspace_premium_outlined, color: mint, size: 35), SizedBox(height: 8), Text('شنو هو Ausbildung؟', style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 18)), SizedBox(height: 6), Text('هو تدريب مهني يجمع عادةً بين التعلّم النظري في مدرسة مهنية والتطبيق العملي داخل شركة أو مؤسسة. تختلف الشروط والمدة والراتب حسب المهنة والعقد.', style: TextStyle(color: Color(0xFF625D72), height: 1.6, fontSize: 13))])),
       SizedBox(height: 20), Text('مجالات مهنية', style: TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.w900)), SizedBox(height: 11),
-      ...jobs.map((j) => Padding(padding: EdgeInsets.only(bottom: 10), child: InkWell(borderRadius: BorderRadius.circular(18), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CareerPage(title: j[0] as String, arabic: j[1] as String, description: j[2] as String))), child: Container(padding: EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0x662D2052), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)), child: Row(children: [Container(width: 48, height: 48, decoration: BoxDecoration(color: (j[4] as Color).withOpacity(.11), borderRadius: BorderRadius.circular(15)), child: Icon(j[3] as IconData, color: j[4] as Color)), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(j[0] as String, style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 14)), SizedBox(height: 3), Text(j[1] as String, style: TextStyle(color: Color(0xFF81909F), fontSize: 12))])), Icon(Icons.chevron_left, color: blue)]))))),
-      SizedBox(height: 6), Text('تختلف شروط القبول واللغة والراتب والمدة حسب المهنة وصاحب العمل والولاية؛ راجع الإعلان والعقد الرسمي قبل التقديم.', style: TextStyle(color: Color(0xFF8998A7), fontSize: 12, height: 1.5)),
+      ...jobs.map((j) => Padding(padding: EdgeInsets.only(bottom: 10), child: InkWell(borderRadius: BorderRadius.circular(18), onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => CareerPage(title: j[0] as String, arabic: j[1] as String, description: j[2] as String))), child: Container(padding: EdgeInsets.all(15), decoration: BoxDecoration(color: const Color(0xFFF3F0F9), borderRadius: BorderRadius.circular(18), border: Border.all(color: border)), child: Row(children: [Container(width: 48, height: 48, decoration: BoxDecoration(color: (j[4] as Color).withOpacity(.11), borderRadius: BorderRadius.circular(15)), child: Icon(j[3] as IconData, color: j[4] as Color)), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(j[0] as String, style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 14)), SizedBox(height: 3), Text(j[1] as String, style: TextStyle(color: Color(0xFF777386), fontSize: 12))])), Icon(Icons.chevron_left, color: blue)]))))),
+      SizedBox(height: 6), Text('تختلف شروط القبول واللغة والراتب والمدة حسب المهنة وصاحب العمل والولاية؛ راجع الإعلان والعقد الرسمي قبل التقديم.', style: TextStyle(color: Color(0xFF777386), fontSize: 12, height: 1.5)),
     ]);
   }
 }
@@ -738,11 +738,11 @@ class CareerPage extends StatelessWidget {
   final String title, arabic, description;
   CareerPage({super.key, required this.title, required this.arabic, required this.description});
   @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: Text('تفاصيل التخصص')), body: ListView(padding: EdgeInsets.all(19), children: [
-    Container(height: 120, decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0x775D49A6), const Color(0x552D2052)]), borderRadius: BorderRadius.circular(22)), child: Center(child: Icon(Icons.work_outline_rounded, color: mint, size: 62))),
-    SizedBox(height: 18), Text(title, style: TextStyle(color: navy, fontSize: 22, fontWeight: FontWeight.w900)), SizedBox(height: 5), Text(arabic, style: TextStyle(color: cyan, fontWeight: FontWeight.w800)), SizedBox(height: 14), Text(description, style: TextStyle(color: Color(0xFFB8ADD9), height: 1.7)),
+    Container(height: 120, decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0x775D49A6), const Color(0xFFF0EDF8)]), borderRadius: BorderRadius.circular(22)), child: Center(child: Icon(Icons.work_outline_rounded, color: mint, size: 62))),
+    SizedBox(height: 18), Text(title, style: TextStyle(color: navy, fontSize: 22, fontWeight: FontWeight.w900)), SizedBox(height: 5), Text(arabic, style: TextStyle(color: cyan, fontWeight: FontWeight.w800)), SizedBox(height: 14), Text(description, style: TextStyle(color: Color(0xFF625D72), height: 1.7)),
     SizedBox(height: 20), Text('قبل التقديم', style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 17)), SizedBox(height: 9),
     _Tip(text: 'راجع مستوى اللغة الألمانية المطلوب في إعلان الوظيفة.'), _Tip(text: 'جهّز السيرة الذاتية والشهادات المترجمة عند الحاجة.'), _Tip(text: 'تأكد من شروط التأشيرة والاعتراف بالشهادة من المصادر الرسمية.'),
-    SizedBox(height: 14), Text('هذه معلومات تعريفية عامة وليست عرض تدريب أو ضمان قبول.', style: TextStyle(color: Color(0xFF8998A7), fontSize: 12)),
+    SizedBox(height: 14), Text('هذه معلومات تعريفية عامة وليست عرض تدريب أو ضمان قبول.', style: TextStyle(color: Color(0xFF777386), fontSize: 12)),
   ]));
 }
-class _Tip extends StatelessWidget { final String text; _Tip({required this.text}); @override Widget build(BuildContext context) => Padding(padding: EdgeInsets.only(bottom: 10), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.check_circle_outline, color: mint, size: 19), SizedBox(width: 9), Expanded(child: Text(text, style: TextStyle(color: Color(0xFFB8ADD9), height: 1.5)))])); }
+class _Tip extends StatelessWidget { final String text; _Tip({required this.text}); @override Widget build(BuildContext context) => Padding(padding: EdgeInsets.only(bottom: 10), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(Icons.check_circle_outline, color: mint, size: 19), SizedBox(width: 9), Expanded(child: Text(text, style: TextStyle(color: Color(0xFF625D72), height: 1.5)))])); }
