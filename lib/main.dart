@@ -10,7 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 final ValueNotifier<bool> darkMode = ValueNotifier(false);
 
 Color get navy => const Color(0xFF343A40);
-const blue = Color(0xFF7B818A), cyan = Color(0xFFA5AAB1), mint = Color(0xFF668E83), bg = Color(0xFFF7F6FB), border = Color(0xFFE0E3E7);
+const blue = Color(0xFF7B818A), cyan = Color(0xFFA5AAB1), mint = Color(0xFF668E83), bg = Color(0xFFFFFFFF), border = Color(0xFFE0E3E7);
 const glassBase = Color(0xFFF1F2F4), glassEdge = Color(0xFFD9DDE2), accentIndigo = Color(0xFF7B818A);
 
 void main() async {
@@ -25,7 +25,7 @@ void main() async {
 class DeutschApp extends StatelessWidget {
   final SharedPreferences prefs;
   DeutschApp({super.key, required this.prefs});
-  @override Widget build(BuildContext context) => ValueListenableBuilder<bool>(valueListenable: darkMode, builder: (context, dark, _) => MaterialApp(debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung', themeMode: dark ? ThemeMode.dark : ThemeMode.light, theme: ThemeData(useMaterial3: true, brightness: Brightness.light, scaffoldBackgroundColor: const Color(0xFFF7F6FB), canvasColor: const Color(0xFFF7F6FB), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.light, surface: const Color(0xFFF0F1F3), background: const Color(0xFFF7F6FB)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFF343A40), elevation: 0), cardTheme: CardThemeData(color: const Color(0xFFF0F1F3), elevation: 1, surfaceTintColor: Colors.transparent, shadowColor: Color(0x18000000))), darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, scaffoldBackgroundColor: const Color(0xFFF7F6FB), canvasColor: const Color(0xFFF7F6FB), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.dark, surface: const Color(0xFF30343A), background: const Color(0xFFF7F6FB)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFFF0F1F3), elevation: 0), cardTheme: CardThemeData(color: const Color(0xFF42474F), elevation: 0, surfaceTintColor: Colors.transparent, shadowColor: Colors.transparent)), home: Directionality(textDirection: TextDirection.rtl, child: FirebaseAuth.instance.currentUser != null ? AppShell(prefs: prefs) : LoginPage(prefs: prefs))));
+  @override Widget build(BuildContext context) => ValueListenableBuilder<bool>(valueListenable: darkMode, builder: (context, dark, _) => MaterialApp(debugShowCheckedModeBanner: false, title: 'Deutsch & Ausbildung', themeMode: dark ? ThemeMode.dark : ThemeMode.light, theme: ThemeData(useMaterial3: true, brightness: Brightness.light, scaffoldBackgroundColor: const Color(0xFFFFFFFF), canvasColor: const Color(0xFFFFFFFF), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.light, surface: const Color(0xFFF0F1F3), background: const Color(0xFFFFFFFF)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFF343A40), elevation: 0), cardTheme: CardThemeData(color: const Color(0xFFF0F1F3), elevation: 1, surfaceTintColor: Colors.transparent, shadowColor: Color(0x18000000))), darkTheme: ThemeData(useMaterial3: true, brightness: Brightness.dark, scaffoldBackgroundColor: const Color(0xFFFFFFFF), canvasColor: const Color(0xFFFFFFFF), colorScheme: ColorScheme.fromSeed(seedColor: accentIndigo, brightness: Brightness.dark, surface: const Color(0xFF30343A), background: const Color(0xFFFFFFFF)), fontFamily: 'Arial', appBarTheme: const AppBarTheme(backgroundColor: Colors.transparent, foregroundColor: Color(0xFFF0F1F3), elevation: 0), cardTheme: CardThemeData(color: const Color(0xFF42474F), elevation: 0, surfaceTintColor: Colors.transparent, shadowColor: Colors.transparent)), home: Directionality(textDirection: TextDirection.rtl, child: FirebaseAuth.instance.currentUser != null ? AppShell(prefs: prefs) : LoginPage(prefs: prefs))));
 }
 
 class LoginPage extends StatefulWidget {
@@ -73,10 +73,10 @@ class _LoginPageState extends State<LoginPage> {
  void _message(String value) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(value)));
 
  @override Widget build(BuildContext context) => Scaffold(
-   backgroundColor: const Color(0xFFF7F6FB),
+   backgroundColor: const Color(0xFFFFFFFF),
    body: Stack(children: [
      Positioned.fill(child: Image.asset('assets/cities/berlin.jpg', fit: BoxFit.cover)),
-     Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFFF7F6FB).withOpacity(.28), const Color(0xFFE9EBEE).withOpacity(.42), const Color(0xFFE9EBEE).withOpacity(.68)], stops: const [0, .42, 1])))),
+     Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFFFFFFFF).withOpacity(.28), const Color(0xFFE9EBEE).withOpacity(.42), const Color(0xFFE9EBEE).withOpacity(.68)], stops: const [0, .42, 1])))),
      Positioned(top: -90, left: -80, child: _GlowOrb(color: const Color(0xFFB8BEC6).withOpacity(.22), size: 250)),
      SafeArea(child: Padding(
        padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
