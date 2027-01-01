@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 final ValueNotifier<bool> darkMode = ValueNotifier(false);
 
@@ -212,18 +213,127 @@ class AppShell extends StatefulWidget {
 }
 class _AppShellState extends State<AppShell> {
   int tab = 0;
-  @override Widget build(BuildContext context) => Scaffold(backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-    body: SafeArea(child: IndexedStack(index: tab, children: [NewsPage(name: widget.prefs.getString('student_name') ?? 'صديقنا'), LanguagePage(), AusbildungPage(), SettingsPage(prefs: widget.prefs)])),
-    bottomNavigationBar: SafeArea(top: false, maintainBottomViewPadding: true, minimum: EdgeInsets.fromLTRB(18, 4, 18, 17), child: ClipRRect(borderRadius: BorderRadius.circular(24), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: 2, vertical: 5),
-      child: Row(children: [
-        _Nav(icon: Icons.home_rounded, label: 'الرئيسية', active: tab == 0, color: blue, tap: () => setState(() => tab = 0)),
-        _Nav(icon: Icons.translate_rounded, label: 'تعلّم اللغة', active: tab == 1, color: cyan, tap: () => setState(() => tab = 1)),
-        _Nav(icon: Icons.work_outline_rounded, label: 'التدريب المهني', active: tab == 2, color: mint, tap: () => setState(() => tab = 2)),
-        _Nav(icon: Icons.tune_rounded, label: 'الإعدادات', active: tab == 3, color: cyan, tap: () => setState(() => tab = 3)),
-      ]),
-    )))));
+  @override Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+    body: SafeArea(child: IndexedStack(index: tab, children: [
+      NewsPage(name: widget.prefs.getString('student_name') ?? 'صديقنا'),
+      LanguagePage(),
+      AusbildungPage(),
+      SongsPage(),
+    ])),
+    bottomNavigationBar: SafeArea(top: false, maintainBottomViewPadding: true,
+      minimum: const EdgeInsets.fromLTRB(14, 4, 14, 14),
+      child: ClipRRect(borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface.withOpacity(.78),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.55)),
+            ),
+            child: Row(children: [
+              _Nav(icon: Icons.home_rounded, label: 'الرئيسية', active: tab == 0, color: blue, tap: () => setState(() => tab = 0)),
+              _Nav(icon: Icons.translate_rounded, label: 'تعلّم اللغة', active: tab == 1, color: cyan, tap: () => setState(() => tab = 1)),
+              _Nav(icon: Icons.work_outline_rounded, label: 'التدريب المهني', active: tab == 2, color: mint, tap: () => setState(() => tab = 2)),
+              _Nav(icon: Icons.music_note_rounded, label: 'الأغاني', active: tab == 3, color: const Color(0xFFB69A72), tap: () => setState(() => tab = 3)),
+            ]),
+          ),
+        ),
+      ),
+    ),
+  );
 }
+
+class SongsPage extends StatelessWidget {
+  SongsPage({super.key});
+  static final songs = <Map<String, String>>[
+    {'title':'الحكومة المركزية','subtitle':'مهدي العبودي • إصدار 2026','url':'https://www.youtube.com/results?search_query=مهدي+العبودي+الحكومة+المركزية'},
+    {'title':'بسم الله','subtitle':'مهدي العبودي • إصدار 2026','url':'https://www.youtube.com/watch?v=uUqscZ1uclk'},
+    {'title':'ثورة الحرية','subtitle':'مهدي العبودي','url':'https://www.youtube.com/results?search_query=مهدي+العبودي+ثورة+الحرية'},
+    {'title':'علي علي','subtitle':'مهدي العبودي • إصدار 2026','url':'https://www.youtube.com/results?search_query=مهدي+العبودي+علي+علي'},
+    {'title':'الثواني الفاصلة','subtitle':'مهدي العبودي','url':'https://www.youtube.com/results?search_query=مهدي+العبودي+الثواني+الفاصلة'},
+    {'title':'رهبر','subtitle':'مهدي العبودي','url':'https://www.youtube.com/results?search_query=مهدي+العبودي+رهبر'},
+    {'title':'سلطان الزلم','subtitle':'مهدي العبودي','url':'https://www.youtube.com/results?search_query=مهدي+العبودي+سلطان+الزلم'},
+    {'title':'علمتنة','subtitle':'مهدي العبودي','url':'https://www.youtube.com/results?search_query=مهدي+العبودي+علمتنة'},
+    {'title':'درة فاطمة','subtitle':'مهدي العبودي','url':'https://www.youtube.com/results?search_query=مهدي+العبودي+درة+فاطمة'},
+    {'title':'لا ماتموت','subtitle':'مهدي العبودي','url':'https://www.youtube.com/results?search_query=مهدي+العبودي+لا+ماتموت'},
+  ];
+  Future<void> _open(BuildContext context, String url) async {
+    final uri = Uri.parse(url);
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما كدرنا نفتح رابط الأغنية. حاول مرة ثانية.')));
+    }
+  }
+  @override Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+      children: [
+        Text('الأغاني 🎵', style: TextStyle(color: cs.onSurface, fontSize: 27, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 5),
+        Text('استمع لأعمال مهدي العبودي من مصادرها على YouTube.', style: TextStyle(color: cs.onSurfaceVariant, height: 1.6)),
+        const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF35245F), Color(0xFF8B526D), Color(0xFFB68A58)]),
+            borderRadius: BorderRadius.circular(25),
+            boxShadow: [BoxShadow(color: const Color(0xFF6B4EE6).withOpacity(.18), blurRadius: 22, offset: const Offset(0, 10))],
+          ),
+          child: Row(children: [
+            Container(width: 58, height: 58, decoration: BoxDecoration(color: Colors.white.withOpacity(.16), borderRadius: BorderRadius.circular(19), border: Border.all(color: Colors.white30)), child: const Icon(Icons.music_note_rounded, color: Colors.white, size: 34)),
+            const SizedBox(width: 13),
+            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('مهدي العبودي', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
+              SizedBox(height: 4),
+              Text('مختارات من أعماله', style: TextStyle(color: Colors.white70, fontSize: 12)),
+            ])),
+            IconButton(onPressed: () => _open(context, 'https://www.youtube.com/@MahdiAl-Aboudi-f3g'), icon: const Icon(Icons.open_in_new_rounded, color: Colors.white), tooltip: 'القناة الرسمية'),
+          ]),
+        ),
+        const SizedBox(height: 20),
+        Row(children: [
+          Expanded(child: Text('قائمة الأغاني', style: TextStyle(color: cs.onSurface, fontSize: 19, fontWeight: FontWeight.w900))),
+          Text('${songs.length} أغاني', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11)),
+        ]),
+        const SizedBox(height: 10),
+        ...List.generate(songs.length, (i) {
+          final song = songs[i];
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: Material(
+              color: cs.surface,
+              borderRadius: BorderRadius.circular(19),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(19),
+                onTap: () => _open(context, song['url']!),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(19), border: Border.all(color: cs.outlineVariant.withOpacity(.7))),
+                  child: Row(children: [
+                    Container(width: 43, height: 43, alignment: Alignment.center, decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0xFF6B4EE6).withOpacity(.17), const Color(0xFFB68A58).withOpacity(.18)]), borderRadius: BorderRadius.circular(14)), child: Text('${i + 1}'.padLeft(2, '0'), style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w900))),
+                    const SizedBox(width: 12),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(song['title']!, style: TextStyle(color: cs.onSurface, fontWeight: FontWeight.w900, fontSize: 14)),
+                      const SizedBox(height: 3),
+                      Text(song['subtitle']!, style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11)),
+                    ])),
+                    Icon(Icons.play_circle_fill_rounded, color: const Color(0xFFB69A72), size: 30),
+                  ]),
+                ),
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 5),
+        Text('الأغاني تُفتح عبر YouTube، وتعود حقوقها لأصحابها والناشرين.', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 10, height: 1.6)),
+      ],
+    );
+  }
+}
+
 class _Nav extends StatelessWidget {
   final IconData icon; final String label; final bool active; final Color color; final VoidCallback tap;
   _Nav({required this.icon, required this.label, required this.active, required this.color, required this.tap});
@@ -432,263 +542,6 @@ class LessonPage extends StatelessWidget {
     final phrases = [['Hallo!','مرحباً'],['Guten Morgen!','صباح الخير'],['Wie heißt du?','ما اسمك؟'],['Ich heiße Ahmed.','اسمي أحمد.'],['Danke schön.','شكراً جزيلاً'],['Bitte!','عفواً / تفضل'],['Auf Wiedersehen!','إلى اللقاء']];
     return Scaffold(appBar: AppBar(title: Text('درس ' + level)), body: ListView(padding: EdgeInsets.all(19), children: [Text(title, style: TextStyle(color: navy, fontSize: 23, fontWeight: FontWeight.w900)), SizedBox(height: 7), Text('اقرأ الجملة الألمانية وحاول تكررها بصوتك.', style: TextStyle(color: Color(0xFF81909F))), SizedBox(height: 16), ...phrases.map((p) => Container(margin: EdgeInsets.only(bottom: 9), padding: EdgeInsets.all(15), decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: border)), child: Row(children: [Icon(Icons.volume_up_rounded, color: cyan), SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(p[0], style: TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 17)), SizedBox(height: 4), Text(p[1], style: TextStyle(color: Color(0xFF81909F)))]))]))), Text('هذا محتوى تمهيدي، وستُضاف وحدات وتمارين أكثر لكل مستوى.', style: TextStyle(color: Color(0xFF8998A7), fontSize: 12))]));
   }
-}
-
-
-class SettingsPage extends StatefulWidget {
-  final SharedPreferences prefs;
-  const SettingsPage({super.key, required this.prefs});
-  @override State<SettingsPage> createState() => _SettingsPageState();
-}
-class _SettingsPageState extends State<SettingsPage> {
-  late bool notifications, reduceMotion, autoSpeak, sounds;
-  late double fontScale;
-  late String level;
-  late int dailyGoal;
-  @override void initState() {
-    super.initState();
-    notifications = widget.prefs.getBool('notifications_enabled') ?? true;
-    reduceMotion = widget.prefs.getBool('reduce_motion') ?? false;
-    fontScale = widget.prefs.getDouble('font_scale') ?? 1.0;
-    level = widget.prefs.getString('learning_level') ?? 'A1';
-    dailyGoal = widget.prefs.getInt('daily_goal') ?? 10;
-    autoSpeak = widget.prefs.getBool('auto_speak') ?? true;
-    sounds = widget.prefs.getBool('app_sounds') ?? true;
-  }
-  Future<void> _saveBool(String key, bool value) async {
-    await widget.prefs.setBool(key, value);
-  }
-  Future<void> _pickLevel() async {
-    final value = await showModalBottomSheet<String>(context: context, backgroundColor: Colors.transparent,
-      builder: (ctx) => _glassSheet(ctx, 'اختار مستواك', [
-        for (final v in ['A1','A2','B1','B2','C1','C2'])
-          ListTile(leading: Icon(level == v ? Icons.radio_button_checked : Icons.radio_button_off, color: mint),
-            title: Text(v, style: const TextStyle(fontWeight: FontWeight.w900)),
-            subtitle: Text({'A1':'مبتدئ','A2':'أساسي','B1':'متوسط','B2':'فوق المتوسط','C1':'متقدم','C2':'إتقان'}[v]!),
-            onTap: () => Navigator.pop(ctx, v)),
-      ]));
-    if (value != null) { setState(() => level = value); await widget.prefs.setString('learning_level', value); }
-  }
-  Future<void> _pickGoal() async {
-    final value = await showModalBottomSheet<int>(context: context, backgroundColor: Colors.transparent,
-      builder: (ctx) => _glassSheet(ctx, 'هدفك اليومي', [
-        for (final v in [5,10,15,20,30,45,60])
-          ListTile(leading: Icon(dailyGoal == v ? Icons.radio_button_checked : Icons.radio_button_off, color: mint),
-            title: Text('$v دقيقة', style: const TextStyle(fontWeight: FontWeight.w800)),
-            subtitle: Text(v <= 10 ? 'بداية خفيفة' : v <= 20 ? 'توازن يومي' : v <= 30 ? 'تقدم ثابت' : 'تحدّي قوي'),
-            onTap: () => Navigator.pop(ctx, v)),
-      ]));
-    if (value != null) { setState(() => dailyGoal = value); await widget.prefs.setInt('daily_goal', value); }
-  }
-  Widget _glassSheet(BuildContext ctx, String title, List<Widget> rows) => SafeArea(
-    minimum: const EdgeInsets.all(12),
-    child: ClipRRect(borderRadius: BorderRadius.circular(25), child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(8,18,8,14),
-        decoration: BoxDecoration(color: Theme.of(ctx).colorScheme.surface.withOpacity(.94),
-          borderRadius: BorderRadius.circular(25), border: Border.all(color: Theme.of(ctx).colorScheme.outlineVariant.withOpacity(.7))),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
-          const SizedBox(height: 9), ...rows,
-        ]),
-      ),
-    )),
-  );
-  void _glassDialog(String title, String message) {
-    showDialog(context: context, builder: (ctx) => AlertDialog(
-      backgroundColor: Theme.of(ctx).colorScheme.surface.withOpacity(.96),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
-      content: Text(message, style: const TextStyle(height: 1.7)),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('تمام'))],
-    ));
-  }
-  Widget _section(String title, List<Widget> children) => Padding(
-    padding: const EdgeInsets.only(bottom: 18),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.only(right: 5, bottom: 9),
-        child: Text(title, style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w900))),
-      Glass(child: Column(children: children)),
-    ]),
-  );
-  Widget _tile(IconData icon, String title, String subtitle, VoidCallback onTap, {Color? color, Widget? trailing}) => ListTile(
-    contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-    leading: Container(width: 42, height: 42,
-      decoration: BoxDecoration(color: (color ?? mint).withOpacity(.13), borderRadius: BorderRadius.circular(14)),
-      child: Icon(icon, color: color ?? mint)),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-    subtitle: subtitle.isEmpty ? null : Text(subtitle, style: const TextStyle(fontSize: 11, height: 1.5)),
-    trailing: trailing ?? const Icon(Icons.chevron_left_rounded, size: 20),
-    onTap: onTap,
-  );
-  Widget _stat(String value, String label, IconData icon) => Expanded(
-    child: Glass(child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Icon(icon, color: const Color(0xFFFFCE45), size: 20),
-        const SizedBox(width: 8),
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
-          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 10)),
-        ]),
-      ]),
-    )),
-  );
-  Widget _badge(IconData icon) => Container(width: 40, height: 40,
-    decoration: BoxDecoration(color: mint.withOpacity(.12), borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: mint.withOpacity(.16))),
-    child: Icon(icon, color: mint, size: 21));
-
-  @override Widget build(BuildContext context) {
-    final cs = ColorScheme.fromSeed(seedColor: const Color(0xFFFFCE45), brightness: Brightness.dark);
-    return Theme(
-      data: ThemeData(useMaterial3: true, brightness: Brightness.dark, colorScheme: cs, scaffoldBackgroundColor: const Color(0xFF141229)),
-      child: Stack(children: [
-      const Positioned.fill(child: ColoredBox(color: Color(0xFF141229))),
-      Positioned(top: -60, right: -50, child: _orb(260, const Color(0xFFE0353B))),
-      Positioned(top: 300, left: -90, child: _orb(240, const Color(0xFFFFCE45))),
-      Positioned(bottom: -60, right: -30, child: _orb(220, const Color(0xFF6B4EE6))),
-      ListView(padding: const EdgeInsets.fromLTRB(19,20,19,32), children: [
-        Row(children: [
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('خلّي تجربتك على ذوقك', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
-            Text('الإعدادات', style: TextStyle(color: cs.onSurface, fontSize: 28, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 3),
-            Text('Settings • Personalize your learning', textDirection: TextDirection.ltr,
-              style: TextStyle(color: cs.onSurfaceVariant, fontSize: 10)),
-          ])),
-          Container(width: 53, height: 53, decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [Color(0xFF789889), Color(0xFFB69A72)]),
-            boxShadow: [BoxShadow(color: mint.withOpacity(.22), blurRadius: 18, offset: const Offset(0,7))]),
-            child: const Icon(Icons.tune_rounded, color: Colors.white, size: 27)),
-        ]),
-        const SizedBox(height: 18),
-        ClipRRect(borderRadius: BorderRadius.circular(25), child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
-                colors: [mint.withOpacity(.19), cyan.withOpacity(.10)]),
-              borderRadius: BorderRadius.circular(25), border: Border.all(color: cs.outlineVariant.withOpacity(.6))),
-            child: Row(children: [
-              ClipRRect(borderRadius: BorderRadius.circular(16),
-                child: Image.asset('assets/app_icon.png', width: 58, height: 58, fit: BoxFit.cover)),
-              const SizedBox(width: 13),
-              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Deutsch & Ausbildung', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
-                SizedBox(height: 4),
-                Text('تعلّم الألمانية، واصنع خطوتك الجاية.', style: TextStyle(fontSize: 11, height: 1.5)),
-              ])),
-              const Icon(Icons.verified_rounded, color: mint, size: 22),
-            ]),
-          ),
-        )),
-        const SizedBox(height: 13),
-        Row(children: [
-          _stat(level, 'مستواك', Icons.stairs_rounded),
-          const SizedBox(width: 10),
-          _stat('$dailyGoal د', 'هدفك اليومي', Icons.flag_rounded),
-        ]),
-        const SizedBox(height: 21),
-        ClipRRect(borderRadius: BorderRadius.circular(23), child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
-                colors: [Color(0xFF193B35), Color(0xFF345344), Color(0xFF77613E)]),
-              borderRadius: BorderRadius.circular(23),
-              border: Border.all(color: const Color(0xFFD8BD83).withOpacity(.45))),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              leading: Container(width: 46, height: 46, decoration: BoxDecoration(
-                color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(15)),
-                child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFFFFD88A), size: 26)),
-              title: const Text('Deutsch Premium', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
-              subtitle: const Text('مميزات حصرية وتجربة تعلّم أوسع', style: TextStyle(color: Colors.white70, fontSize: 11)),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFFFD88A), size: 16),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PremiumPage(prefs: widget.prefs))),
-            ),
-          ),
-        )),
-        const SizedBox(height: 22),
-        _section('تعلّم الألمانية', [
-          ListTile(leading: _badge(Icons.stairs_rounded), title: const Text('المستوى', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            subtitle: const Text('حدد مستواك الحالي باللغة الألمانية', style: TextStyle(fontSize: 11)),
-            trailing: Text(level, style: const TextStyle(color: mint, fontWeight: FontWeight.w900)), onTap: _pickLevel),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          ListTile(leading: _badge(Icons.flag_rounded), title: const Text('الهدف اليومي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            subtitle: const Text('اختار شكد دقيقة تتعلم باليوم', style: TextStyle(fontSize: 11)),
-            trailing: Text('$dailyGoal دقيقة', style: const TextStyle(color: mint, fontWeight: FontWeight.w900)), onTap: _pickGoal),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          SwitchListTile(secondary: _badge(Icons.record_voice_over_rounded), title: const Text('نطق الكلمات تلقائياً', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            subtitle: const Text('تشغيل النطق عند فتح الكلمات', style: TextStyle(fontSize: 11)), value: autoSpeak,
-            onChanged: (v) async { setState(() => autoSpeak = v); await _saveBool('auto_speak', v); }),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          SwitchListTile(secondary: _badge(Icons.volume_up_rounded), title: const Text('الأصوات', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            subtitle: const Text('أصوات التفاعل داخل التطبيق', style: TextStyle(fontSize: 11)), value: sounds,
-            onChanged: (v) async { setState(() => sounds = v); await _saveBool('app_sounds', v); }),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          SwitchListTile(secondary: _badge(Icons.notifications_active_outlined), title: const Text('تذكير يومي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            subtitle: const Text('تفضيل استقبال تذكير للدراسة', style: TextStyle(fontSize: 11)), value: notifications,
-            onChanged: (v) async { setState(() => notifications = v); await _saveBool('notifications_enabled', v); }),
-        ]),
-        _section('المظهر والتخصيص', [
-          SwitchListTile(secondary: _badge(Icons.dark_mode_rounded), title: const Text('الوضع الليلي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            subtitle: const Text('بدّل بين المظهر الفاتح والداكن', style: TextStyle(fontSize: 11)),
-            value: darkMode.value, onChanged: (v) async { darkMode.value = v; await widget.prefs.setBool('dark_mode', v); if (mounted) setState(() {}); }),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          ListTile(leading: _badge(Icons.format_size_rounded), title: const Text('حجم الخط', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            subtitle: Slider(value: fontScale, min: .85, max: 1.2, divisions: 7, label: (fontScale * 100).round().toString() + '%',
-              onChanged: (v) async { setState(() => fontScale = v); await widget.prefs.setDouble('font_scale', v); })),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          SwitchListTile(secondary: _badge(Icons.motion_photos_off_rounded), title: const Text('تقليل الحركة', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-            subtitle: const Text('خيار لتقليل المؤثرات المتحركة', style: TextStyle(fontSize: 11)), value: reduceMotion,
-            onChanged: (v) async { setState(() => reduceMotion = v); await _saveBool('reduce_motion', v); }),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          _tile(Icons.apps_rounded, 'أيقونة التطبيق', 'تغيير الأيقونة يحتاج إعداد أيقونات أندرويد البديلة؛ نعرض الخيارات حالياً بدون تغيير أيقونة النظام.', () =>
-            _glassDialog('أيقونات التطبيق', 'الخطة تتضمن 6 تصاميم: أيقونتين مجاناً و4 أيقونات Premium. تفعيل التبديل الفعلي يحتاج ربط كل تصميم بأيقونة Android بديلة.')),
-        ]),
-        _section('التطبيق', [
-          _tile(Icons.share_rounded, 'شارك التطبيق', 'شارك Deutsch & Ausbildung ويا أصدقائك', () =>
-            _glassDialog('مشاركة التطبيق', 'تگدر تشارك رابط التطبيق من صفحة المتجر بعد نشره.')),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          _tile(Icons.star_rate_rounded, 'قيّمنا', 'رأيك يساعدنا نطوّر التطبيق', () => _glassDialog('قيّمنا', 'شكراً لدعمك! رابط التقييم نضيفه بعد نشر التطبيق بالمتجر.')),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          _tile(Icons.mail_outline_rounded, 'تواصل ويانا', 'للاقتراحات والملاحظات', () => _glassDialog('تواصل ويانا', 'قناة التواصل الرسمية نضيفها قبل الإطلاق العام.')),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          _tile(Icons.info_outline_rounded, 'حول التطبيق', 'Deutsch & Ausbildung • الإصدار 1.0.2', () =>
-            _glassDialog('حول التطبيق', 'Deutsch & Ausbildung يساعدك تتعلم اللغة الألمانية وتتعرف على مجالات التدريب المهني Ausbildung.')),
-          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-          _tile(Icons.privacy_tip_outlined, 'الخصوصية', 'معلومات عامة عن بيانات حسابك', () =>
-            _glassDialog('الخصوصية', 'يُستخدم حساب Google لتسجيل الدخول وحفظ هوية الحساب. لا تشارك كلمة المرور أو رموز التحقق مع أي شخص.')),
-        ]),
-        _section('الحساب', [
-          _tile(Icons.logout_rounded, 'تسجيل الخروج', 'الخروج من حساب Google على هذا التطبيق', () async {
-            final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-              title: const Text('تسجيل الخروج؟'), content: const Text('راح ترجع لصفحة تسجيل الدخول.'),
-              actions: [
-                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
-                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('خروج')),
-              ],
-            ));
-            if (ok == true && mounted) {
-              await GoogleSignIn().signOut();
-              await FirebaseAuth.instance.signOut();
-              if (!mounted) return;
-              Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginPage(prefs: widget.prefs)), (_) => false);
-            }
-          }, color: const Color(0xFFC87979)),
-        ]),
-        Center(child: Padding(padding: const EdgeInsets.only(top: 3),
-          child: Text('صُمّم حتى تكون رحلتك بالتعلّم أسهل ✨', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)))),
-      ]),
-    ]));
-  }
-  Widget _orb(double size, Color color) => Container(width: size, height: size,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle));
 }
 
 
