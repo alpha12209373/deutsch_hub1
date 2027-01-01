@@ -416,19 +416,60 @@ class SettingsPage extends StatefulWidget {
   @override State<SettingsPage> createState() => _SettingsPageState();
 }
 class _SettingsPageState extends State<SettingsPage> {
-  late bool notifications;
-  late bool reduceMotion;
+  late bool notifications, reduceMotion, autoSpeak, sounds;
   late double fontScale;
+  late String level;
+  late int dailyGoal;
   @override void initState() {
     super.initState();
     notifications = widget.prefs.getBool('notifications_enabled') ?? true;
     reduceMotion = widget.prefs.getBool('reduce_motion') ?? false;
     fontScale = widget.prefs.getDouble('font_scale') ?? 1.0;
+    level = widget.prefs.getString('learning_level') ?? 'A1';
+    dailyGoal = widget.prefs.getInt('daily_goal') ?? 10;
+    autoSpeak = widget.prefs.getBool('auto_speak') ?? true;
+    sounds = widget.prefs.getBool('app_sounds') ?? true;
   }
   Future<void> _saveBool(String key, bool value) async {
     await widget.prefs.setBool(key, value);
-    if (mounted) setState(() {});
   }
+  Future<void> _pickLevel() async {
+    final value = await showModalBottomSheet<String>(context: context, backgroundColor: Colors.transparent,
+      builder: (ctx) => _glassSheet(ctx, 'اختار مستواك', [
+        for (final v in ['A1','A2','B1','B2','C1','C2'])
+          ListTile(leading: Icon(level == v ? Icons.radio_button_checked : Icons.radio_button_off, color: mint),
+            title: Text(v, style: const TextStyle(fontWeight: FontWeight.w900)),
+            subtitle: Text({'A1':'مبتدئ','A2':'أساسي','B1':'متوسط','B2':'فوق المتوسط','C1':'متقدم','C2':'إتقان'}[v]!),
+            onTap: () => Navigator.pop(ctx, v)),
+      ]));
+    if (value != null) { setState(() => level = value); await widget.prefs.setString('learning_level', value); }
+  }
+  Future<void> _pickGoal() async {
+    final value = await showModalBottomSheet<int>(context: context, backgroundColor: Colors.transparent,
+      builder: (ctx) => _glassSheet(ctx, 'هدفك اليومي', [
+        for (final v in [5,10,15,20,30,45,60])
+          ListTile(leading: Icon(dailyGoal == v ? Icons.radio_button_checked : Icons.radio_button_off, color: mint),
+            title: Text('$v دقيقة', style: const TextStyle(fontWeight: FontWeight.w800)),
+            subtitle: Text(v <= 10 ? 'بداية خفيفة' : v <= 20 ? 'توازن يومي' : v <= 30 ? 'تقدم ثابت' : 'تحدّي قوي'),
+            onTap: () => Navigator.pop(ctx, v)),
+      ]));
+    if (value != null) { setState(() => dailyGoal = value); await widget.prefs.setInt('daily_goal', value); }
+  }
+  Widget _glassSheet(BuildContext ctx, String title, List<Widget> rows) => SafeArea(
+    minimum: const EdgeInsets.all(12),
+    child: ClipRRect(borderRadius: BorderRadius.circular(25), child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(8,18,8,14),
+        decoration: BoxDecoration(color: Theme.of(ctx).colorScheme.surface.withOpacity(.94),
+          borderRadius: BorderRadius.circular(25), border: Border.all(color: Theme.of(ctx).colorScheme.outlineVariant.withOpacity(.7))),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(title, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 9), ...rows,
+        ]),
+      ),
+    )),
+  );
   void _glassDialog(String title, String message) {
     showDialog(context: context, builder: (ctx) => AlertDialog(
       backgroundColor: Theme.of(ctx).colorScheme.surface.withOpacity(.96),
@@ -441,15 +482,15 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _section(String title, List<Widget> children) => Padding(
     padding: const EdgeInsets.only(bottom: 18),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(padding: const EdgeInsets.only(right: 5, bottom: 9), child: Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w900))),
+      Padding(padding: const EdgeInsets.only(right: 5, bottom: 9),
+        child: Text(title, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w900))),
       ClipRRect(borderRadius: BorderRadius.circular(22), child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surface.withOpacity(.68),
+            color: Theme.of(context).colorScheme.surface.withOpacity(.76),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.55)),
-          ),
+            border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.55))),
           child: Column(children: children),
         ),
       )),
@@ -457,107 +498,182 @@ class _SettingsPageState extends State<SettingsPage> {
   );
   Widget _tile(IconData icon, String title, String subtitle, VoidCallback onTap, {Color? color, Widget? trailing}) => ListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-    leading: Container(width: 42, height: 42, decoration: BoxDecoration(color: (color ?? mint).withOpacity(.13), borderRadius: BorderRadius.circular(14)), child: Icon(icon, color: color ?? mint)),
+    leading: Container(width: 42, height: 42,
+      decoration: BoxDecoration(color: (color ?? mint).withOpacity(.13), borderRadius: BorderRadius.circular(14)),
+      child: Icon(icon, color: color ?? mint)),
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
     subtitle: subtitle.isEmpty ? null : Text(subtitle, style: const TextStyle(fontSize: 11, height: 1.5)),
     trailing: trailing ?? const Icon(Icons.chevron_left_rounded, size: 20),
     onTap: onTap,
   );
+  Widget _stat(String value, String label, IconData icon) => Expanded(
+    child: ClipRRect(borderRadius: BorderRadius.circular(19), child: BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 8),
+        decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface.withOpacity(.72),
+          borderRadius: BorderRadius.circular(19), border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withOpacity(.6))),
+        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, color: cyan, size: 20), const SizedBox(width: 8),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(value, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 19, fontWeight: FontWeight.w900)),
+            Text(label, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant, fontSize: 10)),
+          ]),
+        ]),
+      ),
+    )),
+  );
+  Widget _badge(IconData icon) => Container(width: 40, height: 40,
+    decoration: BoxDecoration(color: mint.withOpacity(.12), borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: mint.withOpacity(.16))),
+    child: Icon(icon, color: mint, size: 21));
+
   @override Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    return ListView(padding: const EdgeInsets.fromLTRB(19, 20, 19, 30), children: [
-      Row(children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('خلّي تجربتك على ذوقك', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
-          Text('الإعدادات', style: TextStyle(color: cs.onSurface, fontSize: 27, fontWeight: FontWeight.w900)),
-        ])),
-        Container(width: 52, height: 52, decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF789889), Color(0xFFB69A72)]),
-          boxShadow: [BoxShadow(color: mint.withOpacity(.22), blurRadius: 18, offset: const Offset(0, 7))],
-        ), child: const Icon(Icons.tune_rounded, color: Colors.white, size: 27)),
-      ]),
-      const SizedBox(height: 18),
-      ClipRRect(borderRadius: BorderRadius.circular(25), child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [mint.withOpacity(.20), cyan.withOpacity(.10)]),
-            borderRadius: BorderRadius.circular(25),
-            border: Border.all(color: cs.outlineVariant.withOpacity(.55)),
+    return Stack(children: [
+      Positioned(top: -65, right: -65, child: _orb(230, const Color(0xFFB56B69).withOpacity(darkMode.value ? .10 : .12))),
+      Positioned(top: 310, left: -105, child: _orb(250, const Color(0xFFD0A85D).withOpacity(.10))),
+      Positioned(bottom: -85, right: -35, child: _orb(220, const Color(0xFF7189B8).withOpacity(.10))),
+      ListView(padding: const EdgeInsets.fromLTRB(19,20,19,32), children: [
+        Row(children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('خلّي تجربتك على ذوقك', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12)),
+            Text('الإعدادات', style: TextStyle(color: cs.onSurface, fontSize: 28, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 3),
+            Text('Settings • Personalize your learning', textDirection: TextDirection.ltr,
+              style: TextStyle(color: cs.onSurfaceVariant, fontSize: 10)),
+          ])),
+          Container(width: 53, height: 53, decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+              colors: [Color(0xFF789889), Color(0xFFB69A72)]),
+            boxShadow: [BoxShadow(color: mint.withOpacity(.22), blurRadius: 18, offset: const Offset(0,7))]),
+            child: const Icon(Icons.tune_rounded, color: Colors.white, size: 27)),
+        ]),
+        const SizedBox(height: 18),
+        ClipRRect(borderRadius: BorderRadius.circular(25), child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
+                colors: [mint.withOpacity(.19), cyan.withOpacity(.10)]),
+              borderRadius: BorderRadius.circular(25), border: Border.all(color: cs.outlineVariant.withOpacity(.6))),
+            child: Row(children: [
+              ClipRRect(borderRadius: BorderRadius.circular(16),
+                child: Image.asset('assets/app_icon.png', width: 58, height: 58, fit: BoxFit.cover)),
+              const SizedBox(width: 13),
+              const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Deutsch & Ausbildung', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
+                SizedBox(height: 4),
+                Text('تعلّم الألمانية، واصنع خطوتك الجاية.', style: TextStyle(fontSize: 11, height: 1.5)),
+              ])),
+              const Icon(Icons.verified_rounded, color: mint, size: 22),
+            ]),
           ),
-          child: Row(children: [
-            ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset('assets/app_icon.png', width: 58, height: 58, fit: BoxFit.cover)),
-            const SizedBox(width: 13),
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Deutsch & Ausbildung', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
-              SizedBox(height: 4),
-              Text('تعلّم الألمانية، واصنع خطوتك الجاية.', style: TextStyle(fontSize: 11, height: 1.5)),
-            ])),
-            const Icon(Icons.verified_rounded, color: mint, size: 22),
-          ]),
-        ),
-      )),
-      const SizedBox(height: 21),
-      _section('المظهر والتخصيص', [
-        SwitchListTile(
-          secondary: const Icon(Icons.dark_mode_rounded, color: mint),
-          title: const Text('الوضع الليلي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-          subtitle: const Text('بدّل بين المظهر الفاتح والداكن', style: TextStyle(fontSize: 11)),
-          value: darkMode.value,
-          onChanged: (v) async { darkMode.value = v; await widget.prefs.setBool('dark_mode', v); if (mounted) setState(() {}); },
-        ),
-        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-        ListTile(
-          leading: const Icon(Icons.format_size_rounded, color: mint),
-          title: const Text('حجم الخط', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-          subtitle: Slider(value: fontScale, min: .85, max: 1.2, divisions: 7, label: (fontScale * 100).round().toString() + '%', onChanged: (v) async { setState(() => fontScale = v); await widget.prefs.setDouble('font_scale', v); }),
-        ),
-        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-        SwitchListTile(
-          secondary: const Icon(Icons.motion_photos_off_rounded, color: mint),
-          title: const Text('تقليل الحركة', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-          subtitle: const Text('خيار لتقليل المؤثرات المتحركة', style: TextStyle(fontSize: 11)),
-          value: reduceMotion,
-          onChanged: (v) async { setState(() => reduceMotion = v); await _saveBool('reduce_motion', v); },
-        ),
+        )),
+        const SizedBox(height: 13),
+        Row(children: [
+          _stat(level, 'مستواك', Icons.stairs_rounded),
+          const SizedBox(width: 10),
+          _stat('$dailyGoal د', 'هدفك اليومي', Icons.flag_rounded),
+        ]),
+        const SizedBox(height: 21),
+        ClipRRect(borderRadius: BorderRadius.circular(23), child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft,
+                colors: [Color(0xFF193B35), Color(0xFF345344), Color(0xFF77613E)]),
+              borderRadius: BorderRadius.circular(23),
+              border: Border.all(color: const Color(0xFFD8BD83).withOpacity(.45))),
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              leading: Container(width: 46, height: 46, decoration: BoxDecoration(
+                color: Colors.white.withOpacity(.13), borderRadius: BorderRadius.circular(15)),
+                child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFFFFD88A), size: 26)),
+              title: const Text('Deutsch Premium', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 15)),
+              subtitle: const Text('مميزات حصرية وتجربة تعلّم أوسع', style: TextStyle(color: Colors.white70, fontSize: 11)),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFFFFD88A), size: 16),
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PremiumPage(prefs: widget.prefs))),
+            ),
+          ),
+        )),
+        const SizedBox(height: 22),
+        _section('تعلّم الألمانية', [
+          ListTile(leading: _badge(Icons.stairs_rounded), title: const Text('المستوى', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            subtitle: const Text('حدد مستواك الحالي باللغة الألمانية', style: TextStyle(fontSize: 11)),
+            trailing: Text(level, style: const TextStyle(color: mint, fontWeight: FontWeight.w900)), onTap: _pickLevel),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          ListTile(leading: _badge(Icons.flag_rounded), title: const Text('الهدف اليومي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            subtitle: const Text('اختار شكد دقيقة تتعلم باليوم', style: TextStyle(fontSize: 11)),
+            trailing: Text('$dailyGoal دقيقة', style: const TextStyle(color: mint, fontWeight: FontWeight.w900)), onTap: _pickGoal),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          SwitchListTile(secondary: _badge(Icons.record_voice_over_rounded), title: const Text('نطق الكلمات تلقائياً', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            subtitle: const Text('تشغيل النطق عند فتح الكلمات', style: TextStyle(fontSize: 11)), value: autoSpeak,
+            onChanged: (v) async { setState(() => autoSpeak = v); await _saveBool('auto_speak', v); }),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          SwitchListTile(secondary: _badge(Icons.volume_up_rounded), title: const Text('الأصوات', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            subtitle: const Text('أصوات التفاعل داخل التطبيق', style: TextStyle(fontSize: 11)), value: sounds,
+            onChanged: (v) async { setState(() => sounds = v); await _saveBool('app_sounds', v); }),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          SwitchListTile(secondary: _badge(Icons.notifications_active_outlined), title: const Text('تذكير يومي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            subtitle: const Text('تفضيل استقبال تذكير للدراسة', style: TextStyle(fontSize: 11)), value: notifications,
+            onChanged: (v) async { setState(() => notifications = v); await _saveBool('notifications_enabled', v); }),
+        ]),
+        _section('المظهر والتخصيص', [
+          SwitchListTile(secondary: _badge(Icons.dark_mode_rounded), title: const Text('الوضع الليلي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            subtitle: const Text('بدّل بين المظهر الفاتح والداكن', style: TextStyle(fontSize: 11)),
+            value: darkMode.value, onChanged: (v) async { darkMode.value = v; await widget.prefs.setBool('dark_mode', v); if (mounted) setState(() {}); }),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          ListTile(leading: _badge(Icons.format_size_rounded), title: const Text('حجم الخط', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            subtitle: Slider(value: fontScale, min: .85, max: 1.2, divisions: 7, label: (fontScale * 100).round().toString() + '%',
+              onChanged: (v) async { setState(() => fontScale = v); await widget.prefs.setDouble('font_scale', v); })),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          SwitchListTile(secondary: _badge(Icons.motion_photos_off_rounded), title: const Text('تقليل الحركة', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+            subtitle: const Text('خيار لتقليل المؤثرات المتحركة', style: TextStyle(fontSize: 11)), value: reduceMotion,
+            onChanged: (v) async { setState(() => reduceMotion = v); await _saveBool('reduce_motion', v); }),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          _tile(Icons.apps_rounded, 'أيقونة التطبيق', 'تغيير الأيقونة يحتاج إعداد أيقونات أندرويد البديلة؛ نعرض الخيارات حالياً بدون تغيير أيقونة النظام.', () =>
+            _glassDialog('أيقونات التطبيق', 'الخطة تتضمن 6 تصاميم: أيقونتين مجاناً و4 أيقونات Premium. تفعيل التبديل الفعلي يحتاج ربط كل تصميم بأيقونة Android بديلة.')),
+        ]),
+        _section('التطبيق', [
+          _tile(Icons.share_rounded, 'شارك التطبيق', 'شارك Deutsch & Ausbildung ويا أصدقائك', () =>
+            _glassDialog('مشاركة التطبيق', 'تگدر تشارك رابط التطبيق من صفحة المتجر بعد نشره.')),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          _tile(Icons.star_rate_rounded, 'قيّمنا', 'رأيك يساعدنا نطوّر التطبيق', () => _glassDialog('قيّمنا', 'شكراً لدعمك! رابط التقييم نضيفه بعد نشر التطبيق بالمتجر.')),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          _tile(Icons.mail_outline_rounded, 'تواصل ويانا', 'للاقتراحات والملاحظات', () => _glassDialog('تواصل ويانا', 'قناة التواصل الرسمية نضيفها قبل الإطلاق العام.')),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          _tile(Icons.info_outline_rounded, 'حول التطبيق', 'Deutsch & Ausbildung • الإصدار 1.0.2', () =>
+            _glassDialog('حول التطبيق', 'Deutsch & Ausbildung يساعدك تتعلم اللغة الألمانية وتتعرف على مجالات التدريب المهني Ausbildung.')),
+          Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
+          _tile(Icons.privacy_tip_outlined, 'الخصوصية', 'معلومات عامة عن بيانات حسابك', () =>
+            _glassDialog('الخصوصية', 'يُستخدم حساب Google لتسجيل الدخول وحفظ هوية الحساب. لا تشارك كلمة المرور أو رموز التحقق مع أي شخص.')),
+        ]),
+        _section('الحساب', [
+          _tile(Icons.logout_rounded, 'تسجيل الخروج', 'الخروج من حساب Google على هذا التطبيق', () async {
+            final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
+              title: const Text('تسجيل الخروج؟'), content: const Text('راح ترجع لصفحة تسجيل الدخول.'),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')),
+                FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('خروج')),
+              ],
+            ));
+            if (ok == true && mounted) {
+              await GoogleSignIn().signOut();
+              await FirebaseAuth.instance.signOut();
+              if (!mounted) return;
+              Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginPage(prefs: widget.prefs)), (_) => false);
+            }
+          }, color: const Color(0xFFC87979)),
+        ]),
+        Center(child: Padding(padding: const EdgeInsets.only(top: 3),
+          child: Text('صُمّم حتى تكون رحلتك بالتعلّم أسهل ✨', style: TextStyle(fontSize: 11, color: cs.onSurfaceVariant)))),
       ]),
-      _section('التنبيهات والتطبيق', [
-        SwitchListTile(
-          secondary: const Icon(Icons.notifications_active_outlined, color: cyan),
-          title: const Text('الإشعارات', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-          subtitle: const Text('تفضيل استقبال التنبيهات داخل التطبيق', style: TextStyle(fontSize: 11)),
-          value: notifications,
-          onChanged: (v) async { setState(() => notifications = v); await _saveBool('notifications_enabled', v); },
-        ),
-        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-        _tile(Icons.apps_rounded, 'أيقونة التطبيق', 'تم تحديث الأيقونة في هذا الإصدار', () => _glassDialog('أيقونة التطبيق', 'الأيقونة الجديدة صارت مفعّلة بهذا الإصدار. تغييرها من داخل التطبيق يحتاج دعم أيقونات بديلة من نظام أندرويد، ونضيفه بإصدار لاحق.'), color: cyan),
-        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-        _tile(Icons.workspace_premium_rounded, 'Deutsch Premium', 'جرّب المميزات المدفوعة لمدة أسبوع', () => Navigator.push(context, MaterialPageRoute(builder: (_) => PremiumPage(prefs: widget.prefs))), color: const Color(0xFFD0A85D)),
-        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-        _tile(Icons.info_outline_rounded, 'حول التطبيق', 'الإصدار 1.0.2 • Deutsch & Ausbildung', () => _glassDialog('حول التطبيق', 'Deutsch & Ausbildung يساعدك تتعلم اللغة الألمانية وتتعرف على مجالات التدريب المهني Ausbildung.\nالإصدار: 1.0.2'), color: blue),
-        Divider(height: 1, color: cs.outlineVariant.withOpacity(.5)),
-        _tile(Icons.privacy_tip_outlined, 'الخصوصية', 'معلومات عامة عن بيانات حسابك', () => _glassDialog('الخصوصية', 'يُستخدم حساب Google لتسجيل الدخول وحفظ هوية الحساب. لا تشارك كلمة المرور أو رموز التحقق مع أي شخص.'), color: mint),
-      ]),
-      _section('الحساب', [
-        _tile(Icons.logout_rounded, 'تسجيل الخروج', 'الخروج من حساب Google على هذا التطبيق', () async {
-          final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-            title: const Text('تسجيل الخروج؟'),
-            content: const Text('راح ترجع لصفحة تسجيل الدخول.'),
-            actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('إلغاء')), FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('خروج'))],
-          ));
-          if (ok == true && mounted) {
-            await GoogleSignIn().signOut();
-            await FirebaseAuth.instance.signOut();
-            if (!mounted) return;
-            Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => LoginPage(prefs: widget.prefs)), (_) => false);
-          }
-        }, color: const Color(0xFFC87979)),
-      ]),
-      const Center(child: Padding(padding: EdgeInsets.only(top: 3), child: Text('صُمّم حتى تكون رحلتك بالتعلّم أسهل ✨', style: TextStyle(fontSize: 11, color: Colors.grey)))),
     ]);
   }
+  Widget _orb(double size, Color color) => Container(width: size, height: size,
+    decoration: BoxDecoration(color: color, shape: BoxShape.circle));
 }
 
 
